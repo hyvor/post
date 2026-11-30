@@ -14,5 +14,6 @@ class GetHealthTest extends WebTestCase
     {
         $this->client->request('GET', '/api/health');
         $this->assertResponseIsSuccessful();
+        $this->assertSame(['status' => 'ok'], $this->getJson());
     }
 }
