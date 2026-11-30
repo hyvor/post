@@ -114,9 +114,12 @@ class SubscriberController extends AbstractController
             listRemovalReason: ListRemovalReason::UNSUBSCRIBE
         );
 
-        if (count($lists) === 0 && $send->getUnsubscribeAt() === null) {
+        $isUnsubscribed = count($lists) === 0;
+        $wasUnsubscribed = $send->getUnsubscribeAt() !== null;
+
+        if ($isUnsubscribed !== $wasUnsubscribed) {
             $sendUpdates = new UpdateSendDto();
-            $sendUpdates->unsubscribeAt = $this->now();
+            $sendUpdates->unsubscribeAt = $isUnsubscribed ? $this->now() : null;
             $this->sendService->updateSend($send, $sendUpdates);
         }
 

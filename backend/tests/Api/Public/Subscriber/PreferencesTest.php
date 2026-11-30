@@ -101,6 +101,33 @@ class PreferencesTest extends WebTestCase
         $this->assertNull($send->getUnsubscribeAt());
     }
 
+    public function test_resubscribe_clears_unsubscribe_at_on_send(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        $subscriber = SubscriberFactory::createOne(['lists' => []]);
+        $send = SendFactory::createOne([
+            'subscriber' => $subscriber,
+            'newsletter' => $newsletter,
+            'unsubscribe_at' => new \DateTimeImmutable('-1 day'),
+        ]);
+
+        $this->assertNotNull($send->getUnsubscribeAt());
+
+        $response = $this->publicApi(
+            'POST',
+            '/subscriber/preferences',
+            [
+                'token' => $this->encryption->encrypt($send->getId()),
+                'list_ids' => [$list->getId()],
+            ]
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(1, $subscriber->getLists());
+        $this->assertNull($send->getUnsubscribeAt());
+    }
+
     public function test_unsubscribe_with_invalid_token(): void
     {
         $response = $this->publicApi(
