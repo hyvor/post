@@ -6,6 +6,7 @@ use App\Api\Public\Input\Subscriber\PreferencesInput;
 use App\Api\Public\Object\Form\FormListObject;
 use App\Entity\Type\ListRemovalReason;
 use App\Entity\Type\SubscriberStatus;
+use App\Service\Issue\Dto\UpdateSendDto;
 use App\Service\Issue\SendService;
 use App\Service\NewsletterList\NewsletterListService;
 use App\Service\Subscriber\Dto\UpdateSubscriberDto;
@@ -112,6 +113,15 @@ class SubscriberController extends AbstractController
             $updates,
             listRemovalReason: ListRemovalReason::UNSUBSCRIBE
         );
+
+        $isUnsubscribed = count($lists) === 0;
+        $wasUnsubscribed = $send->getUnsubscribeAt() !== null;
+
+        if ($isUnsubscribed !== $wasUnsubscribed) {
+            $sendUpdates = new UpdateSendDto();
+            $sendUpdates->unsubscribeAt = $isUnsubscribed ? $this->now() : null;
+            $this->sendService->updateSend($send, $sendUpdates);
+        }
 
         $lists = $this->newsletterListService->getListsOfNewsletter($send->getNewsletter());
 
