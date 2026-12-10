@@ -5,9 +5,9 @@
 	import IconEnvelopeSlash from '@hyvor/icons/IconEnvelopeSlash';
 	import IconExclamationOctagon from '@hyvor/icons/IconExclamationOctagon';
 	import IconEyeglasses from '@hyvor/icons/IconEyeglasses';
-	import { newsletterStore, listsStore } from '$lib/archiveStore';
+	import { newsletterStore, listsStore } from '#lib/archiveStore.ts';
 	import Resubscribe from './Resubscribe.svelte';
-	import { changePreferences } from '$lib/actions/subscriptionActions';
+	import { changePreferences } from '#lib/actions/subscriptionActions.ts';
 
 	let isLoading = $state(true);
 	let previewMode = $state(false);

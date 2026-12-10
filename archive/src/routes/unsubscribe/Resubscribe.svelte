@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { List } from '$lib/types';
+	import type { List } from '#lib/types.ts';
 	import Switch from './Switch.svelte';
 	import Button from '../@components/Button.svelte';
-	import { changePreferences } from '$lib/actions/subscriptionActions';
+	import { changePreferences } from '#lib/actions/subscriptionActions.ts';
 	import { fade } from 'svelte/transition';
 
 	interface Props {
@@ -68,7 +68,10 @@
 					<div class="list-name">{list.name}</div>
 					<div class="list-description">{list.description}</div>
 				</div>
-				<Switch checked={selectedListsIds.includes(list.id)} onchange={handleListSwitch(list.id)} />
+				<Switch
+					checked={selectedListsIds.includes(list.id)}
+					onchange={handleListSwitch(list.id)}
+				/>
 			</label>
 		{/each}
 	</div>

@@ -80,7 +80,6 @@ services:
       - ./archive/package.json:/app/archive/package.json
       - ./archive/package-lock.json:/app/archive/package-lock.json
       - ./archive/tsconfig.json:/app/archive/tsconfig.json
-      - ./archive/svelte.config.js:/app/archive/svelte.config.js
     labels:
       traefik.enable: true
       traefik.http.routers.hyvor-post-archive.rule: HostRegexp(`^.+\.hyvorpost\.localhost$`)

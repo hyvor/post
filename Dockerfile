@@ -46,7 +46,6 @@ FROM node AS archive-base
 WORKDIR /app/archive
 # install dependencies
 COPY archive/package.json archive/package-lock.json \
-    archive/svelte.config.js \
     archive/vite.config.ts \
     archive/.prettierrc archive/.prettierignore \
     archive/tsconfig.json /app/archive/

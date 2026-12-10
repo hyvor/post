@@ -1,5 +1,5 @@
-import publicApi from '$lib/publicApi.svelte';
-import type { List } from '$lib/types';
+import publicApi from '#lib/publicApi.svelte.ts';
+import type { List } from '#lib/types.ts';
 
 const SUBSCRIBER_PREFIX = '/subscriber';
 

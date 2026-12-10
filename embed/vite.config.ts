@@ -15,7 +15,7 @@ export default defineConfig({
 	},
 	build: {
 		emptyOutDir: false,
-		rollupOptions: {
+		rolldownOptions: {
 			input: {
 				form: 'src/form/form.ts'
 			},
