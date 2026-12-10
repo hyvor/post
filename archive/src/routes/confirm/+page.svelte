@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { confirm } from '$lib/actions/subscriptionActions';
+	import { confirm } from '#lib/actions/subscriptionActions.ts';
 	import Loader from '../@components/Loader.svelte';
 	import Notice from '../@components/Notice.svelte';
 	import IconEnvelopeCheck from '@hyvor/icons/IconEnvelopeCheck';
 	import IconExclamationOctagon from '@hyvor/icons/IconExclamationOctagon';
-	import { newsletterStore } from '$lib/archiveStore';
+	import { newsletterStore } from '#lib/archiveStore.ts';
 
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);

@@ -1,5 +1,5 @@
 import type { Issue, IssueList, Newsletter, List, Palette } from '../types';
-import publicApi from '$lib/publicApi.svelte';
+import publicApi from '#lib/publicApi.svelte.ts';
 
 const ARCHIVE_PREFIX = '/archive';
 

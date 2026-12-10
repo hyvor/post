@@ -209,8 +209,10 @@
 								sortBy = key;
 								sortDropdownShow = false;
 								load();
-							}}>{value}</ActionListItem
+							}}
 						>
+							{value}
+						</ActionListItem>
 					{/each}
 				</ActionList>
 			{/snippet}

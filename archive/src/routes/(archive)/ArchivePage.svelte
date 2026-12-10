@@ -1,5 +1,5 @@
 <script>
-	import { issuesStore, newsletterStore } from '$lib/archiveStore';
+	import { issuesStore, newsletterStore } from '#lib/archiveStore.ts';
 	import ReadableDate from '../@components/ReadableDate.svelte';
 	import Notice from '../@components/Notice.svelte';
 	import IconSendSlash from '@hyvor/icons/IconSendSlash';

@@ -3,7 +3,7 @@
 	import IconClipboardCheck from '@hyvor/icons/IconClipboardCheck';
 	import IconBoxArrowInDown from '@hyvor/icons/IconBoxArrowInDown';
 	import NavItem from '../console/@components/Nav/NavItem.svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { statsStore } from './lib/stores/sudoStore.js';
 	import { Tag } from '@hyvor/design/components';
 	import IconSend from '@hyvor/icons/IconSend';
@@ -14,7 +14,7 @@
 
 <div class="nav">
 	<div class="nav-links hds-box">
-		<NavLink href="/sudo/approvals" active={$page.url.pathname === '/sudo/approvals'}>
+		<NavLink href="/sudo/approvals" active={page.url.pathname === '/sudo/approvals'}>
 			<NavItem>
 				{#snippet icon()}
 					<IconClipboardCheck />
@@ -31,7 +31,8 @@
 				{/snippet}
 			</NavItem>
 		</NavLink>
-		<NavLink href="/sudo/imports" active={$page.url.pathname === '/sudo/imports'}>
+
+		<NavLink href="/sudo/imports" active={page.url.pathname === '/sudo/imports'}>
 			<NavItem>
 				{#snippet icon()}
 					<IconBoxArrowInDown />
@@ -51,7 +52,7 @@
 
 		<Divider margin={10} />
 
-		<NavLink href="/sudo/newsletters" active={$page.url.pathname.startsWith('/sudo/newsletters')}>
+		<NavLink href="/sudo/newsletters" active={page.url.pathname.startsWith('/sudo/newsletters')}>
 			<NavItem>
 				{#snippet icon()}
 					<IconJournal />
@@ -61,7 +62,8 @@
 				{/snippet}
 			</NavItem>
 		</NavLink>
-		<NavLink href="/sudo/issues" active={$page.url.pathname.startsWith('/sudo/issues')}>
+
+		<NavLink href="/sudo/issues" active={page.url.pathname.startsWith('/sudo/issues')}>
 			<NavItem>
 				{#snippet icon()}
 					<IconEnvelope />

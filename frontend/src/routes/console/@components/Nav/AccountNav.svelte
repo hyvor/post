@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { NavLink } from '@hyvor/design/components';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import IconCoin from '@hyvor/icons/IconCoin';
 	import IconDatabase from '@hyvor/icons/IconDatabase';
 	import NavItem from './NavItem.svelte';
@@ -14,7 +14,7 @@
 	<div class="nav-links">
 		<NavLink
 			href="/console/domains"
-			active={$page.url.pathname === '/console/domains'}
+			active={page.url.pathname === '/console/domains'}
 			disabled={!canAccessSettings()}
 		>
 			<NavItem>
@@ -28,7 +28,7 @@
 		</NavLink>
 		<NavLink
 			href="/console/billing"
-			active={$page.url.pathname === '/console/billing'}
+			active={page.url.pathname === '/console/billing'}
 			disabled={!canAccessBilling()}
 		>
 			<NavItem>

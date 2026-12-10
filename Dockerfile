@@ -13,7 +13,6 @@ FROM node AS frontend-base
 WORKDIR /app/frontend
 # install dependencies
 COPY frontend/package.json frontend/package-lock.json \
-    frontend/svelte.config.js \
     frontend/vite.config.ts \
     frontend/.prettierrc frontend/.prettierignore \
     frontend/tsconfig.json /app/frontend/
@@ -47,7 +46,6 @@ FROM node AS archive-base
 WORKDIR /app/archive
 # install dependencies
 COPY archive/package.json archive/package-lock.json \
-    archive/svelte.config.js \
     archive/vite.config.ts \
     archive/.prettierrc archive/.prettierignore \
     archive/tsconfig.json /app/archive/

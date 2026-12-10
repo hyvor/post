@@ -12,7 +12,7 @@
 		TextInput
 	} from '@hyvor/design/components';
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getIssue } from '../../lib/actions/issueActions';
 	import type { Issue } from '../../types';
 	import FriendlyDate from '../../../console/@components/utils/FriendlyDate.svelte';
@@ -39,7 +39,7 @@
 	};
 
 	onMount(() => {
-		const id = Number($page.params.id);
+		const id = Number(page.params.id);
 
 		getIssue(id)
 			.then((data) => {
@@ -74,9 +74,11 @@
 			<TabNavItem name="details" active={tab === 'details'} onclick={() => (tab = 'details')}>
 				Details
 			</TabNavItem>
+
 			<TabNavItem name="html" active={tab === 'html'} onclick={() => (tab = 'html')}>
 				HTML
 			</TabNavItem>
+
 			<TabNavItem name="sends" active={tab === 'sends'} onclick={() => (tab = 'sends')}>
 				Sends
 			</TabNavItem>

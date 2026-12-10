@@ -122,22 +122,24 @@
 						By changing the subdomain,
 						<ul>
 							<li>
-								The archive site URL will change to <strong
-									>{getNewsletterArchiveUrlFromSubdomain($newsletterEditingStore.subdomain).replace(
+								The archive site URL will change to <strong>
+									{getNewsletterArchiveUrlFromSubdomain($newsletterEditingStore.subdomain).replace(
 										/https?:\/\//,
 										''
-									)}</strong
-								>
+									)}
+								</strong>
 							</li>
 							<li>
 								The system <a
 									class="hds-link"
-									href={consoleUrlWithNewsletter('/settings/sending-profiles')}>sending profile</a
+									href={consoleUrlWithNewsletter('/settings/sending-profiles')}
 								>
+									sending profile
+								</a>
 								email address will change to
-								<strong
-									>{$newsletterEditingStore.subdomain}@{appConfig.app.default_email_domain}</strong
-								>
+								<strong>
+									{$newsletterEditingStore.subdomain}@{appConfig.app.default_email_domain}
+								</strong>
 							</li>
 						</ul>
 
@@ -147,8 +149,10 @@
 								onclick={() => {
 									$newsletterEditingStore.subdomain = $newsletterStore.subdomain;
 								}}
-								disabled={subdomainUpdating}>Cancel</Button
+								disabled={subdomainUpdating}
 							>
+								Cancel
+							</Button>
 							<Button onclick={handleChange} disabled={subdomainUpdating}>Change subdomain</Button>
 						</div>
 					</Callout>

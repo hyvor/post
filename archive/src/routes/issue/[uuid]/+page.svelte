@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { getIssueHtml } from '$lib/actions/archiveActions';
+	import { getIssueHtml } from '#lib/actions/archiveActions.ts';
 	import { page } from '$app/state';
-	import type { Issue } from '$lib/types';
+	import type { Issue } from '#lib/types.ts';
 	import Button from '../../@components/Button.svelte';
 
 	let issue = $state({} as Issue);
