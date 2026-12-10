@@ -23,7 +23,8 @@ export function updateDraftIssue() {
 	for (const field of updatableFields) {
 		if (field === 'lists') {
 			if (
-				JSON.stringify(draftIssue[field].sort()) !== JSON.stringify(draftIssueEditing[field].sort())
+				JSON.stringify(draftIssue[field].sort()) !==
+				JSON.stringify(draftIssueEditing[field].sort())
 			) {
 				(changedFields as any)[field] = draftIssueEditing[field];
 			}
@@ -43,7 +44,9 @@ export function updateDraftIssue() {
 		return;
 	}
 
-	const hasPreviewChanges = keys.some((key) => key === 'content' || key === 'subject');
+	const hasPreviewChanges = keys.some(
+		(key) => key === 'content' || key === 'subject' || key === 'sending_profile_id'
+	);
 
 	updateIssue(draftIssue.id, changedFields)
 		.then((issue) => {

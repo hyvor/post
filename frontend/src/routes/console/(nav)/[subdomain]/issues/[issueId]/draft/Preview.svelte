@@ -124,6 +124,7 @@
 		position: relative;
 		flex: 1;
 		width: 50%;
+		min-width: 0;
 		border-left: 1px solid var(--border);
 	}
 

@@ -8,15 +8,20 @@
 		TextInput,
 		toast
 	} from '@hyvor/design/components';
-	import { getI18n } from '../../../../../../lib/i18n';
+	import { getI18n } from '../../../../../lib/i18n';
 	import IconX from '@hyvor/icons/IconX';
 	import { onMount } from 'svelte';
-	import { getIssueTestData, sendIssueTest } from '../../../../../../lib/actions/issueActions';
-	import { draftIssueEditingStore } from '../draftStore';
+	import { getIssueTestData, sendIssueTest } from '../../../../../lib/actions/issueActions';
+	import { draftIssueEditingStore } from './draftStore';
 
 	const I18n = getI18n();
 
-	let showTestEmailModal = $state(false);
+	interface Props {
+		show: boolean;
+	}
+
+	let { show = $bindable() }: Props = $props();
+
 	let newEmail = $state('');
 	let isLoading = $state(true);
 
@@ -100,9 +105,12 @@
 				}
 			})
 			.catch((e) => {
-				toast.error(I18n.t('console.issues.draft.testEmail.confirm.failed') + ': ' + e.message, {
-					id: toastId
-				});
+				toast.error(
+					I18n.t('console.issues.draft.testEmail.confirm.failed') + ': ' + e.message,
+					{
+						id: toastId
+					}
+				);
 			});
 	}
 
@@ -116,15 +124,8 @@
 	});
 </script>
 
-<div class="wrap">
-	{I18n.t('console.issues.draft.testEmail.description')}
-	<Button color="input" onclick={() => (showTestEmailModal = true)}>
-		{I18n.t('console.issues.draft.testEmail.title')}
-	</Button>
-</div>
-
 <Modal
-	bind:show={showTestEmailModal}
+	bind:show
 	loading={isLoading}
 	title={I18n.t('console.issues.draft.testEmail.title')}
 	footer={{
@@ -215,15 +216,6 @@
 </Modal>
 
 <style>
-	.wrap {
-		width: 100%;
-		border-top: 1px solid var(--border);
-		padding: 15px 30px;
-		display: flex;
-		gap: 10px;
-		align-items: center;
-	}
-
 	.new-email-wrap {
 		display: flex;
 		width: 100%;

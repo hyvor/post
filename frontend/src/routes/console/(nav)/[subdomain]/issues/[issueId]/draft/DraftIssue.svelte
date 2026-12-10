@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { draftIssueEditingStore, draftStepStore, initDraftStores } from './draftStore';
-	import ContentView from './content/ContentView.svelte';
-	import Steps from './Steps.svelte';
-	import Audience from './audience/Audience.svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { initDraftStores } from './draftStore';
+	import EditorHeader from './EditorHeader.svelte';
+	import Content from './Content.svelte';
+	import Preview from './Preview.svelte';
 	import { currentIssueStore } from '../../../../../lib/stores/newsletterStore';
+	import { fullscreenEditorStore } from '../../../../../lib/stores/layoutStore';
 
 	interface Props {
 		onStatusChange: () => void;
@@ -16,19 +17,22 @@
 
 	onMount(() => {
 		initDraftStores($currentIssueStore);
+		fullscreenEditorStore.set(true);
 		init = true;
+	});
+
+	onDestroy(() => {
+		fullscreenEditorStore.set(false);
 	});
 </script>
 
 {#if init}
 	<div class="draft-wrap">
-		{#if $draftStepStore[$draftIssueEditingStore.id] === 'content'}
-			<ContentView />
-		{:else if $draftStepStore[$draftIssueEditingStore.id] === 'audience'}
-			<Audience />
-		{/if}
-
-		<Steps {onStatusChange} />
+		<EditorHeader {onStatusChange} />
+		<div class="body">
+			<Content />
+			<Preview />
+		</div>
 	</div>
 {/if}
 
@@ -38,6 +42,14 @@
 		flex-direction: column;
 		flex: 1;
 		height: 100%;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.body {
+		display: flex;
+		flex: 1;
+		min-height: 0;
 		overflow: hidden;
 	}
 </style>

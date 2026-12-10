@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Editor } from '@hyvor/richtext';
-	import { draftIssueEditingStore } from '../draftStore';
-	import { debouncedUpdateDraftIssue } from '../draftActions';
-	import { getI18n } from '../../../../../../lib/i18n';
-	import { newsletterStore } from '../../../../../../lib/stores/newsletterStore';
-	import { uploadImage } from '../../../../../../lib/actions/mediaActions';
+	import { draftIssueEditingStore } from './draftStore';
+	import { debouncedUpdateDraftIssue } from './draftActions';
+	import { getI18n } from '../../../../../lib/i18n';
+	import { newsletterStore } from '../../../../../lib/stores/newsletterStore';
+	import { uploadImage } from '../../../../../lib/actions/mediaActions';
 	import { onMount } from 'svelte';
 
 	function onContentDocUpdate(doc: string) {
@@ -112,6 +112,8 @@
 		display: flex;
 		flex-direction: column;
 		flex: 1;
+		width: 50%;
+		min-width: 0;
 		overflow: auto;
 	}
 
