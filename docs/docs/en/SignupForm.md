@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Table, TableRow } from '@hyvor/design/components';
+	import { Callout, Table, TableRow } from '@hyvor/design/components';
 	import { DocsImage } from '@hyvor/design/marketing';
 	import imgFormCustomize from '../images/form-customize.png';
 	import imgFormMultiDefault from '../images/form-multi-default.png';
@@ -11,6 +11,11 @@
 # Signup Form
 
 You can embed Hyvor Post's signup form on your website to allow users to subscribe to your newsletter. The form uses double opt-in by default, ensuring that subscribers confirm their subscription via email.
+
+<Callout type="info">
+	This page is about adding Hyvor Post's built-in signup form to your website. If you want to use your
+	own custom-built form (your own HTML), use the <a href="/docs/form-api">Signup Form API</a> instead.
+</Callout>
 
 - [Embed the Signup Form](#embed)
 - [Customize the Form](#customize)

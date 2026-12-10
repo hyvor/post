@@ -15,6 +15,7 @@ use App\Entity\Type\SubscriberSource;
 use App\Entity\Type\SubscriberStatus;
 use App\Service\AppConfig;
 use App\Service\Ip\IpService;
+use App\Service\NewsletterList\Exception\ListsNotFoundException;
 use App\Service\NewsletterList\NewsletterListService;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\Subscriber\Dto\UpdateSubscriberDto;
@@ -85,17 +86,18 @@ class FormController extends AbstractController
             throw new UnprocessableEntityHttpException('Newsletter not found');
         }
 
-        $listIds = $input->list_ids;
-        $missingListIds = $this->newsletterListService->getMissingListIdsOfNewsletter(
-            $newsletter,
-            $listIds,
-        );
-
-        if ($missingListIds !== null) {
-            throw new UnprocessableEntityHttpException("List with id {$missingListIds[0]} not found");
+        try {
+            $lists = $this->newsletterListService->resolveLists(
+                $newsletter,
+                $input->lists ?? $input->list_ids ?? [],
+            );
+        } catch (ListsNotFoundException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage());
         }
 
-        $lists = $this->newsletterListService->getListsByIds($newsletter, $listIds);
+        if (count($lists) === 0) {
+            throw new UnprocessableEntityHttpException('You must select at least one list.');
+        }
 
         $email = $input->email;
         $subscriber = $this->subscriberService->getSubscriberByEmail($newsletter, $email);

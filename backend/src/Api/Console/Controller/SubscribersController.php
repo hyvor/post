@@ -15,6 +15,7 @@ use App\Entity\Subscriber;
 use App\Entity\Type\ListRemovalReason;
 use App\Entity\Type\SubscriberSource;
 use App\Entity\Type\SubscriberStatus;
+use App\Service\NewsletterList\Exception\ListsNotFoundException;
 use App\Service\NewsletterList\NewsletterListService;
 use App\Service\Subscriber\ConfirmationMail\SendConfirmationMailMessage;
 use App\Service\Subscriber\Dto\UpdateSubscriberDto;
@@ -211,50 +212,11 @@ class SubscribersController extends AbstractController
      */
     private function resolveLists(Newsletter $newsletter, array $listIdsOrNames): array
     {
-        $listIds = [];
-        $listNames = [];
-
-        foreach ($listIdsOrNames as $listIdOrName) {
-            if (is_int($listIdOrName)) {
-                $listIds[] = $listIdOrName;
-            } elseif (is_string($listIdOrName)) {
-                $listNames[] = $listIdOrName;
-            }
+        try {
+            return $this->newsletterListService->resolveLists($newsletter, $listIdsOrNames);
+        } catch (ListsNotFoundException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage());
         }
-
-        $resolvedLists = [];
-
-        if (count($listIds) > 0) {
-            $resolvedLists = $this->newsletterListService->getListsByIds($newsletter, $listIds);
-
-            if (count($resolvedLists) !== count($listIds)) {
-                $resolvedListIds = array_map(fn($l) => $l->getId(), $resolvedLists);
-                $missingIds = array_diff($listIds, $resolvedListIds);
-                throw new UnprocessableEntityHttpException(
-                    "Lists with IDs " . implode(', ', $missingIds) . " not found",
-                );
-            }
-        }
-
-        if (count($listNames) > 0) {
-            $listsByName = $this->newsletterListService->getListsByNames($newsletter, $listNames);
-
-            foreach ($listsByName as $list) {
-                if (!in_array($list, $resolvedLists)) {
-                    $resolvedLists[] = $list;
-                }
-            }
-
-            if (count($listsByName) !== count($listNames)) {
-                $resolvedListNames = array_map(fn($l) => $l->getName(), $listsByName);
-                $missingNames = array_diff($listNames, $resolvedListNames);
-                throw new UnprocessableEntityHttpException(
-                    "Lists with names " . implode(', ', $missingNames) . " not found",
-                );
-            }
-        }
-
-        return $resolvedLists;
     }
 
     /**

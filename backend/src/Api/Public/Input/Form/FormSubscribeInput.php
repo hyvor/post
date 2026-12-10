@@ -28,13 +28,32 @@ class FormSubscribeInput
     public string $email;
 
     /**
-     * @var int[] $list_ids
+     * List IDs or names. Use this for custom forms.
+     * One of lists or list_ids is required.
+     *
+     * @var (int|string)[]|null
      */
-    #[Assert\NotBlank(message: 'You must select at least one list.')]
+    #[Assert\When(
+        expression: 'this.list_ids === null',
+        constraints: [
+            new Assert\NotBlank(message: 'You must select at least one list.'),
+        ]
+    )]
+    #[Assert\All([
+        new Assert\NotBlank(),
+        new Assert\Type(['int', 'string']),
+    ])]
+    public ?array $lists = null;
+
+    /**
+     * List IDs. Used by the built-in form. Prefer `lists`.
+     *
+     * @var int[]|null $list_ids
+     */
     #[Assert\All([
         new Assert\NotBlank(),
         new Assert\Type('int'),
     ])]
-    public array $list_ids;
+    public ?array $list_ids = null;
 
 }

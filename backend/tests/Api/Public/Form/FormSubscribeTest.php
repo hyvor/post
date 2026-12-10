@@ -70,7 +70,41 @@ class FormSubscribeTest extends WebTestCase
         $this->assertSame(422, $response->getStatusCode());
         $json = $this->getJson();
 
-        $this->assertSame("List with id {$list2->getId()} not found", $json['message']);
+        $this->assertSame("Lists with IDs {$list2->getId()} not found", $json['message']);
+    }
+
+    public function test_subscribes_with_list_names_and_ids(): void
+    {
+        $this->mockRelayClient();
+        $newsletter = NewsletterFactory::createOne();
+        $list1 = NewsletterListFactory::createOne(['newsletter' => $newsletter, 'name' => 'Weekly']);
+        $list2 = NewsletterListFactory::createOne(['newsletter' => $newsletter, 'name' => 'Other']);
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_subdomain' => $newsletter->getSubdomain(),
+            'email' => 'names@hyvor.com',
+            'lists' => ['Weekly', $list2->getId()],
+        ]);
+
+        $this->assertResponseStatusCodeSame(200, $response);
+        $this->assertEqualsCanonicalizing(
+            [$list1->getId(), $list2->getId()],
+            $this->getJson()['list_ids'],
+        );
+    }
+
+    public function test_errors_on_unknown_list_name(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_subdomain' => $newsletter->getSubdomain(),
+            'email' => 'names@hyvor.com',
+            'lists' => ['Nope'],
+        ]);
+
+        $this->assertResponseStatusCodeSame(422, $response);
+        $this->assertSame('Lists with names Nope not found', $this->getJson()['message']);
     }
 
     public function test_subscribes_email_with_newsletter_id(): void
