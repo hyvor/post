@@ -29,7 +29,7 @@ interface Request {
 
 `newsletter_subdomain` is your newsletter's subdomain. You can find it at **Console &rarr; Settings &rarr; Newsletter &rarr; Newsletter Subdomain**.
 
-`lists` is an array of list names. You can find them at **Console &rarr; Lists**. If a list does not exist, the request fails with a `422` error. Existing subscribers are never removed from their lists. The given lists are added to the ones they already have.
+`lists` is an array of list names. You can find them at **Console &rarr; Home**. If a list does not exist, the request fails with a `422` error. Existing subscribers are never removed from their lists. The given lists are added to the ones they already have.
 
 **Response**
 
