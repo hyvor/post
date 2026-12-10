@@ -8,7 +8,7 @@
 	import Sends from './Sends.svelte';
 	import SentStat from './SentStat.svelte';
 	import FriendlyDate from '../../../../../@components/utils/FriendlyDate.svelte';
-	import { copyAndToast } from '$lib/helpers/copy';
+	import { copyAndToast } from '#lib/helpers/copy.ts';
 	import { getNewsletterArchiveUrlFromSubdomain } from '../../../../../lib/archive';
 	import { currentIssueStore, newsletterStore } from '../../../../../lib/stores/newsletterStore';
 

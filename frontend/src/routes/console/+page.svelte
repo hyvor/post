@@ -8,13 +8,13 @@
 	onMount(() => {
 		if ($newsletterStore) {
 			goto(consoleUrl($newsletterStore.subdomain), {
-				replaceState: true
+				replace: true
 			});
 		} else {
 			if ($isEmbedded) {
 				return;
 			}
-			goto(consoleUrl('new'), { replaceState: true });
+			goto(consoleUrl('new'), { replace: true });
 		}
 	});
 </script>

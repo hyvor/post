@@ -13,7 +13,6 @@ FROM node AS frontend-base
 WORKDIR /app/frontend
 # install dependencies
 COPY frontend/package.json frontend/package-lock.json \
-    frontend/svelte.config.js \
     frontend/vite.config.ts \
     frontend/.prettierrc frontend/.prettierignore \
     frontend/tsconfig.json /app/frontend/

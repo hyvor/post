@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, Modal, SplitControl, Table, TableRow } from '@hyvor/design/components';
 	import type { Domain } from '../../types';
-	import { copyAndToast } from '$lib/helpers/copy';
+	import { copyAndToast } from '#lib/helpers/copy.ts';
 
 	export let domain: Domain;
 	export let show: boolean;

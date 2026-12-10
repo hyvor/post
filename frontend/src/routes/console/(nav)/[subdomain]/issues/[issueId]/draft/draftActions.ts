@@ -1,4 +1,4 @@
-import { debounce } from '$lib/helpers/debounce';
+import { debounce } from '#lib/helpers/debounce.ts';
 import { get } from 'svelte/store';
 import type { Issue } from '../../../../../types';
 import {

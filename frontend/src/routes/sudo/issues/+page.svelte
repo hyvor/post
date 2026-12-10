@@ -20,7 +20,7 @@
 	import { getIssues, ISSUE_STATUS_FILTERS } from '../lib/actions/issueActions';
 	import { getNewsletter, getNewsletters } from '../lib/actions/newsletterActions';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	let loading = $state(true);
 	let hasMore = $state(true);
@@ -42,7 +42,7 @@
 	let newsletterSearchDebounce: ReturnType<typeof setTimeout> | null = null;
 
 	function load(more = false) {
-		more ? (loadingMore = true) : (loading = true);
+		more ? loadingMore = true : loading = true;
 
 		getIssues(
 			newsletterFilter ?? null,
@@ -120,7 +120,7 @@
 	});
 
 	onMount(() => {
-		const urlNewsletterIdParam = $page.url.searchParams.get('newsletter_id');
+		const urlNewsletterIdParam = page.url.searchParams.get('newsletter_id');
 		if (urlNewsletterIdParam) {
 			const id = Number(urlNewsletterIdParam);
 			newsletterFilter = id;
@@ -239,7 +239,7 @@
 	{:else}
 		<div class="list">
 			{#each $issueStore as issue (issue.id)}
-				<IssueRow {issue} {handleSelect} />
+				<IssueRow issue={issue} handleSelect={handleSelect} />
 			{/each}
 			<LoadButton
 				text="Load More"
