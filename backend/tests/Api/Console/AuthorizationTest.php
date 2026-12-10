@@ -7,7 +7,6 @@ use Hyvor\Internal\CloudApi\ConsoleApiAuth\ConsoleApiAuthorizationListenerAbstra
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ConsoleAuthResults;
 use Hyvor\Internal\CloudApi\JwtSource\JwtSource;
 use Hyvor\Internal\CloudApi\Scope\PostScope;
-use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Entity\ApiKey;
 use App\Entity\Newsletter;
 use App\Tests\Case\WebTestCase;
@@ -20,7 +19,6 @@ use Hyvor\Internal\Billing\License\PostLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
 use Hyvor\Internal\Component\Component;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Hyvor\Internal\CloudApi\CloudApiService;
@@ -29,7 +27,6 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-#[CoversClass(ScopeRequired::class)]
 class AuthorizationTest extends WebTestCase
 {
     use ClockSensitiveTrait;

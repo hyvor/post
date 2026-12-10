@@ -13,7 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(ApiKeysController::class)]
 #[CoversClass(ApiKeyService::class)]
-#[CoversClass(PostScope::class)]
 #[CoversClass(ApiKeyObject::class)]
 class GetApiKeysTest extends WebTestCase
 {
