@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Table, TableRow } from '@hyvor/design/components';
+	import { Callout, Table, TableRow } from '@hyvor/design/components';
 	import { DocsImage } from '@hyvor/design/marketing';
 	import imgFormCustomize from '../images/form-customize.png';
 	import imgFormMultiDefault from '../images/form-multi-default.png';
@@ -16,6 +16,11 @@ You can embed Hyvor Post's signup form on your website to allow users to subscri
 - [Customize the Form](#customize)
 - [Working with Multiple Lists](#multiple-lists)
 - [Form Attributes](#attributes)
+
+<Callout type="info">
+	This page is about adding Hyvor Post's built-in signup form to your website. If you want to use your
+	own custom-built form (your own HTML), use the <a href="/docs/form-api">Signup Form API</a> instead.
+</Callout>
 
 <h2 id="embed">Embed the Signup Form</h2>
 
@@ -57,8 +62,8 @@ Assume you have two lists in your newsletter: Weekly Updates and Product Announc
 
 ```html
 <hyvor-post-form
-	newsletter="{subdomain}"
-	lists="Product Announcements"
+    newsletter="{subdomain}"
+    lists="Product Announcements"
 ></hyvor-post-form>
 ```
 
@@ -68,8 +73,8 @@ Assume you have two lists in your newsletter: Weekly Updates and Product Announc
 
 ```html
 <hyvor-post-form
-	newsletter="{subdomain}"
-	lists-default-unselected="Product Announcements"
+    newsletter="{subdomain}"
+    lists-default-unselected="Product Announcements"
 ></hyvor-post-form>
 ```
 
@@ -79,9 +84,9 @@ Assume you have two lists in your newsletter: Weekly Updates and Product Announc
 
 ```html
 <hyvor-post-form
-	newsletter="{subdomain}"
-	lists="Product Announcements"
-	lists-hidden
+    newsletter="{subdomain}"
+    lists="Product Announcements"
+    lists-hidden
 ></hyvor-post-form>
 ```
 

@@ -72,6 +72,12 @@ export async function getSections(lang: string): Promise<NavSectionConfig[]> {
                     name: s.pages.apiConsole,
                     content: await getComponent("ConsoleApi"),
                 },
+                {
+                    type: "page",
+                    slug: "form-api",
+                    name: s.pages.formApi,
+                    content: await getComponent("FormApi"),
+                },
             ],
         },
     ];

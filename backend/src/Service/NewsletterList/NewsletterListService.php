@@ -7,6 +7,7 @@ use App\Entity\Newsletter;
 use App\Entity\Type\SubscriberStatus;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Service\NewsletterList\Exception\ListsNotFoundException;
 use Symfony\Component\Clock\ClockAwareTrait;
 
 class NewsletterListService
@@ -141,6 +142,59 @@ class NewsletterListService
         $result = $qb->getQuery()->getResult();
 
         return $result;
+    }
+
+    /**
+     * @param (string|int)[] $listIdsOrNames
+     * @return NewsletterList[]
+     * @throws ListsNotFoundException
+     */
+    public function resolveLists(Newsletter $newsletter, array $listIdsOrNames): array
+    {
+        $listIds = [];
+        $listNames = [];
+
+        foreach ($listIdsOrNames as $listIdOrName) {
+            if (is_int($listIdOrName)) {
+                $listIds[] = $listIdOrName;
+            } elseif (is_string($listIdOrName)) {
+                $listNames[] = $listIdOrName;
+            }
+        }
+
+        $resolvedLists = [];
+
+        if (count($listIds) > 0) {
+            $resolvedLists = $this->getListsByIds($newsletter, $listIds);
+
+            if (count($resolvedLists) !== count($listIds)) {
+                $resolvedListIds = array_map(fn($l) => $l->getId(), $resolvedLists);
+                $missingIds = array_diff($listIds, $resolvedListIds);
+                throw new ListsNotFoundException(
+                    "Lists with IDs " . implode(', ', $missingIds) . " not found",
+                );
+            }
+        }
+
+        if (count($listNames) > 0) {
+            $listsByName = $this->getListsByNames($newsletter, $listNames);
+
+            foreach ($listsByName as $list) {
+                if (!in_array($list, $resolvedLists)) {
+                    $resolvedLists[] = $list;
+                }
+            }
+
+            if (count($listsByName) !== count($listNames)) {
+                $resolvedListNames = array_map(fn($l) => $l->getName(), $listsByName);
+                $missingNames = array_diff($listNames, $resolvedListNames);
+                throw new ListsNotFoundException(
+                    "Lists with names " . implode(', ', $missingNames) . " not found",
+                );
+            }
+        }
+
+        return $resolvedLists;
     }
 
     /**

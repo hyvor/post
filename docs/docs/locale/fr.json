@@ -8,6 +8,7 @@
         "signupForm": "Formulaire d'inscription",
         "emailDesign": "Design des e-mails",
         "import": "Importation",
-        "apiConsole": "API Console"
+        "apiConsole": "API Console",
+        "formApi": "API du formulaire d'inscription"
     }
 }
