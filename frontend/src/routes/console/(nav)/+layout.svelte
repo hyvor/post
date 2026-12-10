@@ -50,7 +50,7 @@
 		.content {
 			padding-bottom: 150px;
 			height: initial;
-			min-height: 100vh;
+			min-height: calc(100vh - 50px);
 		}
 		.content.fullscreen {
 			padding: 0;
