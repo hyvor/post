@@ -9,10 +9,13 @@ use App\Api\Public\Input\Form\FormSubscribeInput;
 use App\Api\Public\Object\Form\FormListObject;
 use App\Api\Public\Object\Form\FormSubscriberObject;
 use App\Api\Public\Object\Form\Newsletter\FormNewsletterObject;
+use App\Entity\Newsletter;
 use App\Entity\Type\ListRemovalReason;
 use App\Entity\Type\SubscriberSource;
 use App\Entity\Type\SubscriberStatus;
 use App\Service\AppConfig;
+use App\Service\Ip\IpService;
+use App\Service\NewsletterList\Exception\ListsNotFoundException;
 use App\Service\NewsletterList\NewsletterListService;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\Subscriber\Dto\UpdateSubscriberDto;
@@ -36,16 +39,13 @@ class FormController extends AbstractController
         private NewsletterListService $newsletterListService,
         private SubscriberService $subscriberService,
         private AppConfig $appConfig,
+        private IpService $ipService,
     ) {}
 
     #[Route('/form/init', methods: 'POST')]
     public function init(#[MapRequestPayload] FormInitInput $input): JsonResponse
     {
-        if ($input->newsletter_id !== null) {
-            $newsletter = $this->newsletterService->getNewsletterById($input->newsletter_id);
-        } else {
-            $newsletter = $this->newsletterService->getNewsletterBySubdomain((string)$input->newsletter_subdomain);
-        }
+        $newsletter = $this->resolveNewsletter($input->newsletter_id, $input->newsletter_subdomain);
 
         if (!$newsletter) {
             throw new UnprocessableEntityHttpException('Newsletter not found');
@@ -79,24 +79,26 @@ class FormController extends AbstractController
         #[MapRequestPayload] FormSubscribeInput $input,
         Request $request,
     ): JsonResponse {
-        $ip = $request->getClientIp();
-        $newsletter = $this->newsletterService->getNewsletterBySubdomain($input->newsletter_subdomain);
+        $ip = $this->ipService->resolveIp($request);
+        $newsletter = $this->resolveNewsletter($input->newsletter_id, $input->newsletter_subdomain);
 
         if (!$newsletter) {
             throw new UnprocessableEntityHttpException('Newsletter not found');
         }
 
-        $listIds = $input->list_ids;
-        $missingListIds = $this->newsletterListService->getMissingListIdsOfNewsletter(
-            $newsletter,
-            $listIds,
-        );
+        $listsInput = $input->lists ?? $input->list_ids;
 
-        if ($missingListIds !== null) {
-            throw new UnprocessableEntityHttpException("List with id {$missingListIds[0]} not found");
+        try {
+            $lists = $listsInput === null
+                ? $this->newsletterListService->getListsOfNewsletter($newsletter)
+                : $this->newsletterListService->resolveLists($newsletter, $listsInput);
+        } catch (ListsNotFoundException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage());
         }
 
-        $lists = $this->newsletterListService->getListsByIds($newsletter, $listIds);
+        if (count($lists) === 0) {
+            throw new UnprocessableEntityHttpException('You must select at least one list.');
+        }
 
         $email = $input->email;
         $subscriber = $this->subscriberService->getSubscriberByEmail($newsletter, $email);
@@ -154,5 +156,14 @@ class FormController extends AbstractController
             HTML;
 
         return new Response($response);
+    }
+
+    private function resolveNewsletter(?int $id, ?string $subdomain): ?Newsletter
+    {
+        if ($id !== null) {
+            return $this->newsletterService->getNewsletterById($id);
+        }
+
+        return $this->newsletterService->getNewsletterBySubdomain((string)$subdomain);
     }
 }
