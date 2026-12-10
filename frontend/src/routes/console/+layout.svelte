@@ -28,6 +28,7 @@
 	} from './lib/stores/consoleStore';
 	import { setNewsletterStoreByNewsletterList } from './lib/stores/newsletterStore';
 	import { userNewslettersStore } from './lib/stores/userNewslettersStore';
+	import { fullscreenEditorStore } from './lib/stores/layoutStore';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { consoleUrlWithNewsletter } from './lib/consoleUrl';
 
@@ -175,7 +176,7 @@
 				}}
 				style="display:flex; flex-direction: column; width: 100%; height: 100vh"
 			>
-				{#if !$isEmbedded}
+				{#if !$isEmbedded && !$fullscreenEditorStore}
 					<HyvorBar />
 				{/if}
 				{@render children?.()}

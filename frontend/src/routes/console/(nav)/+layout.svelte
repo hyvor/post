@@ -50,12 +50,12 @@
 		.content {
 			padding-bottom: 150px;
 			height: initial;
-			min-height: calc(100vh - 50px);
+			min-height: 100vh;
 		}
 		.content.fullscreen {
 			padding: 0;
 			min-height: initial;
-			height: calc(100vh - 50px);
+			height: 100vh;
 		}
 	}
 </style>
