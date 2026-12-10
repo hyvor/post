@@ -45,7 +45,10 @@
 	// keep the seconds in the error message in sync with the countdown
 	let subscribingErrorMessage = $derived(
 		retryIn > 0
-			? subscribingError.replace(/\d+ seconds?/, `${retryIn} second${retryIn === 1 ? '' : 's'}`)
+			? subscribingError.replace(
+					/\d+ seconds?/,
+					`${retryIn} second${retryIn === 1 ? '' : 's'}`
+				)
 			: subscribingError
 	);
 
@@ -77,7 +80,9 @@
 				if (listsToFilter.length > 0) {
 					lists = lists.filter((list) => listsToFilter.includes(list.name));
 					if (lists.length === 0) {
-						initError = 'No lists found with the provided list names: ' + listsToFilter.join(', ');
+						initError =
+							'No lists found with the provided list names: ' +
+							listsToFilter.join(', ');
 						return;
 					}
 				}

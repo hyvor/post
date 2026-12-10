@@ -71,23 +71,17 @@
 		</div>
 
 		<TabNav>
-			<TabNavItem
-				name="details"
-				active={tab === 'details'}
-				onclick={() => tab = 'details'}
-			>Details</TabNavItem>
+			<TabNavItem name="details" active={tab === 'details'} onclick={() => (tab = 'details')}>
+				Details
+			</TabNavItem>
 
-			<TabNavItem
-				name="html"
-				active={tab === 'html'}
-				onclick={() => tab = 'html'}
-			>HTML</TabNavItem>
+			<TabNavItem name="html" active={tab === 'html'} onclick={() => (tab = 'html')}>
+				HTML
+			</TabNavItem>
 
-			<TabNavItem
-				name="sends"
-				active={tab === 'sends'}
-				onclick={() => tab = 'sends'}
-			>Sends</TabNavItem>
+			<TabNavItem name="sends" active={tab === 'sends'} onclick={() => (tab = 'sends')}>
+				Sends
+			</TabNavItem>
 		</TabNav>
 
 		<div class="content">

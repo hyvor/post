@@ -67,25 +67,25 @@
 				endpoint: 'init'
 			})
 			.then((res) => {
-			setAppConfig(res.config);
+				setAppConfig(res.config);
 
-			authOrganizationStore.set(res.organization);
-			authUserStore.set(res.user);
-			resolvedLicenseStore.set(res.resolved_license);
-			userNewslettersStore.set(res.newsletters);
+				authOrganizationStore.set(res.organization);
+				authUserStore.set(res.user);
+				resolvedLicenseStore.set(res.resolved_license);
+				userNewslettersStore.set(res.newsletters);
 
-			if (forceNewsletterId) {
+				if (forceNewsletterId) {
 					const forcedNewsletterList = res.newsletters.find(
 						(nl) => nl.newsletter.id === forceNewsletterId
 					);
-				if (!forcedNewsletterList) {
-					toast.error('Newsletter not found or you do not have access to it.');
-				} else {
-					setNewsletterStoreByNewsletterList(forcedNewsletterList);
+					if (!forcedNewsletterList) {
+						toast.error('Newsletter not found or you do not have access to it.');
+					} else {
+						setNewsletterStoreByNewsletterList(forcedNewsletterList);
+					}
+				} else if (res.newsletters.length > 0) {
+					setNewsletterStoreByNewsletterList(res.newsletters[0]);
 				}
-			} else if (res.newsletters.length > 0) {
-				setNewsletterStoreByNewsletterList(res.newsletters[0]);
-			}
 
 				if (switchingOrg && !page.url.pathname.startsWith('/console/new')) {
 					goto('/console');

@@ -19,8 +19,8 @@
 <SingleBox>
 	<div class="content">
 		<div class="header">
-			<Button on:click={() => (showCreateModal = true)}
-				>{I18n.t('console.domains.addDomain')}
+			<Button on:click={() => (showCreateModal = true)}>
+				{I18n.t('console.domains.addDomain')}
 
 				{#snippet end()}
 					<IconPlus size={14} />

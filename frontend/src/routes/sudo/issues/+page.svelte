@@ -42,7 +42,7 @@
 	let newsletterSearchDebounce: ReturnType<typeof setTimeout> | null = null;
 
 	function load(more = false) {
-		more ? loadingMore = true : loading = true;
+		more ? (loadingMore = true) : (loading = true);
 
 		getIssues(
 			newsletterFilter ?? null,
@@ -151,7 +151,12 @@
 						{selectedNewsletter?.name ?? 'All'}
 					</div>
 					{#if newsletterFilter}
-						<IconButton size={14} style="margin-left:4px;" color="gray" on:click={clearNewsletter}>
+						<IconButton
+							size={14}
+							style="margin-left:4px;"
+							color="gray"
+							on:click={clearNewsletter}
+						>
 							<IconX size={10} />
 						</IconButton>
 					{/if}
@@ -227,7 +232,9 @@
 			{#snippet content()}
 				<ActionList>
 					{#each Object.entries(ISSUE_STATUS_FILTERS) as [key, value]}
-						<ActionListItem on:select={() => onStatusClick(key)}>{value}</ActionListItem>
+						<ActionListItem on:select={() => onStatusClick(key)}>
+							{value}
+						</ActionListItem>
 					{/each}
 				</ActionList>
 			{/snippet}
@@ -239,7 +246,7 @@
 	{:else}
 		<div class="list">
 			{#each $issueStore as issue (issue.id)}
-				<IssueRow issue={issue} handleSelect={handleSelect} />
+				<IssueRow {issue} {handleSelect} />
 			{/each}
 			<LoadButton
 				text="Load More"

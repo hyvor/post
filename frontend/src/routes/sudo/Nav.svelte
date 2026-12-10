@@ -14,10 +14,7 @@
 
 <div class="nav">
 	<div class="nav-links hds-box">
-		<NavLink
-			href="/sudo/approvals"
-			active={page.url.pathname === '/sudo/approvals'}
-		>
+		<NavLink href="/sudo/approvals" active={page.url.pathname === '/sudo/approvals'}>
 			<NavItem>
 				{#snippet icon()}
 					<IconClipboardCheck />
@@ -35,10 +32,7 @@
 			</NavItem>
 		</NavLink>
 
-		<NavLink
-			href="/sudo/imports"
-			active={page.url.pathname === '/sudo/imports'}
-		>
+		<NavLink href="/sudo/imports" active={page.url.pathname === '/sudo/imports'}>
 			<NavItem>
 				{#snippet icon()}
 					<IconBoxArrowInDown />
@@ -72,10 +66,7 @@
 			</NavItem>
 		</NavLink>
 
-		<NavLink
-			href="/sudo/issues"
-			active={page.url.pathname.startsWith('/sudo/issues')}
-		>
+		<NavLink href="/sudo/issues" active={page.url.pathname.startsWith('/sudo/issues')}>
 			<NavItem>
 				{#snippet icon()}
 					<IconEnvelope />

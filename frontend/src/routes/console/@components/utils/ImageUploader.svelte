@@ -81,9 +81,9 @@
 	<Button on:click={() => (showModal = true)}>{title}</Button>
 {/if}
 {#if url}
-	<button class:square-avatar={square_avatar} onclick={() => (showModal = true)}
-		><Avatar src={url} size={preview_size} /></button
-	>
+	<button class:square-avatar={square_avatar} onclick={() => (showModal = true)}>
+		<Avatar src={url} size={preview_size} />
+	</button>
 {/if}
 
 <Modal {title} bind:show={showModal} loading={isUploading} closeOnOutsideClick={false}>
@@ -103,7 +103,9 @@
 				<Avatar src={url} size={64} />
 			{/if}
 		</div>
-		<Button color="accent" variant="fill" on:click={() => fileInput?.click()}>Choose File</Button>
+		<Button color="accent" variant="fill" on:click={() => fileInput?.click()}>
+			Choose File
+		</Button>
 		<div class="info">
 			<Text light small>Max file size: {MAX_FILE_SIZE_MB}MB</Text>
 			<Text light small>Allowed file types: JPEG, PNG, GIF, SVG, JPG</Text>

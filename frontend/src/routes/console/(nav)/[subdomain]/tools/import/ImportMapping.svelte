@@ -101,9 +101,9 @@
 	on:confirm={handleImport}
 >
 	<div class="modal-wrap">
-		Select the columns from your CSV file that you want to map to the fields in our system. <strong
-			>A mapping for the Email field is required</strong
-		>. You may leave other fields unmapped if you don't want to import them.
+		Select the columns from your CSV file that you want to map to the fields in our system. <strong>
+			A mapping for the Email field is required
+		</strong>. You may leave other fields unmapped if you don't want to import them.
 
 		<SplitControl label="Email">
 			<Selector
@@ -228,7 +228,9 @@
 				<ActionList>
 					<div class="action-list">
 						{#each filteredFields as filteredColumn}
-							<ActionListItem on:click={() => handleSelect('subscribed_at', filteredColumn)}>
+							<ActionListItem
+								on:click={() => handleSelect('subscribed_at', filteredColumn)}
+							>
 								{filteredColumn}
 							</ActionListItem>
 						{/each}
@@ -272,7 +274,9 @@
 				<ActionList>
 					<div class="action-list">
 						{#each filteredFields as filteredColumn}
-							<ActionListItem on:click={() => handleSelect('subscribe_ip', filteredColumn)}>
+							<ActionListItem
+								on:click={() => handleSelect('subscribe_ip', filteredColumn)}
+							>
 								{filteredColumn}
 							</ActionListItem>
 						{/each}
@@ -318,7 +322,8 @@
 						<div class="action-list">
 							{#each filteredFields as filteredColumn}
 								<ActionListItem
-									on:click={() => handleSelect(`metadata_${column.key}`, filteredColumn)}
+									on:click={() =>
+										handleSelect(`metadata_${column.key}`, filteredColumn)}
 								>
 									{filteredColumn}
 								</ActionListItem>
