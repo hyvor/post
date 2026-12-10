@@ -66,8 +66,8 @@ The `message` is safe to show to your users.
 
 <h2 id="rate-limits">Rate limits</h2>
 
-- All public endpoints: **30 requests per minute per IP address**.
-- Subscribing: **2 requests per minute** and **6 requests per hour** for the same email address.
+- **30 requests per minute** per IP address.
+- **2 requests per minute** and **6 requests per hour** for the same email address.
 
 Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (seconds until the window resets) headers. When a limit is exceeded, we return `429` with a `Retry-After` header (in seconds). Handle this in your UI, for example by disabling the button and showing a countdown.
 
