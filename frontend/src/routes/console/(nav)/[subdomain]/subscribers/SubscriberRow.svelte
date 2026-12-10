@@ -123,12 +123,7 @@
 	<div class="actions">
 		{#if subscriber.status === 'pending'}
 			<Tooltip text="Resend opt-in email">
-				<IconButton
-					color="input"
-					size="small"
-					on:click={onResendOptIn}
-					disabled={resending}
-				>
+				<IconButton color="input" size="small" on:click={onResendOptIn} disabled={resending}>
 					<IconEnvelopeAt size={12} />
 				</IconButton>
 			</Tooltip>

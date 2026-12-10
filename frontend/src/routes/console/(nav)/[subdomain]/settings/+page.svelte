@@ -123,9 +123,10 @@
 						<ul>
 							<li>
 								The archive site URL will change to <strong>
-									{getNewsletterArchiveUrlFromSubdomain(
-										$newsletterEditingStore.subdomain
-									).replace(/https?:\/\//, '')}
+									{getNewsletterArchiveUrlFromSubdomain($newsletterEditingStore.subdomain).replace(
+										/https?:\/\//,
+										''
+									)}
 								</strong>
 							</li>
 							<li>
@@ -137,8 +138,7 @@
 								</a>
 								email address will change to
 								<strong>
-									{$newsletterEditingStore.subdomain}@{appConfig.app
-										.default_email_domain}
+									{$newsletterEditingStore.subdomain}@{appConfig.app.default_email_domain}
 								</strong>
 							</li>
 						</ul>
@@ -153,9 +153,7 @@
 							>
 								Cancel
 							</Button>
-							<Button onclick={handleChange} disabled={subdomainUpdating}>
-								Change subdomain
-							</Button>
+							<Button onclick={handleChange} disabled={subdomainUpdating}>Change subdomain</Button>
 						</div>
 					</Callout>
 				</div>
@@ -199,8 +197,8 @@
 		{#if $newsletterStore.metadata.hyvor_blogs_integration}
 			<br /><br />
 			<Callout type="info">
-				This newsletter was created via Hyvor Blogs integration. You cannot delete it from
-				here. Disconnect the newsletter from Hyvor Blogs to delete it.
+				This newsletter was created via Hyvor Blogs integration. You cannot delete it from here.
+				Disconnect the newsletter from Hyvor Blogs to delete it.
 			</Callout>
 		{/if}
 	</SplitControl>

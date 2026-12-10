@@ -58,9 +58,7 @@
 			<span>Created: <RelativeTime unix={apiKey.created_at} /></span>
 			{#if apiKey.last_accessed_at}
 				<span>
-					{I18n.t('console.settings.api.lastUsed')}: <RelativeTime
-						unix={apiKey.last_accessed_at}
-					/>
+					{I18n.t('console.settings.api.lastUsed')}: <RelativeTime unix={apiKey.last_accessed_at} />
 				</span>
 			{:else}
 				<span>{I18n.t('console.settings.api.neverUsed')}</span>

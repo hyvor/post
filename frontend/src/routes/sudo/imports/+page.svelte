@@ -50,10 +50,7 @@
 		)
 			.then((data) => {
 				if (more) {
-					subscriberImportStore.update((subscriberImports) => [
-						...subscriberImports,
-						...data
-					]);
+					subscriberImportStore.update((subscriberImports) => [...subscriberImports, ...data]);
 				} else {
 					subscriberImportStore.set(data);
 				}
