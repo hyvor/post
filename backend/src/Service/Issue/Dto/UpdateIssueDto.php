@@ -23,4 +23,5 @@ class UpdateIssueDto
     public \DateTimeImmutable $sendingAt;
     public \DateTimeImmutable $sentAt;
     public int $totalSendable;
+    public ?string $sendingDuration;
 }

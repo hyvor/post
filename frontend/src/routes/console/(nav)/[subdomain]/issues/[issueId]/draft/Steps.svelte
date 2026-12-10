@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, confirm, toast, Modal } from '@hyvor/design/components';
+	import { Button, toast, Modal } from '@hyvor/design/components';
 	import Step from './Step.svelte';
 	import IconArrowRightShort from '@hyvor/icons/IconArrowRightShort';
 	import IconArrowLeftShort from '@hyvor/icons/IconArrowLeftShort';
@@ -8,6 +8,8 @@
 	import IconSend from '@hyvor/icons/IconSend';
 	import { getI18n } from '../../../../../lib/i18n';
 	import { draftIssueEditingStore, draftStepStore } from './draftStore';
+	import SendModal from './SendModal.svelte';
+	import { updateNewsletterStore } from '../../../../../lib/stores/newsletterStore';
 	import { sendIssue } from '../../../../../lib/actions/issueActions';
 	import { canSendIssues, resolvedLicenseStore } from '../../../../../lib/stores/consoleStore';
 
@@ -21,6 +23,8 @@
 	const I18n = getI18n();
 
 	let showLimitModal = $state(false);
+	let showSendModal = $state(false);
+	let sending = $state(false);
 	let currentLimit = $state(0);
 	let exceedAmount = $state(0);
 
@@ -79,34 +83,33 @@
 			return;
 		}
 
-		const confirmed = await confirm({
-			title: I18n.t('console.issues.draft.sendIssue.title'),
-			content: I18n.t('console.issues.draft.sendIssue.content'),
-			confirmText: I18n.t('console.issues.draft.sendIssue.confirmText'),
-			autoClose: false
-		});
+		showSendModal = true;
+	}
 
-		if (confirmed) {
-			confirmed.loading();
+	function confirmSend(sendingDuration: string | null) {
+		sending = true;
 
-			sendIssue($draftIssueEditingStore.id)
-				.then(() => {
-					toast.success(I18n.t('console.issues.draft.sendIssue.success'));
-					onStatusChange();
-				})
-				.catch((e) => {
-					if (e.message.includes('would_exceed_limit')) {
-						currentLimit = e.data.current_limit || 0;
-						exceedAmount = e.data.exceed_amount || 0;
-						showLimitModal = true;
-					} else {
-						toast.error(I18n.t('console.issues.draft.sendIssue.failed') + ': ' + e.message);
-					}
-				})
-				.finally(() => {
-					confirmed.close();
-				});
-		}
+		sendIssue($draftIssueEditingStore.id, sendingDuration)
+			.then(() => {
+				// remember the strategy for the next issue
+				updateNewsletterStore({ sending_duration: sendingDuration });
+				showSendModal = false;
+				toast.success(I18n.t('console.issues.draft.sendIssue.success'));
+				onStatusChange();
+			})
+			.catch((e) => {
+				showSendModal = false;
+				if (e.message.includes('would_exceed_limit')) {
+					currentLimit = e.data.current_limit || 0;
+					exceedAmount = e.data.exceed_amount || 0;
+					showLimitModal = true;
+				} else {
+					toast.error(I18n.t('console.issues.draft.sendIssue.failed') + ': ' + e.message);
+				}
+			})
+			.finally(() => {
+				sending = false;
+			});
 	}
 </script>
 
@@ -141,6 +144,8 @@
 		{/if}
 	</div>
 </div>
+
+<SendModal bind:show={showSendModal} loading={sending} onconfirm={confirmSend} />
 
 <Modal
 	bind:show={showLimitModal}

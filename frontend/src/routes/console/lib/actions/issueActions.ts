@@ -36,9 +36,12 @@ export function updateIssue(id: number, updates: Partial<Issue>) {
 	});
 }
 
-export function sendIssue(id: number) {
+export function sendIssue(id: number, sendingDuration: string | null = null) {
 	return consoleApi.post<Issue>({
-		endpoint: `issues/${id}/send`
+		endpoint: `issues/${id}/send`,
+		data: {
+			sending_duration: sendingDuration
+		}
 	});
 }
 

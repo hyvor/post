@@ -10,6 +10,7 @@ use App\Service\Issue\Dto\UpdateIssueDto;
 use App\Service\Issue\IssueService;
 use App\Service\Issue\Message\SendIssueMessage;
 use App\Service\Issue\Message\SendEmailMessage;
+use App\Service\Issue\SendingDuration;
 use App\Service\Issue\SendService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockAwareTrait;
@@ -65,6 +66,30 @@ class SendIssueMessageHandler
         $this->issueService->updateIssue($issue, $updates);
     }
 
+    /**
+     * Delay of the index-th email from the start of sending.
+     * - as fast as possible: limited only by max emails per second
+     * - send over a duration: spread evenly across the duration, but never faster than max emails per second
+     */
+    private function getDelaySeconds(Issue $issue, int $index): float
+    {
+        $maxPerSecond = max($this->appConfig->getMaxEmailsPerSecond(), 1);
+        $minDelay = $index / $maxPerSecond;
+
+        $duration = $issue->getSendingDuration();
+        $total = $issue->getTotalSendable();
+
+        if ($duration === null || $total <= 0) {
+            return $minDelay;
+        }
+
+        $durationSeconds = SendingDuration::toSeconds($duration);
+        // subscribers added after sending started must still land inside the window
+        $spread = min($index, $total - 1) / $total * $durationSeconds;
+
+        return max($minDelay, $spread);
+    }
+
     // this is idempotent
     private function sendJob(
         Issue      $issue,
@@ -72,8 +97,7 @@ class SendIssueMessageHandler
         int        $index
     ): void
     {
-        $maxPerSecond = $this->appConfig->getMaxEmailsPerSecond();
-        $delaySeconds = max($index * (1 / $maxPerSecond), 0);
+        $delaySeconds = $this->getDelaySeconds($issue, $index);
 
         $this->em->wrapInTransaction(function () use ($issue, $subscriber, $delaySeconds) {
             $createdSendId = $this->sendService->createSend($issue, $subscriber);
