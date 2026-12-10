@@ -104,8 +104,9 @@ class RateLimitTest extends WebTestCase
 
         $this->assertResponseHeaderSame('X-RateLimit-Limit', '60');
         $this->assertResponseHeaderSame('X-RateLimit-Remaining', '0');
-        $this->assertResponseHeaderSame('X-RateLimit-Reset', '60');
-        $this->assertResponseHeaderSame('Retry-After', '60');
+        // Symfony 8.2 rounds the reset time up to the next full second
+        $this->assertContains($response->headers->get('X-RateLimit-Reset'), ['60', '61']);
+        $this->assertContains($response->headers->get('Retry-After'), ['60', '61']);
     }
 
     public function test_adds_test_issue_rate_limit_headers(): void
@@ -137,7 +138,7 @@ class RateLimitTest extends WebTestCase
 
         $this->assertResponseHeaderSame('X-RateLimit-Limit', '10');
         $this->assertResponseHeaderSame('X-RateLimit-Remaining', '0');
-        $this->assertResponseHeaderSame('X-RateLimit-Reset', '3600');
+        $this->assertContains($this->client->getResponse()->headers->get('X-RateLimit-Reset'), ['3600', '3601']);
     }
 
     public function test_test_issue_rate_limit_does_not_apply_to_other_endpoints(): void
