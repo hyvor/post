@@ -105,3 +105,7 @@ Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit
     });
 </script>
 ```
+
+<h2 id="more">Need more automation?</h2>
+
+This API is best for custom signup forms with double opt-in. If you need more automation, such as adding subscribers without confirmation, setting metadata, or managing lists, see the [Console API](/docs/api-console#create-update-subscriber).
