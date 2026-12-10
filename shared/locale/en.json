@@ -155,9 +155,39 @@
                 },
                 "subscriptionBeforeSending": "You must have a valid subscription to send issues.",
                 "sendIssue": {
-                    "title": "Send Issue Confirmation",
+                    "title": "Send Issue",
                     "content": "You are about to send this newsletter issue. Are you sure you want to send this? Please double-check everything before sending as you cannot undo this action.",
-                    "confirmText": "Yes, send it",
+                    "confirmText": "Send now",
+                    "summary": {
+                        "title": "Summary",
+                        "subject": "Subject",
+                        "from": "From",
+                        "replyTo": "Reply-to",
+                        "lists": "Lists",
+                        "recipients": "Recipients",
+                        "recipientsValue": "{count} {count, plural, one {subscriber} other {subscribers}}",
+                        "noSubject": "No subject"
+                    },
+                    "strategy": {
+                        "title": "Sending strategy",
+                        "fast": "Send as fast as possible",
+                        "fastDescription": "Emails are sent right away, limited only by the sending rate.",
+                        "over": "Send over a period of time",
+                        "overDescription": "Spread the emails evenly over the selected period.",
+                        "period": "Period",
+                        "estimate": "Sending will finish around {time}.",
+                        "durations": {
+                            "PT15M": "15 minutes",
+                            "PT30M": "30 minutes",
+                            "PT1H": "1 hour",
+                            "PT3H": "3 hours",
+                            "PT6H": "6 hours",
+                            "PT12H": "12 hours",
+                            "P1D": "1 day",
+                            "P2D": "2 days",
+                            "P3D": "3 days"
+                        }
+                    },
                     "success": "Newsletter sent successfully",
                     "failed": "Failed to send newsletter",
                     "validate": {

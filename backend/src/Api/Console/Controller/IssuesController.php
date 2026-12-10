@@ -4,7 +4,10 @@ namespace App\Api\Console\Controller;
 
 use Hyvor\Internal\CloudApi\Scope\PostScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
+use App\Api\Console\Input\Issue\SendIssueInput;
 use App\Api\Console\Input\Issue\SendTestInput;
+use App\Service\Newsletter\Dto\UpdateNewsletterMetaDto;
+use App\Service\Newsletter\NewsletterService;
 use App\Api\Console\Input\Issue\UpdateIssueInput;
 use App\Api\Console\Object\IssueObject;
 use App\Api\Console\Object\SendObject;
@@ -41,6 +44,7 @@ class IssuesController extends AbstractController
     public function __construct(
         private IssueService $issueService,
         private SendService $sendService,
+        private NewsletterService $newsletterService,
         private NewsletterListService $newsletterListService,
         private TextTemplateRenderer $textTemplateRenderer,
         private HtmlTemplateRenderer $htmlTemplateRenderer,
@@ -224,8 +228,11 @@ class IssuesController extends AbstractController
             ],
         ),
     )]
-    public function send(Issue $issue, MessageBusInterface $bus): JsonResponse
-    {
+    public function send(
+        Issue $issue,
+        MessageBusInterface $bus,
+        #[MapRequestPayload] SendIssueInput $input = new SendIssueInput(),
+    ): JsonResponse {
         if ($issue->getStatus() != IssueStatus::DRAFT) {
             throw new UnprocessableEntityHttpException("Issue is not a draft.");
         }
@@ -283,8 +290,14 @@ class IssuesController extends AbstractController
         $updates->text = $this->textTemplateRenderer->renderFromIssue($issue);
         $updates->totalSendable = $subscribersCount;
         $updates->sendingProfile = $issue->getSendingProfile();
+        $updates->sendingDuration = $input->sending_duration;
 
         $issue = $this->issueService->updateIssue($issue, $updates);
+
+        // remember the strategy for the next issue
+        $metaUpdates = new UpdateNewsletterMetaDto();
+        $metaUpdates->set('sending_duration', $input->sending_duration);
+        $this->newsletterService->updateNewsletterMeta($issue->getNewsletter(), $metaUpdates);
 
         $bus->dispatch(new SendIssueMessage($issue->getId()));
 

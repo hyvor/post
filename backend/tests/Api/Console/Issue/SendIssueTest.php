@@ -252,6 +252,75 @@ class SendIssueTest extends WebTestCase
         $this->assertSame($issueDB->getTotalSendable(), 1);
     }
 
+    public function testSendIssueWithSendingDuration(): void
+    {
+        static::mockTime(new \DateTimeImmutable('2025-02-21'));
+
+        $newsletter = NewsletterFactory::createOne(['organization_id' => 1]);
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        SubscriberFactory::createMany(2, [
+            'newsletter' => $newsletter,
+            'status' => SubscriberStatus::SUBSCRIBED,
+            'lists' => [$list],
+        ]);
+        $issue = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'status' => IssueStatus::DRAFT,
+            'list_ids' => [$list->getId()],
+        ]);
+
+        $license = PostLicense::trial();
+        $license->emails = 10;
+        BillingFake::enableForSymfony(
+            $this->container,
+            [1 => new ResolvedLicense(ResolvedLicenseType::SUBSCRIPTION, $license)],
+        );
+
+        $response = $this->consoleApi(
+            $newsletter,
+            'POST',
+            "/issues/" . $issue->getId() . "/send",
+            ['sending_duration' => 'PT1H'],
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('PT1H', $this->getJson()['sending_duration']);
+
+        $issueDb = $this->em->getRepository(Issue::class)->find($issue->getId());
+        $this->assertInstanceOf(Issue::class, $issueDb);
+        $this->assertSame('PT1H', $issueDb->getSendingDuration());
+        // saved to the newsletter for next time
+        $this->em->clear();
+        $newsletterDb = $this->em->getRepository(\App\Entity\Newsletter::class)->find($newsletter->getId());
+        $this->assertSame('PT1H', $newsletterDb?->getMeta()->sending_duration);
+
+        // 2 sends over 1h => second one is delayed by 30 minutes
+        $transport = $this->transport('async');
+        $transport->throwExceptions()->process(1);
+        $delays = [];
+        foreach ($transport->queue() as $envelope) {
+            $stamp = $envelope->envelope->last(\Symfony\Component\Messenger\Stamp\DelayStamp::class);
+            $delays[] = $stamp?->getDelay();
+        }
+        $this->assertContains(0, $delays);
+        $this->assertContains(1800 * 1000, $delays);
+    }
+
+    public function testSendIssueInvalidSendingDuration(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $issue = IssueFactory::createOne(['newsletter' => $newsletter, 'status' => IssueStatus::DRAFT]);
+
+        $response = $this->consoleApi(
+            $newsletter,
+            'POST',
+            "/issues/" . $issue->getId() . "/send",
+            ['sending_duration' => 'P99D'],
+        );
+
+        $this->assertSame(422, $response->getStatusCode());
+    }
+
     public function test_during_trial(): void
     {
         static::mockTime(new \DateTimeImmutable('2025-02-21'));

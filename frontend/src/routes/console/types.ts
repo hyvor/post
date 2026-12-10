@@ -53,6 +53,8 @@ export interface AppConfig {
 export type NewsletterMeta = {
 	unsubscribe_text: string | null;
 	branding: boolean;
+	// ISO 8601 duration (e.g. PT1H). null = as fast as possible
+	sending_duration: string | null;
 
 	template_color_accent: string | null;
 	template_color_accent_text: string | null;
@@ -193,6 +195,7 @@ export type Issue = {
 	scheduled_at: number | null;
 	sending_at: number | null;
 	sent_at: number | null;
+	sending_duration: string | null;
 
 	total_sends: number;
 	opened_sends: number;

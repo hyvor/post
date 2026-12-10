@@ -94,6 +94,10 @@ class IssueService
             $issue->setTotalSendable($updates->totalSendable);
         }
 
+        if ($updates->has('sendingDuration')) {
+            $issue->setSendingDuration($updates->sendingDuration);
+        }
+
         if ($updates->has('sentAt')) {
             $issue->setSentAt($updates->sentAt);
         }

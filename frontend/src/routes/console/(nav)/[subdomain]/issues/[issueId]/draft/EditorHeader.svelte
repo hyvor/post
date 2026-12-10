@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, confirm, toast, Tooltip } from '@hyvor/design/components';
+	import { Button, toast, Tooltip } from '@hyvor/design/components';
 	import IconArrowLeftShort from '@hyvor/icons/IconArrowLeftShort';
 	import IconSend from '@hyvor/icons/IconSend';
 	import { goto } from '$app/navigation';
@@ -11,6 +11,8 @@
 	import SendAs from './SendAs.svelte';
 	import TestEmailModal from './TestEmailModal.svelte';
 	import LimitModal from './LimitModal.svelte';
+	import SendModal from './SendModal.svelte';
+	import { updateNewsletterStore } from '../../../../../lib/stores/newsletterStore';
 
 	interface Props {
 		onStatusChange: () => void;
@@ -22,6 +24,8 @@
 
 	let showTestEmailModal = $state(false);
 	let showLimitModal = $state(false);
+	let showSendModal = $state(false);
+	let sending = $state(false);
 	let currentLimit = $state(0);
 	let exceedAmount = $state(0);
 
@@ -49,41 +53,38 @@
 		return true;
 	}
 
-	async function handleSend() {
+	function handleSend() {
 		if (!validate()) {
 			return;
 		}
 
-		const confirmed = await confirm({
-			title: I18n.t('console.issues.draft.sendIssue.title'),
-			content: I18n.t('console.issues.draft.sendIssue.content'),
-			confirmText: I18n.t('console.issues.draft.sendIssue.confirmText'),
-			autoClose: false
-		});
+		showSendModal = true;
+	}
 
-		if (confirmed) {
-			confirmed.loading();
+	function confirmSend(sendingDuration: string | null) {
+		sending = true;
 
-			sendIssue($draftIssueEditingStore.id)
-				.then(() => {
-					toast.success(I18n.t('console.issues.draft.sendIssue.success'));
-					onStatusChange();
-				})
-				.catch((e) => {
-					if (e.message.includes('would_exceed_limit')) {
-						currentLimit = e.data.current_limit || 0;
-						exceedAmount = e.data.exceed_amount || 0;
-						showLimitModal = true;
-					} else {
-						toast.error(
-							I18n.t('console.issues.draft.sendIssue.failed') + ': ' + e.message
-						);
-					}
-				})
-				.finally(() => {
-					confirmed.close();
-				});
-		}
+		sendIssue($draftIssueEditingStore.id, sendingDuration)
+			.then(() => {
+				// remember the strategy for the next issue
+				updateNewsletterStore({ sending_duration: sendingDuration });
+				showSendModal = false;
+				toast.success(I18n.t('console.issues.draft.sendIssue.success'));
+				onStatusChange();
+			})
+			.catch((e) => {
+				showSendModal = false;
+				if (e.message.includes('would_exceed_limit')) {
+					currentLimit = e.data.current_limit || 0;
+					exceedAmount = e.data.exceed_amount || 0;
+					showLimitModal = true;
+				} else {
+					toast.error(I18n.t('console.issues.draft.sendIssue.failed') + ': ' + e.message);
+				}
+			})
+			.finally(() => {
+				sending = false;
+			});
 	}
 </script>
 
@@ -120,6 +121,7 @@
 </div>
 
 <TestEmailModal bind:show={showTestEmailModal} />
+<SendModal bind:show={showSendModal} loading={sending} onconfirm={confirmSend} />
 <LimitModal bind:show={showLimitModal} {currentLimit} {exceedAmount} />
 
 <style>
