@@ -29,16 +29,10 @@ class FormSubscribeInput
 
     /**
      * List IDs or names. Use this for custom forms.
-     * One of lists or list_ids is required.
+     * If neither lists nor list_ids is set, all lists are subscribed.
      *
      * @var (int|string)[]|null
      */
-    #[Assert\When(
-        expression: 'this.list_ids === null',
-        constraints: [
-            new Assert\NotBlank(message: 'You must select at least one list.'),
-        ]
-    )]
     #[Assert\All([
         new Assert\NotBlank(),
         new Assert\Type(['int', 'string']),

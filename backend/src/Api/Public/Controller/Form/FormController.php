@@ -86,11 +86,12 @@ class FormController extends AbstractController
             throw new UnprocessableEntityHttpException('Newsletter not found');
         }
 
+        $listsInput = $input->lists ?? $input->list_ids;
+
         try {
-            $lists = $this->newsletterListService->resolveLists(
-                $newsletter,
-                $input->lists ?? $input->list_ids ?? [],
-            );
+            $lists = $listsInput === null
+                ? $this->newsletterListService->getListsOfNewsletter($newsletter)
+                : $this->newsletterListService->resolveLists($newsletter, $listsInput);
         } catch (ListsNotFoundException $e) {
             throw new UnprocessableEntityHttpException($e->getMessage());
         }

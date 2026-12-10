@@ -93,6 +93,25 @@ class FormSubscribeTest extends WebTestCase
         );
     }
 
+    public function test_subscribes_to_all_lists_when_lists_not_set(): void
+    {
+        $this->mockRelayClient();
+        $newsletter = NewsletterFactory::createOne();
+        $list1 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        $list2 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_subdomain' => $newsletter->getSubdomain(),
+            'email' => 'all@hyvor.com',
+        ]);
+
+        $this->assertResponseStatusCodeSame(200, $response);
+        $this->assertEqualsCanonicalizing(
+            [$list1->getId(), $list2->getId()],
+            $this->getJson()['list_ids'],
+        );
+    }
+
     public function test_errors_on_unknown_list_name(): void
     {
         $newsletter = NewsletterFactory::createOne();

@@ -4,7 +4,7 @@
 
 # Signup Form API
 
-Embedding Hyvor Post's built-in signup form is cool. Know what's even cooler? Building your own. With one public HTTP endpoint, you can create a signup form that matches your site pixel by pixel, in any framework, or let an AI assistant write it for you.
+Embedding Hyvor Post's [built-in signup](./form) form is cool. Know what's even cooler? Building your own. With one public HTTP endpoint, you can create a signup form that matches your site pixel by pixel, in any framework, or let an AI assistant write it for you.
 
 <h2 id="subscribe">Subscribe</h2>
 
@@ -22,8 +22,8 @@ POST https://post.hyvor.com/api/public/form/subscribe
 interface Request {
     newsletter_subdomain: string;
     email: string;
-    // list IDs or names, at least one is required
-    lists: (number | string)[];
+    // lists to subscribe to. If not set, the subscriber is added to all lists.
+    lists?: string[];
 }
 ```
 
@@ -38,7 +38,7 @@ interface Response {
     id: number;
     email: string;
     list_ids: number[];
-    status: 'pending' | 'subscribed';
+    status: "pending" | "subscribed";
     subscribed_at: number | null; // UNIX timestamp, null until confirmed
 }
 ```
@@ -75,34 +75,33 @@ Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit
 
 ```html
 <form id="signup">
-	<input type="email" name="email" placeholder="you@example.com" required />
-	<button type="submit">Subscribe</button>
-	<p id="message"></p>
+    <input type="email" name="email" placeholder="you@example.com" required />
+    <button type="submit">Subscribe</button>
+    <p id="message"></p>
 </form>
 
 <script>
-	const ENDPOINT = 'https://post.hyvor.com/api/public/form/subscribe';
-	const SUBDOMAIN = 'your-subdomain';
+    const ENDPOINT = "https://post.hyvor.com/api/public/form/subscribe";
+    const SUBDOMAIN = "your-subdomain";
 
-	document.getElementById('signup').addEventListener('submit', async (e) => {
-		e.preventDefault();
-		const message = document.getElementById('message');
+    document.getElementById("signup").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const message = document.getElementById("message");
 
-		const res = await fetch(ENDPOINT, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				newsletter_subdomain: SUBDOMAIN,
-				email: new FormData(e.target).get('email'),
-				lists: ['Weekly Updates']
-			})
-		});
-		const data = await res.json();
+        const res = await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                newsletter_subdomain: SUBDOMAIN,
+                email: new FormData(e.target).get("email"),
+                lists: ["Weekly Updates"],
+            }),
+        });
+        const data = await res.json();
 
-		message.textContent = res.ok
-			? 'Check your inbox to confirm your subscription.'
-			: data.message;
-	});
+        message.textContent = res.ok
+            ? "Check your inbox to confirm your subscription."
+            : data.message;
+    });
 </script>
 ```
-
