@@ -10,11 +10,8 @@ use Hyvor\Internal\Billing\License\PostLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
 use Hyvor\Internal\Sudo\SudoUserFactory;
-use Hyvor\Internal\Bundle\Api\SudoAuthorizationListener;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\BrowserKit\Cookie;
 
-#[CoversClass(SudoAuthorizationListener::class)]
 class SudoAuthorizationListenerTest extends WebTestCase
 {
     protected function shouldEnableAuthFake(): bool

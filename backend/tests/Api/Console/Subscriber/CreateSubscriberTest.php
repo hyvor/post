@@ -115,7 +115,7 @@ class CreateSubscriberTest extends WebTestCase
                 'lists' => [$list1->getId(), 'Named List'],
                 'status' => 'pending',
                 'source' => 'import',
-                'subscribe_ip' => '203.0.113.1',
+                'subscribe_ip' => '8.8.8.8',
                 'subscribed_at' => $subscribedAt->getTimestamp(),
                 'metadata' => [
                     'test-key' => 'test',
@@ -130,7 +130,7 @@ class CreateSubscriberTest extends WebTestCase
         $this->assertSame('test@hyvor.com', $json['email']);
         $this->assertSame('pending', $json['status']);
         $this->assertSame('import', $json['source']);
-        $this->assertSame('203.0.113.1', $json['subscribe_ip']);
+        $this->assertSame('8.8.8.8', $json['subscribe_ip']);
         $this->assertSame($subscribedAt->getTimestamp(), $json['subscribed_at']);
         $this->assertIsArray($json['list_ids']);
         $this->assertCount(2, $json['list_ids']);
@@ -143,7 +143,7 @@ class CreateSubscriberTest extends WebTestCase
         $this->assertSame('test@hyvor.com', $subscriber->getEmail());
         $this->assertSame(SubscriberStatus::PENDING, $subscriber->getStatus());
         $this->assertSame(SubscriberSource::IMPORT, $subscriber->getSource());
-        $this->assertSame('203.0.113.1', $subscriber->getSubscribeIp());
+        $this->assertSame('8.8.8.8', $subscriber->getSubscribeIp());
         $this->assertSame('2023-06-15 10:00:00', $subscriber->getSubscribedAt()?->format('Y-m-d H:i:s'));
         $this->assertSame(
             [
