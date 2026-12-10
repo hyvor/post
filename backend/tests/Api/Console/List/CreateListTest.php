@@ -10,7 +10,6 @@ use App\Tests\Factory\NewsletterFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(ListsController::class)]
-#[CoversClass(ListsController::class)]
 #[CoversClass(NewsletterList::class)]
 class CreateListTest extends WebTestCase
 {

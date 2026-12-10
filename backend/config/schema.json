@@ -9667,6 +9667,16 @@
                     "storage": {
                         "$ref": "#/$defs/types/object_null_or_true",
                         "properties": {
+                            "auto_stamp": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to add a MonitorStamp when dispatching messages to a transport."
+                            },
+                            "store_input": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Whether to store message input in history by default."
+                            },
                             "exclude": {
                                 "anyOf": [
                                     {
@@ -9690,6 +9700,11 @@
                                     "entity_class": {
                                         "$ref": "#/$defs/types/scalar",
                                         "description": "Your Doctrine entity class that extends \"Zenstruck\\Messenger\\Monitor\\History\\Model\\ProcessedMessage\""
+                                    },
+                                    "entity_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "default",
+                                        "description": "Doctrine entity manager to use."
                                     }
                                 },
                                 "additionalProperties": false
