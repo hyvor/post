@@ -100,16 +100,19 @@
 				<IconArrowLeftShort />
 			{/snippet}
 		</Button>
+	</div>
+
+	<div class="center">
 		<SendAs />
 	</div>
 
 	<div class="right">
-		<Tooltip text={I18n.t('console.issues.draft.header.sendTestTooltip')}>
+		<Tooltip text={I18n.t('console.issues.draft.header.sendTestTooltip')} position="bottom">
 			<Button color="input" onclick={() => (showTestEmailModal = true)}>
 				{I18n.t('console.issues.draft.header.sendTest')}
 			</Button>
 		</Tooltip>
-		<Tooltip text={I18n.t('console.issues.draft.header.readyToSendTooltip')}>
+		<Tooltip text={I18n.t('console.issues.draft.header.readyToSendTooltip')} position="bottom">
 			<Button onclick={handleSend} disabled={!canSendIssues($resolvedLicenseStore)}>
 				{I18n.t('console.issues.draft.header.readyToSend')}
 				{#snippet end()}
@@ -137,9 +140,19 @@
 	}
 
 	.left,
+	.center,
 	.right {
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		flex: 1;
+	}
+
+	.center {
+		justify-content: center;
+	}
+
+	.right {
+		justify-content: flex-end;
 	}
 </style>

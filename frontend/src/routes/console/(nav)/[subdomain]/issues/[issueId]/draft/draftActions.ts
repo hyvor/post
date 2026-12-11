@@ -5,12 +5,19 @@ import {
 	draftIssueEditingStore,
 	draftIssueStore,
 	draftPreviewKey,
+	draftPreviewPending,
 	draftSendableSubscribersCountStore
 } from './draftStore';
 import { updateIssue } from '../../../../../lib/actions/issueActions';
 import { toast } from '@hyvor/design/components';
 
-export const debouncedUpdateDraftIssue = debounce(updateDraftIssue, 800);
+const debouncedUpdate = debounce(updateDraftIssue, 800);
+
+export function debouncedUpdateDraftIssue() {
+	// show the preview loader right away; cleared when the update finishes
+	draftPreviewPending.set(true);
+	debouncedUpdate();
+}
 
 export function updateDraftIssue() {
 	const updatableFields: (keyof Issue)[] = ['subject', 'content', 'lists', 'sending_profile_id'];
@@ -37,6 +44,7 @@ export function updateDraftIssue() {
 
 	const keys = Object.keys(changedFields) as (keyof Issue)[];
 	if (keys.length === 0) {
+		draftPreviewPending.set(false);
 		draftSendableSubscribersCountStore.update((state) => ({
 			...state,
 			loading: false
@@ -58,9 +66,12 @@ export function updateDraftIssue() {
 
 			if (hasPreviewChanges) {
 				draftPreviewKey.update((key) => key + 1);
+			} else {
+				draftPreviewPending.set(false);
 			}
 		})
 		.catch((err) => {
+			draftPreviewPending.set(false);
 			toast.error('Error updating draft issue:', err);
 		});
 }

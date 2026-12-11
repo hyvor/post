@@ -16,6 +16,7 @@
 	import {
 		draftIssueEditingStore,
 		draftPreviewKey,
+		draftPreviewPending,
 		draftSendableSubscribersCountStore
 	} from './draftStore';
 	import { onMount } from 'svelte';
@@ -52,21 +53,23 @@
 			})
 			.finally(() => {
 				reloading = false;
+				draftPreviewPending.set(false);
 			});
 	}
 
-	let previewUpdateTimeout: ReturnType<typeof setTimeout>;
+	onMount(() => {
+		fetchPreview();
 
-	draftPreviewKey.subscribe((key) => {
-		if (previewUpdateTimeout) {
-			clearTimeout(previewUpdateTimeout);
-		}
-		previewUpdateTimeout = setTimeout(fetchPreview, 1000);
-
-		return () => previewUpdateTimeout && clearTimeout(previewUpdateTimeout);
+		let first = true;
+		return draftPreviewKey.subscribe(() => {
+			// skip the initial call (already fetched above)
+			if (first) {
+				first = false;
+				return;
+			}
+			fetchPreview();
+		});
 	});
-
-	onMount(fetchPreview);
 </script>
 
 <!-- <SplitControl column>
@@ -110,7 +113,7 @@
 		class:hidden={!!error}
 	></iframe>
 
-	{#if reloading}
+	{#if reloading || $draftPreviewPending}
 		<div class="loader" transition:fade>
 			<Loader size="large" colorTrack="transparent" />
 		</div>
@@ -150,6 +153,6 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		background-color: rgba(0, 0, 0, 0.04);
+		background-color: color-mix(in srgb, var(--box-background) 60%, transparent);
 	}
 </style>
