@@ -12,6 +12,12 @@ class NewsletterMeta
     public bool $branding = true;
 
     /**
+     * Last used sending strategy for issues.
+     * ISO 8601 duration (e.g. PT1H, P1D). null = send as fast as possible
+     */
+    public ?string $sending_duration = null;
+
+    /**
      * Template variables
      */
     public ?string $template_color_accent = null;
