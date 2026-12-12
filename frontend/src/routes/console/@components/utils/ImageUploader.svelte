@@ -81,9 +81,9 @@
 	<Button on:click={() => (showModal = true)}>{title}</Button>
 {/if}
 {#if url}
-	<button class:square-avatar={square_avatar} onclick={() => (showModal = true)}
-		><Avatar src={url} size={preview_size} /></button
-	>
+	<button class:square-avatar={square_avatar} onclick={() => (showModal = true)}>
+		<Avatar src={url} size={preview_size} />
+	</button>
 {/if}
 
 <Modal {title} bind:show={showModal} loading={isUploading} closeOnOutsideClick={false}>

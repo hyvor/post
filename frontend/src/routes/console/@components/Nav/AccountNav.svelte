@@ -14,7 +14,7 @@
 		<NavLinkGroup activeBackground="var(--accent-light-mid)">
 		<NavLink
 			href="/console/domains"
-			active={$page.url.pathname === '/console/domains'}
+			active={page.url.pathname === '/console/domains'}
 			disabled={!canAccessSettings()}
 		>
 			<NavItem>
@@ -28,7 +28,7 @@
 		</NavLink>
 		<NavLink
 			href="/console/billing"
-			active={$page.url.pathname === '/console/billing'}
+			active={page.url.pathname === '/console/billing'}
 			disabled={!canAccessBilling()}
 		>
 			<NavItem>

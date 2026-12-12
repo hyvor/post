@@ -1,10 +1,10 @@
 <script lang="ts">
 	import './app.css';
 	import { onMount } from 'svelte';
-	import { initNewsletter } from '$lib/actions/archiveActions';
-	import { subdomainStore, issuesStore, newsletterStore, listsStore } from '$lib/archiveStore';
+	import { initNewsletter } from '#lib/actions/archiveActions.ts';
+	import { subdomainStore, issuesStore, newsletterStore, listsStore } from '#lib/archiveStore.ts';
 	import Loader from './@components/Loader.svelte';
-	import type { Palette } from '$lib/types';
+	import type { Palette } from '#lib/types.ts';
 	import type { LayoutProps } from '../../.svelte-kit/types/src/routes/$types';
 
 	let { data, children }: LayoutProps = $props();
