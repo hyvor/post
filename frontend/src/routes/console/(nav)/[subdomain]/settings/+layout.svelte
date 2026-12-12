@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { NavLink } from '@hyvor/design/components';
+	import { NavLink, NavLinkGroup } from '@hyvor/design/components';
 	import IconBrush from '@hyvor/icons/IconBrush';
 	import { newsletterStore } from '../../../lib/stores/newsletterStore';
 	import IconEnvelopeAt from '@hyvor/icons/IconEnvelopeAt';
@@ -29,6 +29,7 @@
 
 <div class="settings">
 	<div class="nav hds-box">
+		<NavLinkGroup activeBackground="var(--accent-light-mid)">
 		<NavLink href={prefix} active={page.url.pathname === prefix}>
 			{#snippet start()}
 				<IconCardText />
@@ -84,6 +85,7 @@
 		</NavLink>
 
 		<div class="section-div"></div>
+		</NavLinkGroup>
 	</div>
 
 	<div class="content hds-box settings-content">
@@ -106,10 +108,6 @@
 		height: 100%;
 		padding: 25px 0;
 		overflow: auto;
-	}
-
-	.nav :global(a.active) {
-		background-color: var(--accent-light-mid);
 	}
 
 	.content {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { NavLink } from '@hyvor/design/components';
+	import { NavLink, NavLinkGroup } from '@hyvor/design/components';
 	import { page } from '$app/stores';
 	import IconCoin from '@hyvor/icons/IconCoin';
 	import IconDatabase from '@hyvor/icons/IconDatabase';
@@ -11,7 +11,7 @@
 </script>
 
 <div class="wrap hds-box">
-	<div class="nav-links">
+		<NavLinkGroup activeBackground="var(--accent-light-mid)">
 		<NavLink
 			href="/console/domains"
 			active={$page.url.pathname === '/console/domains'}
@@ -40,7 +40,7 @@
 				{/snippet}
 			</NavItem>
 		</NavLink>
-	</div>
+		</NavLinkGroup>
 </div>
 
 <style>
@@ -49,17 +49,6 @@
 		overflow: hidden;
 	}
 
-	.nav-links :global(a.active) {
-		background-color: var(--accent-light-mid);
-	}
-
-	.nav-links :global(.tooltip-wrap) {
-		display: flex;
-	}
-
-	.nav-links :global(a) {
-		width: 100%;
-	}
 
 	@media (max-width: 992px) {
 		.wrap {
@@ -68,35 +57,6 @@
 			border-radius: 0 !important;
 			padding-top: 5px;
 			padding-bottom: 0;
-		}
-
-		.nav-links {
-			display: flex;
-			border-top: 1px solid var(--border);
-			overflow-x: auto;
-		}
-
-		.nav-links :global(a .middle) {
-			display: none;
-		}
-
-		.nav-links :global(a .start) {
-			margin-right: 0 !important;
-		}
-
-		.nav-links :global(a) {
-			border-left: none !important;
-			border-top: 3px solid transparent;
-			flex: 1;
-			justify-content: center;
-		}
-
-		.nav-links :global(a.active) {
-			border-top-color: var(--accent);
-		}
-
-		.nav-links :global(.line) {
-			display: none !important;
 		}
 	}
 </style>

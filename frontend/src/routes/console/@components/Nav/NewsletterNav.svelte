@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Divider, NavLink, Tooltip, Button } from '@hyvor/design/components';
+	import { Divider, NavLink, Tooltip, Button, NavLinkGroup } from '@hyvor/design/components';
 	import IconChevronExpand from '@hyvor/icons/IconChevronExpand';
 	import IconHouse from '@hyvor/icons/IconHouse';
 	import IconPeople from '@hyvor/icons/IconPeople';
@@ -39,6 +39,7 @@
 	{/if}
 
 	<div class="nav-links" class:embedded={$isEmbedded}>
+		<NavLinkGroup activeBackground="var(--accent-light-mid)">
 		<NavLink
 			href={'/console/' + $newsletterStore.subdomain.toString()}
 			active={page.url.pathname === `/console/${$newsletterStore.subdomain}`}
@@ -140,6 +141,7 @@
 				</NavItem>
 			</NavLink>
 		{/if}
+		</NavLinkGroup>
 	</div>
 
 	{#if $isEmbedded}
@@ -189,9 +191,6 @@
 	.current:not(.disabled) {
 		cursor: pointer;
 	}
-	.current.disabled {
-		pointer-events: none;
-	}
 
 	.current .left {
 		flex: 1;
@@ -203,10 +202,6 @@
 
 	.current:hover:not(.disabled) {
 		background-color: var(--hover);
-	}
-
-	.nav-links :global(a.active) {
-		background-color: var(--accent-light-mid);
 	}
 
 	.nav-links.embedded {
