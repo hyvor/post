@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, CodeBlock, Divider, IconMessage, Loader, toast } from '@hyvor/design/components';
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getNewsletter } from '../../lib/actions/newsletterActions';
 	import type { NewsletterStats, Newsletter } from '../../types';
 	import IconArrowLeft from '@hyvor/icons/IconArrowLeft';
@@ -13,7 +13,7 @@
 	let stats: NewsletterStats | null = $state(null);
 
 	onMount(() => {
-		const id = Number($page.params.id);
+		const id = Number(page.params.id);
 
 		getNewsletter(id)
 			.then((data) => {
@@ -90,7 +90,9 @@
 			<div class="stat">
 				<div class="stat-title">Bounce Rate</div>
 				<div class="stat-value-wrap">
-					<span class="stat-value">{stats.bounced_rate.total}<span class="percent">%</span></span>
+					<span class="stat-value">
+						{stats.bounced_rate.total}<span class="percent">%</span>
+					</span>
 					<span
 						class="stat-change"
 						class:positive={stats.bounced_rate.last_30_days - stats.bounced_rate.total <= 0}
@@ -106,8 +108,9 @@
 			<div class="stat">
 				<div class="stat-title">Complaint Rate</div>
 				<div class="stat-value-wrap">
-					<span class="stat-value">{stats.complained_rate.total}<span class="percent">%</span></span
-					>
+					<span class="stat-value">
+						{stats.complained_rate.total}<span class="percent">%</span>
+					</span>
 					<span
 						class="stat-change"
 						class:positive={stats.complained_rate.last_30_days - stats.complained_rate.total <= 0}

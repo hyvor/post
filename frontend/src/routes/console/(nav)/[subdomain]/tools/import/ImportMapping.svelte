@@ -101,9 +101,9 @@
 	on:confirm={handleImport}
 >
 	<div class="modal-wrap">
-		Select the columns from your CSV file that you want to map to the fields in our system. <strong
-			>A mapping for the Email field is required</strong
-		>. You may leave other fields unmapped if you don't want to import them.
+		Select the columns from your CSV file that you want to map to the fields in our system. <strong>
+			A mapping for the Email field is required
+		</strong>. You may leave other fields unmapped if you don't want to import them.
 
 		<SplitControl label="Email">
 			<Selector

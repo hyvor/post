@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Domain;
 
-use App\Api\Console\Controller\Org\DomainController;
+use App\Api\Console\Controller\Org\DomainsController;
 use App\Api\Console\Object\DomainObject;
 use App\Entity\Domain;
 use App\Service\Domain\DomainService;
@@ -10,7 +10,7 @@ use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\DomainFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(DomainController::class)]
+#[CoversClass(DomainsController::class)]
 #[CoversClass(DomainService::class)]
 #[CoversClass(DomainObject::class)]
 #[CoversClass(Domain::class)]

@@ -19,19 +19,19 @@
 <div class="settings">
 	<div class="nav hds-box">
 		<NavLinkGroup activeBackground="var(--accent-light-mid)">
-		<NavLink href="{prefix}/import" active={page.url.pathname === prefix + '/import'}>
-			{#snippet start()}
-				<IconBoxArrowInDown />
-			{/snippet}
-			{I18n.t('console.tools.import.title')}
-		</NavLink>
+			<NavLink href="{prefix}/import" active={page.url.pathname === prefix + '/import'}>
+				{#snippet start()}
+					<IconBoxArrowInDown />
+				{/snippet}
+				{I18n.t('console.tools.import.title')}
+			</NavLink>
 
-		<NavLink href="{prefix}/export" active={page.url.pathname === prefix + '/export'}>
-			{#snippet start()}
-				<IconBoxArrowUp />
-			{/snippet}
-			{I18n.t('console.tools.export.title')}
-		</NavLink>
+			<NavLink href="{prefix}/export" active={page.url.pathname === prefix + '/export'}>
+				{#snippet start()}
+					<IconBoxArrowUp />
+				{/snippet}
+				{I18n.t('console.tools.export.title')}
+			</NavLink>
 		</NavLinkGroup>
 	</div>
 

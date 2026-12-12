@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f1fd6cc465f229742bcdff197e0c59ae",
+    "content-hash": "75d6b2b8b91018b3e0b11379da108753",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -2035,16 +2035,16 @@
         },
         {
             "name": "hyvor/internal",
-            "version": "4.1.21",
+            "version": "4.1.22",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hyvor/internal.git",
-                "reference": "bdedcbdb8003eda5d3fbf51986271409009c153e"
+                "reference": "f79e302c5f84fca994001f55dc3ad0e969bad849"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hyvor/internal/zipball/bdedcbdb8003eda5d3fbf51986271409009c153e",
-                "reference": "bdedcbdb8003eda5d3fbf51986271409009c153e",
+                "url": "https://api.github.com/repos/hyvor/internal/zipball/f79e302c5f84fca994001f55dc3ad0e969bad849",
+                "reference": "f79e302c5f84fca994001f55dc3ad0e969bad849",
                 "shasum": ""
             },
             "require": {
@@ -2108,9 +2108,10 @@
             "description": "Internal Package for HYVOR Applications",
             "support": {
                 "issues": "https://github.com/hyvor/internal/issues",
-                "source": "https://github.com/hyvor/internal/tree/4.1.21"
+                "source": "https://github.com/hyvor/internal/tree/4.1.22"
             },
-            "time": "2026-12-05T15:46:38+00:00"
+            "time": "2026-12-11T07:37:19+00:00",
+            "published-time": "2026-12-11T08:52:52+00:00"
         },
         {
             "name": "hyvor/phrosemirror",
@@ -13425,5 +13426,5 @@
         "ext-openssl": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }

@@ -109,6 +109,8 @@
 	onMount(startConsole);
 
 	beforeNavigate((nav) => {
+		if (nav.shallow && nav.type === 'goto') return;
+
 		if ($isEmbedded) {
 			// cannot change the newsletter, so open none-newsletter URLs in a new tab
 			const newsletterUrl = consoleUrlWithNewsletter('').replace(/\/$/, '');
@@ -148,9 +150,7 @@
 >
 	<main class:embedded={$isEmbedded}>
 		{#if isLoading}
-			<div class="full-loader">
-				<Loader size="large"></Loader>
-			</div>
+			<div class="full-loader"><Loader size="large" /></div>
 		{:else}
 			<CloudContext
 				context={{
@@ -185,7 +185,7 @@
 	</main>
 </InternationalizationProvider>
 
-<DarkProvider></DarkProvider>
+<DarkProvider />
 
 <style>
 	main {

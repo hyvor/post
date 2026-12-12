@@ -40,107 +40,107 @@
 
 	<div class="nav-links" class:embedded={$isEmbedded}>
 		<NavLinkGroup activeBackground="var(--accent-light-mid)">
-		<NavLink
-			href={'/console/' + $newsletterStore.subdomain.toString()}
-			active={page.url.pathname === `/console/${$newsletterStore.subdomain}`}
-		>
-			<NavItem>
-				{#snippet icon()}
-					<IconHouse />
-				{/snippet}
-				{#snippet text()}
-					<span>{I18n.t('console.nav.home')}</span>
-				{/snippet}
-			</NavItem>
-
-			{#snippet end()}
-				<Tooltip text="Visit archive site" color="soft">
-					<a
-						class="home-link"
-						href={getNewsletterArchiveUrlFromSubdomain($newsletterStore.subdomain)}
-						target="_blank"
-					>
-						<IconBoxArrowUpRight size={12} />
-					</a>
-				</Tooltip>
-			{/snippet}
-		</NavLink>
-
-		<NavLink
-			href={'/console/' + $newsletterStore.subdomain.toString() + '/subscribers'}
-			active={page.url.pathname === `/console/${$newsletterStore.subdomain}/subscribers`}
-		>
-			<NavItem>
-				{#snippet icon()}
-					<IconPeople />
-				{/snippet}
-				{#snippet text()}
-					<span>{I18n.t('console.nav.subscribers')}</span>
-				{/snippet}
-			</NavItem>
-		</NavLink>
-
-		<NavLink
-			href={'/console/' + $newsletterStore.subdomain.toString() + '/issues'}
-			active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/issues`)}
-		>
-			<NavItem>
-				{#snippet icon()}
-					<IconSend />
-				{/snippet}
-				{#snippet text()}
-					<span>{I18n.t('console.nav.issues')}</span>
-				{/snippet}
-			</NavItem>
-		</NavLink>
-
-		<Divider margin={15} />
-
-		<NavLink
-			href={'/console/' + $newsletterStore.subdomain.toString() + '/tools'}
-			active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/tools`)}
-		>
-			<NavItem>
-				{#snippet icon()}
-					<IconTools />
-				{/snippet}
-				{#snippet text()}
-					<span>{I18n.t('console.nav.tools')}</span>
-				{/snippet}
-			</NavItem>
-		</NavLink>
-
-		<NavLink
-			href={'/console/' + $newsletterStore.subdomain.toString() + '/settings'}
-			active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/settings`)}
-		>
-			<NavItem>
-				{#snippet icon()}
-					<IconGear />
-				{/snippet}
-				{#snippet text()}
-					<span>{I18n.t('console.nav.settings')}</span>
-				{/snippet}
-			</NavItem>
-		</NavLink>
-
-		{#if !$isEmbedded}
-			<Divider margin={15} />
-
 			<NavLink
-				href={'/console/' + $newsletterStore.subdomain.toString() + '/install'}
-				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/install`)}
+				href={'/console/' + $newsletterStore.subdomain.toString()}
+				active={page.url.pathname === `/console/${$newsletterStore.subdomain}`}
 			>
 				<NavItem>
 					{#snippet icon()}
-						<IconCode />
+						<IconHouse />
 					{/snippet}
 					{#snippet text()}
-						<span>{I18n.t('console.nav.install')}</span>
+						<span>{I18n.t('console.nav.home')}</span>
+					{/snippet}
+				</NavItem>
+
+				{#snippet end()}
+					<Tooltip text="Visit archive site" color="soft">
+						<a
+							class="home-link"
+							href={getNewsletterArchiveUrlFromSubdomain($newsletterStore.subdomain)}
+							target="_blank"
+						>
+							<IconBoxArrowUpRight size={12} />
+						</a>
+					</Tooltip>
+				{/snippet}
+			</NavLink>
+
+			<NavLink
+				href={'/console/' + $newsletterStore.subdomain.toString() + '/subscribers'}
+				active={page.url.pathname === `/console/${$newsletterStore.subdomain}/subscribers`}
+			>
+				<NavItem>
+					{#snippet icon()}
+						<IconPeople />
+					{/snippet}
+					{#snippet text()}
+						<span>{I18n.t('console.nav.subscribers')}</span>
 					{/snippet}
 				</NavItem>
 			</NavLink>
-		{/if}
+
+			<NavLink
+				href={'/console/' + $newsletterStore.subdomain.toString() + '/issues'}
+				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/issues`)}
+			>
+				<NavItem>
+					{#snippet icon()}
+						<IconSend />
+					{/snippet}
+					{#snippet text()}
+						<span>{I18n.t('console.nav.issues')}</span>
+					{/snippet}
+				</NavItem>
+			</NavLink>
+
+			<Divider margin={15} />
+
+			<NavLink
+				href={'/console/' + $newsletterStore.subdomain.toString() + '/tools'}
+				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/tools`)}
+			>
+				<NavItem>
+					{#snippet icon()}
+						<IconTools />
+					{/snippet}
+					{#snippet text()}
+						<span>{I18n.t('console.nav.tools')}</span>
+					{/snippet}
+				</NavItem>
+			</NavLink>
+
+			<NavLink
+				href={'/console/' + $newsletterStore.subdomain.toString() + '/settings'}
+				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/settings`)}
+			>
+				<NavItem>
+					{#snippet icon()}
+						<IconGear />
+					{/snippet}
+					{#snippet text()}
+						<span>{I18n.t('console.nav.settings')}</span>
+					{/snippet}
+				</NavItem>
+			</NavLink>
+
+			{#if !$isEmbedded}
+				<Divider margin={15} />
+
+				<NavLink
+					href={'/console/' + $newsletterStore.subdomain.toString() + '/install'}
+					active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/install`)}
+				>
+					<NavItem>
+						{#snippet icon()}
+							<IconCode />
+						{/snippet}
+						{#snippet text()}
+							<span>{I18n.t('console.nav.install')}</span>
+						{/snippet}
+					</NavItem>
+				</NavLink>
+			{/if}
 		</NavLinkGroup>
 	</div>
 

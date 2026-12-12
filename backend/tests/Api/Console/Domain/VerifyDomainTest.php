@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Domain;
 
-use App\Api\Console\Controller\Org\DomainController;
+use App\Api\Console\Controller\Org\DomainsController;
 use App\Api\Console\Object\DomainObject;
 use App\Entity\Type\RelayDomainStatus;
 use App\Service\Domain\DomainService;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-#[CoversClass(DomainController::class)]
+#[CoversClass(DomainsController::class)]
 #[CoversClass(DomainService::class)]
 #[CoversClass(DomainObject::class)]
 class VerifyDomainTest extends WebTestCase

@@ -4,10 +4,9 @@ namespace App\Api\Console\Controller;
 
 use Hyvor\Internal\CloudApi\Scope\PostScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
-use App\Api\Console\Input\Issue\SendIssueInput;
+use App\Api\Console\Input\Issue\GetIssuesInput;
 use App\Api\Console\Input\Issue\SendTestInput;
-use App\Service\Newsletter\Dto\UpdateNewsletterMetaDto;
-use App\Service\Newsletter\NewsletterService;
+use App\Api\Console\Object\IssuesStatsObject;
 use App\Api\Console\Input\Issue\UpdateIssueInput;
 use App\Api\Console\Object\IssueObject;
 use App\Api\Console\Object\SendObject;
@@ -32,6 +31,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -44,7 +44,6 @@ class IssuesController extends AbstractController
     public function __construct(
         private IssueService $issueService,
         private SendService $sendService,
-        private NewsletterService $newsletterService,
         private NewsletterListService $newsletterListService,
         private TextTemplateRenderer $textTemplateRenderer,
         private HtmlTemplateRenderer $htmlTemplateRenderer,
@@ -59,12 +58,6 @@ class IssuesController extends AbstractController
     #[OA\Get(
         description: 'Get issues of the newsletter, paginated and ordered by most recently created. Can be filtered by status and searched by subject. Includes delivery stats.',
         summary: 'Get issues',
-        parameters: [
-            new OA\Parameter(name: 'limit', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
-            new OA\Parameter(name: 'offset', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
-            new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['draft', 'scheduled', 'sending', 'sent'])),
-            new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
-        ],
     )]
     #[OA\Response(
         response: 200,
@@ -74,24 +67,16 @@ class IssuesController extends AbstractController
             items: new OA\Items(ref: new Model(type: IssueObject::class)),
         ),
     )]
-    public function list(Request $request, Newsletter $newsletter): JsonResponse
-    {
-        $limit = $request->query->getInt('limit', 50);
-        $offset = $request->query->getInt('offset', 0);
-        $search = $request->query->getString('search');
-
-        $statusParam = $request->query->getString('status');
-        $status = $statusParam !== '' ? IssueStatus::tryFrom($statusParam) : null;
-        if ($statusParam !== '' && $status === null) {
-            throw new UnprocessableEntityHttpException('Invalid status');
-        }
-
+    public function list(
+        Newsletter $newsletter,
+        #[MapQueryString(validationFailedStatusCode: 422)] GetIssuesInput $input = new GetIssuesInput(),
+    ): JsonResponse {
         $issues = $this->issueService->getIssues(
             $newsletter,
-            limit: $limit,
-            offset: $offset,
-            status: $status,
-            search: $search !== '' ? $search : null,
+            limit: $input->limit,
+            offset: $input->offset,
+            status: $input->status,
+            search: $input->search !== null && $input->search !== '' ? $input->search : null,
         );
 
         $rates = $this->sendService->getIssuesRates(
@@ -112,18 +97,11 @@ class IssuesController extends AbstractController
     #[OA\Response(
         response: 200,
         description: 'Issue counts by status',
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: 'draft', type: 'integer'),
-                new OA\Property(property: 'scheduled', type: 'integer'),
-                new OA\Property(property: 'sending', type: 'integer'),
-                new OA\Property(property: 'sent', type: 'integer'),
-            ],
-        ),
+        content: new Model(type: IssuesStatsObject::class),
     )]
     public function stats(Newsletter $newsletter): JsonResponse
     {
-        return $this->json($this->issueService->getIssueCountsByStatus($newsletter));
+        return $this->json(new IssuesStatsObject($this->issueService->getIssueCountsByStatus($newsletter)));
     }
 
     #[Route('/issues', methods: 'POST')]
@@ -248,7 +226,7 @@ class IssuesController extends AbstractController
     #[ScopeRequired(PostScope::ISSUES_WRITE)]
     #[OA\Post(
         description: 'Sends a draft issue to its subscribers. Validates the issue, license, and monthly email ' .
-        'limits before queuing the send.',
+            'limits before queuing the send.',
         summary: 'Send an issue',
     )]
     #[OA\Response(
@@ -273,11 +251,8 @@ class IssuesController extends AbstractController
             ],
         ),
     )]
-    public function send(
-        Issue $issue,
-        MessageBusInterface $bus,
-        #[MapRequestPayload] SendIssueInput $input = new SendIssueInput(),
-    ): JsonResponse {
+    public function send(Issue $issue, MessageBusInterface $bus): JsonResponse
+    {
         if ($issue->getStatus() != IssueStatus::DRAFT) {
             throw new UnprocessableEntityHttpException("Issue is not a draft.");
         }
@@ -335,14 +310,8 @@ class IssuesController extends AbstractController
         $updates->text = $this->textTemplateRenderer->renderFromIssue($issue);
         $updates->totalSendable = $subscribersCount;
         $updates->sendingProfile = $issue->getSendingProfile();
-        $updates->sendingDuration = $input->sending_duration;
 
         $issue = $this->issueService->updateIssue($issue, $updates);
-
-        // remember the strategy for the next issue
-        $metaUpdates = new UpdateNewsletterMetaDto();
-        $metaUpdates->set('sending_duration', $input->sending_duration);
-        $this->newsletterService->updateNewsletterMeta($issue->getNewsletter(), $metaUpdates);
 
         $bus->dispatch(new SendIssueMessage($issue->getId()));
 
@@ -353,7 +322,7 @@ class IssuesController extends AbstractController
     #[ScopeRequired(PostScope::ISSUES_WRITE)]
     #[OA\Get(
         description: 'Get data useful for sending a test email of an issue: verified domains, and suggested and ' .
-        'previously used test email addresses.',
+            'previously used test email addresses.',
         summary: 'Get issue test data',
     )]
     #[OA\Response(
@@ -387,7 +356,7 @@ class IssuesController extends AbstractController
     #[ScopeRequired(PostScope::ISSUES_WRITE)]
     #[OA\Post(
         description: 'Sends a test email of a draft issue to the given email addresses. Test emails can only be ' .
-        'sent to verified domains or emails of newsletter users.',
+            'sent to verified domains or emails of newsletter users.',
         summary: 'Send a test issue email',
     )]
     #[OA\Response(

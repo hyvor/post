@@ -1,57 +1,27 @@
 <script lang="ts">
-	import { Modal, Radio, Select, Text } from '@hyvor/design/components';
+	import { Modal, Text } from '@hyvor/design/components';
 	import Lists from './Lists.svelte';
-	import dayjs from 'dayjs';
 	import { getI18n } from '../../../../../lib/i18n';
 	import { draftIssueEditingStore, draftSendableSubscribersCountStore } from './draftStore';
-	import {
-		newsletterStore,
-		sendingProfilesStore
-	} from '../../../../../lib/stores/newsletterStore';
-	import {
-		DEFAULT_SENDING_DURATION,
-		SENDING_DURATIONS,
-		sendingDurationToSeconds
-	} from './sendDurations';
+	import { sendingProfilesStore } from '../../../../../lib/stores/newsletterStore';
 
 	interface Props {
 		show: boolean;
 		loading?: boolean;
-		onconfirm: (sendingDuration: string | null) => void;
+		onconfirm: () => void;
 	}
 
 	let { show = $bindable(), loading = false, onconfirm }: Props = $props();
 
 	const I18n = getI18n();
 
-	// the last used strategy is saved in the newsletter (project)
-	let strategy = $state<'fast' | 'over'>('fast');
-	let duration: string = $state(DEFAULT_SENDING_DURATION);
-
-	$effect(() => {
-		if (show) {
-			const saved = $newsletterStore.sending_duration;
-			strategy = saved ? 'over' : 'fast';
-			duration =
-				saved && (SENDING_DURATIONS as readonly string[]).includes(saved)
-					? saved
-					: DEFAULT_SENDING_DURATION;
-		}
-	});
-
 	let profile = $derived(
 		$sendingProfilesStore.find((p) => p.id === $draftIssueEditingStore.sending_profile_id)
 	);
 	let recipients = $derived($draftSendableSubscribersCountStore.count);
 
-	let finishTime = $derived(
-		strategy === 'over'
-			? dayjs().add(sendingDurationToSeconds(duration), 'second').format('MMM D, HH:mm')
-			: null
-	);
-
 	function handleConfirm() {
-		onconfirm(strategy === 'over' ? duration : null);
+		onconfirm();
 	}
 </script>
 
@@ -81,7 +51,9 @@
 				{#if $draftIssueEditingStore.subject}
 					{$draftIssueEditingStore.subject}
 				{:else}
-					<Text light small>{I18n.t('console.issues.draft.sendIssue.summary.noSubject')}</Text>
+					<Text light small>
+						{I18n.t('console.issues.draft.sendIssue.summary.noSubject')}
+					</Text>
 				{/if}
 			</div>
 		</div>
@@ -118,46 +90,11 @@
 		</div>
 	</div>
 
-	<div class="strategy">
-		<div class="summary-title">{I18n.t('console.issues.draft.sendIssue.strategy.title')}</div>
-
-		<label class="option">
-			<Radio name="strategy" bind:group={strategy} value="fast">
-				{I18n.t('console.issues.draft.sendIssue.strategy.fast')}
-			</Radio>
-			<div class="desc">{I18n.t('console.issues.draft.sendIssue.strategy.fastDescription')}</div>
-		</label>
-
-		<label class="option">
-			<Radio name="strategy" bind:group={strategy} value="over">
-				{I18n.t('console.issues.draft.sendIssue.strategy.over')}
-			</Radio>
-			<div class="desc">{I18n.t('console.issues.draft.sendIssue.strategy.overDescription')}</div>
-		</label>
-
-		{#if strategy === 'over'}
-			<div class="period">
-				<Select
-					bind:value={duration}
-					size="small"
-					options={SENDING_DURATIONS.map((d) => ({
-						value: d,
-						label: I18n.t(`console.issues.draft.sendIssue.strategy.durations.${d}`)
-					}))}
-				/>
-				<div class="desc">
-					{I18n.t('console.issues.draft.sendIssue.strategy.estimate', { time: finishTime })}
-				</div>
-			</div>
-		{/if}
-	</div>
-
 	<p class="warning">{I18n.t('console.issues.draft.sendIssue.content')}</p>
 </Modal>
 
 <style>
-	.summary,
-	.strategy {
+	.summary {
 		border: 1px solid var(--border);
 		border-radius: 20px;
 		margin-bottom: 15px;
@@ -189,27 +126,6 @@
 	.value {
 		min-width: 0;
 		word-break: break-word;
-	}
-	.option {
-		display: block;
-		padding: 10px 20px 0;
-	}
-	.option:last-of-type {
-		padding-bottom: 10px;
-	}
-	.desc {
-		font-size: 13px;
-		color: var(--text-light);
-		margin: 2px 0 0 26px;
-	}
-	.period {
-		padding: 0 20px 14px 46px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-	.period .desc {
-		margin: 0;
 	}
 	.warning {
 		font-size: 13px;

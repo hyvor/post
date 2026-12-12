@@ -36,6 +36,8 @@
 	});
 
 	onNavigate((nav) => {
+		if (nav.shallow && nav.type === 'goto') return;
+
 		if (window.parent) {
 			window.parent.postMessage(
 				{

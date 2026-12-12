@@ -30,9 +30,11 @@ export function getIssues(
 }
 
 export function getIssueStats() {
-	return consoleApi.get<IssueStats>({
-		endpoint: 'issues/stats'
-	});
+	return consoleApi
+		.get<{ by_status: IssueStats }>({
+			endpoint: 'issues/stats'
+		})
+		.then((data) => data.by_status);
 }
 
 export function getIssue(id: number) {
@@ -48,12 +50,9 @@ export function updateIssue(id: number, updates: Partial<Issue>) {
 	});
 }
 
-export function sendIssue(id: number, sendingDuration: string | null = null) {
+export function sendIssue(id: number) {
 	return consoleApi.post<Issue>({
-		endpoint: `issues/${id}/send`,
-		data: {
-			sending_duration: sendingDuration
-		}
+		endpoint: `issues/${id}/send`
 	});
 }
 

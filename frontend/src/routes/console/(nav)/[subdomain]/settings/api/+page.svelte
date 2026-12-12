@@ -17,7 +17,7 @@
 	import APIKeyList from './APIKeyList.svelte';
 	import type { ApiKey } from '../../../../types';
 	import { getApiKeys, deleteApiKey } from '../../../../lib/actions/apiKeyActions';
-	import { copyAndToast } from '$lib/helpers/copy';
+	import { copyAndToast } from '#lib/helpers/copy.ts';
 	import { onMount } from 'svelte';
 	import { getI18n } from '../../../../lib/i18n';
 

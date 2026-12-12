@@ -22,7 +22,6 @@ class IssueObject
     public ?int $scheduled_at;
     public ?int $sending_at;
     public ?int $sent_at;
-    public ?string $sending_duration;
 
     public int $total_sends = 0;
 
@@ -56,7 +55,6 @@ class IssueObject
         $this->scheduled_at = $issue->getScheduledAt()?->getTimestamp();
         $this->sending_at = $issue->getSendingAt()?->getTimestamp();
         $this->sent_at = $issue->getSentAt()?->getTimestamp();
-        $this->sending_duration = $issue->getSendingDuration();
         $this->total_sends = $issue->getTotalSendable();
         $this->sendable_subscribers_count = $sendableSubscribersCount;
 

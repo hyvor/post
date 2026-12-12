@@ -2,7 +2,7 @@
 
 namespace App\Tests\Api\Console\Domain;
 
-use App\Api\Console\Controller\Org\DomainController;
+use App\Api\Console\Controller\Org\DomainsController;
 use App\Entity\Domain;
 use App\Service\Domain\DomainService;
 use App\Tests\Case\WebTestCase;
@@ -13,7 +13,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-#[CoversClass(DomainController::class)]
+#[CoversClass(DomainsController::class)]
 #[CoversClass(DomainService::class)]
 class DeleteDomainTest extends WebTestCase
 {

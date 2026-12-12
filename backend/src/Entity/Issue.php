@@ -64,12 +64,6 @@ class Issue
     #[ORM\Column]
     private int $total_sendable = 0;
 
-    /**
-     * ISO 8601 duration (see SendingDuration). null = send as fast as possible
-     */
-    #[ORM\Column(nullable: true)]
-    private ?string $sending_duration = null;
-
     #[ORM\Column]
     private int $test_emails_sent = 0;
 
@@ -270,18 +264,6 @@ class Issue
     public function setTotalSendable(int $total_sendable): static
     {
         $this->total_sendable = $total_sendable;
-
-        return $this;
-    }
-
-    public function getSendingDuration(): ?string
-    {
-        return $this->sending_duration;
-    }
-
-    public function setSendingDuration(?string $sending_duration): static
-    {
-        $this->sending_duration = $sending_duration;
 
         return $this;
     }

@@ -42,8 +42,8 @@
 		<div class="list">
 			<Checkbox checked={currentLists.includes(list.id)} on:change={() => onChange(list.id)}>
 				{list.name}
-				<span class="subscriber-count"
-					>({I18n.t('console.issues.draft.subscribersCount', {
+				<span class="subscriber-count">
+					({I18n.t('console.issues.draft.subscribersCount', {
 						count: list.subscribers_count
 					})})
 				</span>

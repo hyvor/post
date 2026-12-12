@@ -31,7 +31,7 @@
 		gap: 4px;
 		padding: 1px 7px;
 		border-radius: 20px;
-		background: var(--input, #f3f3f3);
+		background: var(--input);
 		color: var(--text);
 		font-size: 11px;
 		line-height: 1.4;
@@ -58,7 +58,7 @@
 		background: var(--text-light);
 	}
 	.dot.scheduled {
-		background: var(--blue, #3b82f6);
+		background: var(--blue);
 	}
 	.dot.sending {
 		background: var(--orange);

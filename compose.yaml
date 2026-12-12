@@ -11,7 +11,6 @@ services:
       - ./frontend/package.json:/app/frontend/package.json
       - ./frontend/package-lock.json:/app/frontend/package-lock.json
       - ./frontend/tsconfig.json:/app/frontend/tsconfig.json
-      - ./frontend/svelte.config.js:/app/frontend/svelte.config.js
       - ./shared:/app/shared
       - ./docs:/app/docs
     labels:
@@ -81,7 +80,6 @@ services:
       - ./archive/package.json:/app/archive/package.json
       - ./archive/package-lock.json:/app/archive/package-lock.json
       - ./archive/tsconfig.json:/app/archive/tsconfig.json
-      - ./archive/svelte.config.js:/app/archive/svelte.config.js
     labels:
       traefik.enable: true
       traefik.http.routers.hyvor-post-archive.rule: HostRegexp(`^.+\.hyvorpost\.localhost$`)

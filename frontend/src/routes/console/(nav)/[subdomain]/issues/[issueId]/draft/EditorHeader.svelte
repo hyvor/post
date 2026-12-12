@@ -12,7 +12,6 @@
 	import TestEmailModal from './TestEmailModal.svelte';
 	import LimitModal from './LimitModal.svelte';
 	import SendModal from './SendModal.svelte';
-	import { updateNewsletterStore } from '../../../../../lib/stores/newsletterStore';
 
 	interface Props {
 		onStatusChange: () => void;
@@ -61,13 +60,11 @@
 		showSendModal = true;
 	}
 
-	function confirmSend(sendingDuration: string | null) {
+	function confirmSend() {
 		sending = true;
 
-		sendIssue($draftIssueEditingStore.id, sendingDuration)
+		sendIssue($draftIssueEditingStore.id)
 			.then(() => {
-				// remember the strategy for the next issue
-				updateNewsletterStore({ sending_duration: sendingDuration });
 				showSendModal = false;
 				toast.success(I18n.t('console.issues.draft.sendIssue.success'));
 				onStatusChange();

@@ -136,10 +136,12 @@ Issues are ordered by most recently created. An invalid `status` returns a `422`
 ```ts
 type Request = {}
 type Response = {
-    draft: number;
-    scheduled: number;
-    sending: number;
-    sent: number;
+    by_status: {
+        draft: number;
+        scheduled: number;
+        sending: number;
+        sent: number;
+    };
 }
 ```
 

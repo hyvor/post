@@ -11,7 +11,6 @@ export interface AppConfig {
 		};
 	};
 
-	/** rates as fractions (0.02 = 2%) */
 	compliance: {
 		bounce_rate_warning: number;
 		bounce_rate_error: number;
@@ -61,8 +60,6 @@ export interface AppConfig {
 export type NewsletterMeta = {
 	unsubscribe_text: string | null;
 	branding: boolean;
-	// ISO 8601 duration (e.g. PT1H). null = as fast as possible
-	sending_duration: string | null;
 
 	template_color_accent: string | null;
 	template_color_accent_text: string | null;
@@ -204,7 +201,6 @@ export type Issue = {
 	scheduled_at: number | null;
 	sending_at: number | null;
 	sent_at: number | null;
-	sending_duration: string | null;
 
 	total_sends: number;
 	opened_sends: number;
@@ -212,7 +208,6 @@ export type Issue = {
 
 	sendable_subscribers_count: number;
 
-	/** percentages (0-100) of all sends, null when there are no sends */
 	delivered_rate: number | null;
 	bounce_rate: number | null;
 	unsubscribe_rate: number | null;
