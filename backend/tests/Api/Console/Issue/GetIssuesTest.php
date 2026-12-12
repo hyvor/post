@@ -9,7 +9,10 @@ use App\Repository\IssueRepository;
 use App\Service\Issue\IssueService;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\IssueFactory;
+use App\Entity\Type\IssueStatus;
+use App\Entity\Type\SendStatus;
 use App\Tests\Factory\NewsletterFactory;
+use App\Tests\Factory\SendFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Issue::class)]
@@ -127,5 +130,82 @@ class GetIssuesTest extends WebTestCase
         /** @var array<int, array<string, mixed>> $json */
         $issue = $json[0];
         $this->assertSame($issuesNewsletter1[count($issuesNewsletter1) - 1]->getId(), $issue['id']);
+    }
+
+    public function testFilterByStatus(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        IssueFactory::createMany(2, ['newsletter' => $newsletter, 'status' => IssueStatus::DRAFT]);
+        IssueFactory::createMany(3, ['newsletter' => $newsletter, 'status' => IssueStatus::SENT]);
+
+        $this->consoleApi($newsletter, 'GET', '/issues?status=sent');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        /** @var array<int, array<string, mixed>> $json */
+        $json = $this->getJson();
+        $this->assertCount(3, $json);
+        foreach ($json as $issue) {
+            $this->assertSame('sent', $issue['status']);
+        }
+    }
+
+    public function testInvalidStatus(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'GET', '/issues?status=nope');
+
+        $this->assertSame(422, $response->getStatusCode());
+    }
+
+    public function testSearchBySubject(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        IssueFactory::createOne(['newsletter' => $newsletter, 'subject' => 'Weekly Digest #1']);
+        IssueFactory::createOne(['newsletter' => $newsletter, 'subject' => 'Product launch']);
+        IssueFactory::createOne(['newsletter' => $newsletter, 'subject' => '100% off']);
+
+        $this->consoleApi($newsletter, 'GET', '/issues?search=digest');
+        /** @var array<int, array<string, mixed>> $json */
+        $json = $this->getJson();
+        $this->assertCount(1, $json);
+        $this->assertSame('Weekly Digest #1', $json[0]['subject']);
+
+        // wildcards are escaped
+        $this->consoleApi($newsletter, 'GET', '/issues?search=' . urlencode('%'));
+        /** @var array<int, array<string, mixed>> $json */
+        $json = $this->getJson();
+        $this->assertCount(1, $json);
+        $this->assertSame('100% off', $json[0]['subject']);
+    }
+
+    public function testIncludesRates(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $issue = IssueFactory::createOne(['newsletter' => $newsletter, 'status' => IssueStatus::SENT]);
+        $empty = IssueFactory::createOne(['newsletter' => $newsletter, 'status' => IssueStatus::DRAFT]);
+
+        $now = new \DateTimeImmutable();
+        SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'delivered_at' => $now]);
+        SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'delivered_at' => $now, 'unsubscribe_at' => $now]);
+        SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'bounced_at' => $now]);
+        SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT]);
+
+        $this->consoleApi($newsletter, 'GET', '/issues');
+        /** @var array<int, array<string, mixed>> $json */
+        $json = $this->getJson();
+
+        /** @var array<int, array<string, mixed>> $byId */
+        $byId = [];
+        foreach ($json as $row) {
+            $id = $row['id'];
+            $this->assertIsInt($id);
+            $byId[$id] = $row;
+        }
+
+        $this->assertEquals(50, $byId[$issue->getId()]['delivered_rate']);
+        $this->assertEquals(25, $byId[$issue->getId()]['bounce_rate']);
+        $this->assertEquals(25, $byId[$issue->getId()]['unsubscribe_rate']);
+        $this->assertNull($byId[$empty->getId()]['delivered_rate']);
     }
 }

@@ -187,6 +187,7 @@ export type Issue = {
 	id: number;
 	uuid: string;
 	created_at: number;
+	updated_at: number;
 	subject: string;
 	content: string;
 	sending_profile_id: number;
@@ -202,7 +203,14 @@ export type Issue = {
 	clicked_sends: number;
 
 	sendable_subscribers_count: number;
+
+	/** percentages (0-100) of all sends, null when there are no sends */
+	delivered_rate: number | null;
+	bounce_rate: number | null;
+	unsubscribe_rate: number | null;
 };
+
+export type IssueStats = Record<'draft' | 'scheduled' | 'sending' | 'sent', number>;
 
 export type SendStatus = 'pending' | 'sent' | 'failed';
 export type SendType = 'all' | 'unsubscribed' | 'bounced' | 'complained';

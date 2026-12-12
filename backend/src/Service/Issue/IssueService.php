@@ -163,22 +163,59 @@ class IssueService
         int $limit,
         int $offset,
         ?IssueStatus $status = null,
+        ?string $search = null,
     ): ArrayCollection {
-        $where = ['newsletter' => $newsletter];
+        $qb = $this->em->getRepository(Issue::class)
+            ->createQueryBuilder('i')
+            ->where('i.newsletter = :newsletter')
+            ->setParameter('newsletter', $newsletter)
+            ->orderBy('i.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
 
         if ($status !== null) {
-            $where['status'] = $status;
+            $qb->andWhere('i.status = :status')->setParameter('status', $status);
         }
 
-        return new ArrayCollection(
-            $this->em->getRepository(Issue::class)
-                ->findBy(
-                    $where,
-                    ['id' => 'DESC'],
-                    $limit,
-                    $offset,
-                ),
-        );
+        if ($search !== null && trim($search) !== '') {
+            $qb->andWhere('LOWER(i.subject) LIKE :search')
+                ->setParameter(
+                    'search',
+                    '%' . addcslashes(mb_strtolower(trim($search)), '%_\\') . '%'
+                );
+        }
+
+        /** @var Issue[] $issues */
+        $issues = $qb->getQuery()->getResult();
+
+        return new ArrayCollection($issues);
+    }
+
+    /**
+     * @return array<string, int> issue counts by status (every status is present)
+     */
+    public function getIssueCountsByStatus(Newsletter $newsletter): array
+    {
+        /** @var array<array{status: IssueStatus, count: scalar}> $rows */
+        $rows = $this->em->getRepository(Issue::class)
+            ->createQueryBuilder('i')
+            ->select('i.status AS status', 'COUNT(i.id) AS count')
+            ->where('i.newsletter = :newsletter')
+            ->setParameter('newsletter', $newsletter)
+            ->groupBy('i.status')
+            ->getQuery()
+            ->getResult();
+
+        $counts = [];
+        foreach (IssueStatus::cases() as $status) {
+            $counts[$status->value] = 0;
+        }
+
+        foreach ($rows as $row) {
+            $counts[$row['status']->value] = (int)$row['count'];
+        }
+
+        return $counts;
     }
 
     public function deleteIssue(Issue $issue): void

@@ -1,23 +1,45 @@
 <script lang="ts">
-	import { confirm, IconButton, toast } from '@hyvor/design/components';
-	import FriendlyDate from '../../../@components/utils/FriendlyDate.svelte';
+	import {
+		ActionList,
+		ActionListItem,
+		confirm,
+		Dropdown,
+		IconButton,
+		toast
+	} from '@hyvor/design/components';
+	import IconThreeDots from '@hyvor/icons/IconThreeDots';
+	import IconTrash from '@hyvor/icons/IconTrash';
+	import dayjs from 'dayjs';
+	import relativeTime from 'dayjs/plugin/relativeTime';
 	import { consoleUrlWithNewsletter } from '../../../lib/consoleUrl';
 	import type { Issue } from '../../../types';
 	import IssueStatusTag from './IssueStatusTag.svelte';
-	import SentStat from './SentStat.svelte';
-	import IconTrash from '@hyvor/icons/IconTrash';
 	import { deleteIssue } from '../../../lib/actions/issueActions';
 	import { issueStore } from '../../../lib/stores/newsletterStore';
 
+	dayjs.extend(relativeTime);
+
 	interface Props {
 		issue: Issue;
+		ondelete?: () => void;
 	}
 
-	let { issue }: Props = $props();
+	let { issue, ondelete }: Props = $props();
 
-	async function handleDelete(e: Event) {
-		e.preventDefault();
-		e.stopPropagation();
+	let menuOpen = $state(false);
+
+	const date = $derived(
+		issue.status === 'sent' && issue.sent_at
+			? dayjs.unix(issue.sent_at).format('D MMM YYYY')
+			: 'Edited ' + dayjs.unix(issue.updated_at).fromNow()
+	);
+
+	function rate(value: number | null) {
+		return value === null ? '-' : value + '%';
+	}
+
+	async function handleDelete() {
+		menuOpen = false;
 
 		const confirmed = await confirm({
 			title: 'Confirm to delete',
@@ -34,86 +56,106 @@
 		deleteIssue(issue.id)
 			.then(() => {
 				toast.success('Issue deleted successfully');
-				issueStore.update((issues) => {
-					return issues.filter((i) => i.id !== issue.id);
-				});
+				issueStore.update((issues) => issues.filter((i) => i.id !== issue.id));
+				ondelete?.();
 			})
-			.catch(() => {
-				toast.error('Failed to delete the issue');
+			.catch((e) => {
+				toast.error(e.message ?? 'Failed to delete the issue');
 			});
 	}
 </script>
 
-<a class="issue" href={consoleUrlWithNewsletter(`/issues/${issue.id}`)}>
-	<div class="subject">
-		{issue.subject || '(Subject not set)'}
+<div class="row">
+	<a class="issue" href={consoleUrlWithNewsletter(`/issues/${issue.id}`)}>
+		<div class="subject">{issue.subject || '(Subject not set)'}</div>
+		<div class="meta">
+			<IssueStatusTag status={issue.status} />
+			<span class="date">{date}</span>
+		</div>
+	</a>
+	<div class="cell">{issue.status === 'draft' ? '-' : issue.total_sends.toLocaleString()}</div>
+	<div class="cell">{rate(issue.delivered_rate)}</div>
+	<div class="cell">{rate(issue.bounce_rate)}</div>
+	<div class="cell">{rate(issue.unsubscribe_rate)}</div>
+	<div class="actions">
+		<Dropdown bind:show={menuOpen} align="end" width={180}>
+			{#snippet trigger()}
+				<IconButton variant="invisible" size="small" color="gray">
+					<IconThreeDots size={16} />
+				</IconButton>
+			{/snippet}
+			{#snippet content()}
+				<ActionList>
+					<ActionListItem
+						type="danger"
+						disabled={issue.status !== 'draft'}
+						on:select={handleDelete}
+					>
+						{#snippet start()}
+							<IconTrash size={14} />
+						{/snippet}
+						Delete
+						{#snippet description()}
+							{#if issue.status !== 'draft'}Only drafts can be deleted{/if}
+						{/snippet}
+					</ActionListItem>
+				</ActionList>
+			{/snippet}
+		</Dropdown>
 	</div>
-	<div class="status">
-		<IssueStatusTag status={issue.status} />
-		{#if issue.status === 'sent' && issue.sent_at}
-			<span class="sent-time">
-				<FriendlyDate time={issue.sent_at} />
-			</span>
-		{/if}
-	</div>
-	<div class="end">
-		{#if issue.status === 'sent'}
-			<SentStat value={issue.total_sends.toLocaleString()} name="Total Sent" />
-		{:else if issue.status === 'draft'}
-			<IconButton color="red" variant="fill-light" size="small" on:click={handleDelete}>
-				<IconTrash size={12} />
-			</IconButton>
-		{/if}
-	</div>
-</a>
+</div>
 
 <style>
-	.subject {
-		font-weight: 600;
-		flex: 2;
-	}
-
-	.status {
-		flex: 1;
-	}
-
-	.issue {
-		padding: 15px 25px;
-		border-radius: var(--box-radius);
-		cursor: pointer;
-		display: flex;
+	.row {
+		display: grid;
+		grid-template-columns: var(--issues-grid);
 		align-items: center;
-		text-align: left;
-		width: 100%;
+		padding: 0 25px;
+		border-radius: var(--box-radius);
 	}
 
-	.issue:hover {
+	.row:hover {
 		background-color: var(--hover);
 	}
 
-	.status {
-		min-width: 60px;
+	.issue {
+		padding: 14px 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
 	}
 
-	.end {
-		flex: 1;
+	.subject {
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.meta {
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
-		gap: 10px;
+		gap: 8px;
 	}
 
-	.sent-time {
+	.date {
 		color: var(--text-light);
 		font-size: 12px;
-		margin-left: 5px;
+	}
+
+	.cell {
+		font-size: 14px;
+	}
+
+	.actions {
+		display: flex;
+		justify-content: flex-end;
 	}
 
 	@media (max-width: 992px) {
-		.issue {
-			padding: 15px;
-			flex-direction: column;
-			gap: 10px;
+		.cell {
+			display: none;
 		}
 	}
 </style>

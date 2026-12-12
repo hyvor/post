@@ -1,4 +1,4 @@
-import type { Issue, IssueSend, SendType } from '../../types';
+import type { Issue, IssueSend, IssueStats, IssueStatus, SendType } from '../../types';
 import consoleApi from '../consoleApi';
 
 export function createIssueDraft() {
@@ -13,13 +13,25 @@ export function deleteIssue(id: number) {
 	});
 }
 
-export function getIssues(limit: number, offset: number) {
+export function getIssues(
+	limit: number,
+	offset: number,
+	filters: { status?: IssueStatus | null; search?: string } = {}
+) {
 	return consoleApi.get<Issue[]>({
 		endpoint: 'issues',
 		data: {
 			limit: limit,
-			offset: offset
+			offset: offset,
+			...(filters.status ? { status: filters.status } : {}),
+			...(filters.search ? { search: filters.search } : {})
 		}
+	});
+}
+
+export function getIssueStats() {
+	return consoleApi.get<IssueStats>({
+		endpoint: 'issues/stats'
 	});
 }
 

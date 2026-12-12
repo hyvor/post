@@ -57,8 +57,14 @@ class IssuesController extends AbstractController
     #[Route('/issues', methods: 'GET')]
     #[ScopeRequired(PostScope::ISSUES_READ)]
     #[OA\Get(
-        description: 'Get issues of the newsletter, paginated and ordered by most recently created.',
+        description: 'Get issues of the newsletter, paginated and ordered by most recently created. Can be filtered by status and searched by subject. Includes delivery stats.',
         summary: 'Get issues',
+        parameters: [
+            new OA\Parameter(name: 'limit', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'offset', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['draft', 'scheduled', 'sending', 'sent'])),
+            new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
     )]
     #[OA\Response(
         response: 200,
@@ -72,13 +78,52 @@ class IssuesController extends AbstractController
     {
         $limit = $request->query->getInt('limit', 50);
         $offset = $request->query->getInt('offset', 0);
+        $search = $request->query->getString('search');
 
-        $issues = $this
-            ->issueService
-            ->getIssues($newsletter, limit: $limit, offset: $offset)
-            ->map(fn($subscriber) => new IssueObject($subscriber));
+        $statusParam = $request->query->getString('status');
+        $status = $statusParam !== '' ? IssueStatus::tryFrom($statusParam) : null;
+        if ($statusParam !== '' && $status === null) {
+            throw new UnprocessableEntityHttpException('Invalid status');
+        }
 
-        return $this->json($issues);
+        $issues = $this->issueService->getIssues(
+            $newsletter,
+            limit: $limit,
+            offset: $offset,
+            status: $status,
+            search: $search !== '' ? $search : null,
+        );
+
+        $rates = $this->sendService->getIssuesRates(
+            $issues->map(fn(Issue $issue) => $issue->getId())->toArray()
+        );
+
+        return $this->json(
+            $issues->map(fn(Issue $issue) => new IssueObject($issue, rates: $rates[$issue->getId()] ?? null))
+        );
+    }
+
+    #[Route('/issues/stats', methods: 'GET')]
+    #[ScopeRequired(PostScope::ISSUES_READ)]
+    #[OA\Get(
+        description: 'Get the number of issues by status.',
+        summary: 'Get issue stats',
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Issue counts by status',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'draft', type: 'integer'),
+                new OA\Property(property: 'scheduled', type: 'integer'),
+                new OA\Property(property: 'sending', type: 'integer'),
+                new OA\Property(property: 'sent', type: 'integer'),
+            ],
+        ),
+    )]
+    public function stats(Newsletter $newsletter): JsonResponse
+    {
+        return $this->json($this->issueService->getIssueCountsByStatus($newsletter));
     }
 
     #[Route('/issues', methods: 'POST')]

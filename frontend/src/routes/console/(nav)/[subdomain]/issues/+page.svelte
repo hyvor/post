@@ -1,64 +1,87 @@
-<script>
+<script lang="ts">
 	import IconSend from '@hyvor/icons/IconSend';
 	import IconPlus from '@hyvor/icons/IconPlus';
+	import IconSearch from '@hyvor/icons/IconSearch';
 	import { issueStore } from '../../../lib/stores/newsletterStore.js';
 	import CreateIssueButton from './CreateIssueButton.svelte';
 	import SingleBox from '../../../@components/content/SingleBox.svelte';
 	import IssueRow from './IssueRow.svelte';
+	import StatusFilter from './StatusFilter.svelte';
 	import { onMount } from 'svelte';
-	import { getIssues } from '../../../lib/actions/issueActions.js';
-	import { LoadButton, Loader } from '@hyvor/design/components';
+	import { getIssues, getIssueStats } from '../../../lib/actions/issueActions.js';
+	import { LoadButton, Loader, TextInput } from '@hyvor/design/components';
 	import { getI18n } from '../../../lib/i18n.js';
+	import type { IssueStats, IssueStatus } from '../../../types.js';
+
+	const I18n = getI18n();
+	const ISSUES_PER_PAGE = 25;
 
 	let loading = $state(true);
 	let hasMore = $state(true);
 	let loadingMore = $state(false);
-	const ISSUES_PER_PAGE = 25;
+
+	let status = $state<IssueStatus | null>(null);
+	let search = $state('');
+	let stats = $state<IssueStats | null>(null);
+
+	const isFiltered = $derived(status !== null || search.trim() !== '');
+	const hasIssues = $derived(stats ? Object.values(stats).some((c) => c > 0) : true);
+
+	let requestId = 0;
 
 	function load(more = false) {
+		const id = ++requestId;
 		more ? (loadingMore = true) : (loading = true);
 
-		getIssues(ISSUES_PER_PAGE, more ? $issueStore.length : 0)
+		getIssues(ISSUES_PER_PAGE, more ? $issueStore.length : 0, {
+			status,
+			search: search.trim()
+		})
 			.then((data) => {
+				if (id !== requestId) return; // a newer request superseded this one
 				$issueStore = more ? [...$issueStore, ...data] : data;
 				hasMore = data.length === ISSUES_PER_PAGE;
 			})
 			.catch(() => {})
 			.finally(() => {
+				if (id !== requestId) return;
 				loading = false;
 				loadingMore = false;
 			});
 	}
 
-	const I18n = getI18n();
+	function loadStats() {
+		getIssueStats()
+			.then((s) => (stats = s))
+			.catch(() => {});
+	}
+
+	let initialized = false;
+	let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+
+	// reload on filter / search changes (the first run is the initial load, done in onMount)
+	$effect(() => {
+		status;
+		search;
+		if (!initialized) {
+			initialized = true;
+			return;
+		}
+
+		clearTimeout(searchTimeout);
+		searchTimeout = setTimeout(() => load(), 300);
+		return () => clearTimeout(searchTimeout);
+	});
 
 	onMount(() => {
 		load();
+		loadStats();
 	});
 </script>
 
 <SingleBox>
 	<div class="issues">
-		{#if loading}
-			<Loader full />
-		{:else if $issueStore.length}
-			<div class="issues-title">
-				{I18n.t('console.nav.issues')}
-				<CreateIssueButton text={I18n.t('console.issues.newIssue')} icon={IconPlus} size="small" />
-			</div>
-
-			<div class="issues-list">
-				{#each $issueStore as issue}
-					<IssueRow {issue} />
-				{/each}
-				<LoadButton
-					text={'Load more'}
-					loading={loadingMore}
-					show={hasMore}
-					on:click={() => load(true)}
-				/>
-			</div>
-		{:else}
+		{#if !hasIssues && !isFiltered && !loading}
 			<div class="create-first">
 				<IconSend size={60} />
 				<div class="message">
@@ -70,11 +93,65 @@
 					icon={IconSend}
 				/>
 			</div>
+		{:else}
+			<div class="top">
+				<div class="left">
+					<h2>{I18n.t('console.nav.issues')}</h2>
+					<CreateIssueButton
+						text={I18n.t('console.issues.newIssue')}
+						icon={IconPlus}
+						size="small"
+					/>
+				</div>
+				<div class="right">
+					<StatusFilter bind:status {stats} />
+					<TextInput bind:value={search} placeholder="Search issues" size="small">
+						{#snippet start()}
+							<IconSearch size={12} />
+						{/snippet}
+					</TextInput>
+				</div>
+			</div>
+
+			<div class="grid-header">
+				<div>Issue</div>
+				<div>Recipients</div>
+				<div>Delivered</div>
+				<div>Bounce</div>
+				<div>Unsubscribe</div>
+				<div></div>
+			</div>
+
+			<div class="issues-list">
+				{#if loading}
+					<Loader full padding={60} />
+				{:else if $issueStore.length}
+					{#each $issueStore as issue (issue.id)}
+						<IssueRow {issue} ondelete={loadStats} />
+					{/each}
+					<LoadButton
+						text={'Load more'}
+						loading={loadingMore}
+						show={hasMore}
+						on:click={() => load(true)}
+					/>
+				{:else}
+					<div class="empty">No issues found</div>
+				{/if}
+			</div>
 		{/if}
 	</div>
 </SingleBox>
 
 <style>
+	.issues {
+		--issues-grid: minmax(0, 3fr) repeat(4, minmax(0, 1fr)) 40px;
+		height: 100%;
+		overflow: auto;
+		display: flex;
+		flex-direction: column;
+	}
+
 	.create-first {
 		text-align: center;
 		display: flex;
@@ -90,30 +167,56 @@
 		color: var(--text-light);
 	}
 
-	.issues {
-		height: 100%;
-		overflow: auto;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.issues-title {
-		font-weight: 600;
-		padding: 20px 30px;
-		border-bottom: 1px solid var(--border);
-		font-size: 22px;
-		margin-bottom: 15px;
-		text-align: center;
+	.top {
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		gap: 10px;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding: 20px 25px;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.left,
+	.right {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 22px;
+		font-weight: 600;
+	}
+
+	.grid-header {
+		display: grid;
+		grid-template-columns: var(--issues-grid);
+		padding: 12px 25px 8px;
+		font-size: 14px;
+		color: var(--text-light);
+		text-transform: uppercase;
 	}
 
 	.issues-list {
-		padding: 0 30px;
+		padding: 0 0 20px;
 		overflow: auto;
 		flex: 1;
-		padding-bottom: 20px;
+	}
+
+	.empty {
+		text-align: center;
+		color: var(--text-light);
+		padding: 60px 0;
+	}
+
+	@media (max-width: 992px) {
+		.issues {
+			--issues-grid: minmax(0, 1fr) 40px;
+		}
+		.grid-header > :nth-child(n + 2):not(:last-child) {
+			display: none;
+		}
 	}
 </style>

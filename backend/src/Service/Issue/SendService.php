@@ -255,6 +255,49 @@ class SendService
         return $returnArray;
     }
 
+    /**
+     * Delivery stats of the given issues, keyed by issue ID.
+     * Rates are percentages (0-100) of all sends of the issue, null if the issue has no sends.
+     *
+     * @param int[] $issueIds
+     * @return array<int, array{delivered_rate: ?float, bounce_rate: ?float, unsubscribe_rate: ?float}>
+     */
+    public function getIssuesRates(array $issueIds): array
+    {
+        if ($issueIds === []) {
+            return [];
+        }
+
+        /** @var array<array{issue_id: int, total: scalar, delivered: scalar, bounced: scalar, unsubscribed: scalar}> $rows */
+        $rows = $this->em->getRepository(Send::class)->createQueryBuilder('s')
+            ->select(
+                'IDENTITY(s.issue) AS issue_id',
+                'COUNT(s.id) AS total',
+                'SUM(CASE WHEN s.delivered_at IS NOT NULL THEN 1 ELSE 0 END) AS delivered',
+                'SUM(CASE WHEN s.bounced_at IS NOT NULL THEN 1 ELSE 0 END) AS bounced',
+                'SUM(CASE WHEN s.unsubscribe_at IS NOT NULL THEN 1 ELSE 0 END) AS unsubscribed',
+            )
+            ->where('s.issue IN (:ids)')
+            ->setParameter('ids', $issueIds)
+            ->groupBy('s.issue')
+            ->getQuery()
+            ->getResult();
+
+        $rate = fn(int $count, int $total): float => round($count / $total * 100, 1);
+
+        $result = [];
+        foreach ($rows as $row) {
+            $total = (int)$row['total'];
+            $result[(int)$row['issue_id']] = [
+                'delivered_rate' => $total > 0 ? $rate((int)$row['delivered'], $total) : null,
+                'bounce_rate' => $total > 0 ? $rate((int)$row['bounced'], $total) : null,
+                'unsubscribe_rate' => $total > 0 ? $rate((int)$row['unsubscribed'], $total) : null,
+            ];
+        }
+
+        return $result;
+    }
+
     public function getSendsCountThisMonthOfOrganization(int $organizationId): int
     {
         $query = <<<DQL
