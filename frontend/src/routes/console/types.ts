@@ -216,6 +216,7 @@ export type Issue = {
 	delivered_rate: number | null;
 	bounce_rate: number | null;
 	unsubscribe_rate: number | null;
+	complaint_rate: number | null;
 };
 
 export type IssueStats = Record<'draft' | 'scheduled' | 'sending' | 'sent', number>;

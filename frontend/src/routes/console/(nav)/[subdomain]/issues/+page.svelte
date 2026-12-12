@@ -97,11 +97,7 @@
 			<div class="top">
 				<div class="left">
 					<h2>{I18n.t('console.nav.issues')}</h2>
-					<CreateIssueButton
-						text={I18n.t('console.issues.newIssue')}
-						icon={IconPlus}
-						size="small"
-					/>
+					<CreateIssueButton text={I18n.t('console.issues.newIssue')} icon={IconPlus} />
 				</div>
 				<div class="right">
 					<StatusFilter bind:status {stats} />
@@ -116,10 +112,7 @@
 			<div class="issues-list">
 				<div class="grid-header">
 					<div>Issue</div>
-					<div>Recipients</div>
-					<div>Delivered</div>
-					<div>Bounced</div>
-					<div>Unsubscribe</div>
+					<div>Results</div>
 					<div></div>
 				</div>
 
@@ -145,7 +138,7 @@
 
 <style>
 	.issues {
-		--issues-grid: minmax(0, 1fr) 110px 100px 90px 120px 40px;
+		--issues-grid: minmax(0, 1fr) 350px 40px;
 		height: 100%;
 		overflow: auto;
 		display: flex;
@@ -198,8 +191,11 @@
 		top: 0;
 		z-index: 1;
 		background: var(--box-background);
-		font-size: 10px;
 		color: var(--text-light);
+	}
+
+	.grid-header > div {
+		font-size: 10px;
 		text-transform: uppercase;
 	}
 

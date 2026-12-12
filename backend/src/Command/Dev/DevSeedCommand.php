@@ -172,6 +172,8 @@ class DevSeedCommand extends Command
                     'delivered_at' => $isDelivered ? $now : null,
                     'bounced_at' => $isBounced ? $now : null,
                     'unsubscribe_at' => ($isDelivered && $index < $unsubscribed) ? $now : null,
+                    // one complaint on the "bounce rate error" issue (3.3% > 0.5%)
+                    'complained_at' => ($subject === 'Bounce rate error (>= 5%)' && $index === 0) ? $now : null,
                 ]);
             }
         }

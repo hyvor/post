@@ -188,7 +188,7 @@ class GetIssuesTest extends WebTestCase
         $now = new \DateTimeImmutable();
         SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'delivered_at' => $now]);
         SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'delivered_at' => $now, 'unsubscribe_at' => $now]);
-        SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'bounced_at' => $now]);
+        SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT, 'bounced_at' => $now, 'complained_at' => $now]);
         SendFactory::createOne(['newsletter' => $newsletter, 'issue' => $issue, 'status' => SendStatus::SENT]);
 
         $this->consoleApi($newsletter, 'GET', '/issues');
@@ -206,6 +206,7 @@ class GetIssuesTest extends WebTestCase
         $this->assertEquals(50, $byId[$issue->getId()]['delivered_rate']);
         $this->assertEquals(25, $byId[$issue->getId()]['bounce_rate']);
         $this->assertEquals(25, $byId[$issue->getId()]['unsubscribe_rate']);
+        $this->assertEquals(25, $byId[$issue->getId()]['complaint_rate']);
         $this->assertNull($byId[$empty->getId()]['delivered_rate']);
     }
 }

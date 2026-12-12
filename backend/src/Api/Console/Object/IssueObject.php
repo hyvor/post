@@ -37,9 +37,10 @@ class IssueObject
     public ?float $delivered_rate = null;
     public ?float $bounce_rate = null;
     public ?float $unsubscribe_rate = null;
+    public ?float $complaint_rate = null;
 
     /**
-     * @param array{delivered_rate: ?float, bounce_rate: ?float, unsubscribe_rate: ?float}|null $rates
+     * @param array{delivered_rate: ?float, bounce_rate: ?float, unsubscribe_rate: ?float, complaint_rate: ?float}|null $rates
      */
     public function __construct(Issue $issue, int $sendableSubscribersCount = 0, ?array $rates = null)
     {
@@ -62,5 +63,6 @@ class IssueObject
         $this->delivered_rate = $rates['delivered_rate'] ?? null;
         $this->bounce_rate = $rates['bounce_rate'] ?? null;
         $this->unsubscribe_rate = $rates['unsubscribe_rate'] ?? null;
+        $this->complaint_rate = $rates['complaint_rate'] ?? null;
     }
 }

@@ -260,7 +260,7 @@ class SendService
      * Rates are percentages (0-100) of all sends of the issue, null if the issue has no sends.
      *
      * @param int[] $issueIds
-     * @return array<int, array{delivered_rate: ?float, bounce_rate: ?float, unsubscribe_rate: ?float}>
+     * @return array<int, array{delivered_rate: ?float, bounce_rate: ?float, unsubscribe_rate: ?float, complaint_rate: ?float}>
      */
     public function getIssuesRates(array $issueIds): array
     {
@@ -268,7 +268,7 @@ class SendService
             return [];
         }
 
-        /** @var array<array{issue_id: int, total: scalar, delivered: scalar, bounced: scalar, unsubscribed: scalar}> $rows */
+        /** @var array<array{issue_id: int, total: scalar, delivered: scalar, bounced: scalar, unsubscribed: scalar, complained: scalar}> $rows */
         $rows = $this->em->getRepository(Send::class)->createQueryBuilder('s')
             ->select(
                 'IDENTITY(s.issue) AS issue_id',
@@ -276,6 +276,7 @@ class SendService
                 'SUM(CASE WHEN s.delivered_at IS NOT NULL THEN 1 ELSE 0 END) AS delivered',
                 'SUM(CASE WHEN s.bounced_at IS NOT NULL THEN 1 ELSE 0 END) AS bounced',
                 'SUM(CASE WHEN s.unsubscribe_at IS NOT NULL THEN 1 ELSE 0 END) AS unsubscribed',
+                'SUM(CASE WHEN s.complained_at IS NOT NULL THEN 1 ELSE 0 END) AS complained',
             )
             ->where('s.issue IN (:ids)')
             ->setParameter('ids', $issueIds)
@@ -292,6 +293,7 @@ class SendService
                 'delivered_rate' => $total > 0 ? $rate((int)$row['delivered'], $total) : null,
                 'bounce_rate' => $total > 0 ? $rate((int)$row['bounced'], $total) : null,
                 'unsubscribe_rate' => $total > 0 ? $rate((int)$row['unsubscribed'], $total) : null,
+                'complaint_rate' => $total > 0 ? $rate((int)$row['complained'], $total) : null,
             ];
         }
 

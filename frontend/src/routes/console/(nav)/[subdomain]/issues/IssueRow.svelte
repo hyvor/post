@@ -43,12 +43,41 @@
 	}
 
 	/** rates (percentages) are compared with compliance thresholds (fractions) */
-	function bounceLevel(value: number | null): 'error' | 'warning' | null {
+	function level(
+		value: number | null,
+		warning: number,
+		error: number
+	): 'error' | 'warning' | null {
 		if (value === null) return null;
-		if (value / 100 >= compliance.bounce_rate_error) return 'error';
-		if (value / 100 >= compliance.bounce_rate_warning) return 'warning';
+		if (value / 100 >= error) return 'error';
+		if (value / 100 >= warning) return 'warning';
 		return null;
 	}
+
+	// we should keep the labels less or eq to 10. important when translating as well.
+	const rates = $derived([
+		{ label: 'Recipients', value: issue.total_sends, level: null },
+		{ label: 'Delivered', value: issue.delivered_rate, level: null },
+		{
+			label: 'Bounced',
+			value: issue.bounce_rate,
+			level: level(
+				issue.bounce_rate,
+				compliance.bounce_rate_warning,
+				compliance.bounce_rate_error
+			)
+		},
+		{ label: 'Unsub.', value: issue.unsubscribe_rate, level: null },
+		{
+			label: 'Complained',
+			value: issue.complaint_rate,
+			level: level(
+				issue.complaint_rate,
+				compliance.complaint_rate_warning,
+				compliance.complaint_rate_error
+			)
+		}
+	]);
 
 	async function handleDelete() {
 		menuOpen = false;
@@ -85,10 +114,23 @@
 			<span class="date">{date}</span>
 		</div>
 	</a>
-	<div class="cell">{issue.status === 'draft' ? '-' : issue.total_sends.toLocaleString()}</div>
-	<div class="cell">{formatRate(issue.delivered_rate)}</div>
-	<div class="cell {bounceLevel(issue.bounce_rate) ?? ''}">{formatRate(issue.bounce_rate)}</div>
-	<div class="cell">{formatRate(issue.unsubscribe_rate)}</div>
+	<div class="cell rates">
+		{#if issue.delivered_rate === null}
+			-
+		{:else}
+			{#each rates as rate, i (rate.label)}
+				{#if i > 0}<span class="sep">/</span>{/if}
+				<span class="rate">
+					<span class={rate.level ?? ''}>
+						{rate.label === 'Recipients'
+							? issue.total_sends.toLocaleString()
+							: formatRate(rate.value)}
+					</span>
+					<span class="rate-label">{rate.label}</span>
+				</span>
+			{/each}
+		{/if}
+	</div>
 	<div class="actions">
 		<Dropdown bind:show={menuOpen} align="end" width={180}>
 			{#snippet trigger()}
@@ -160,11 +202,36 @@
 		font-size: 14px;
 	}
 
-	.cell.warning {
+	.rates {
+		display: flex;
+		align-items: center;
+	}
+
+	.rate {
+		width: 52px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.rate-label {
+		font-size: 10px;
+		line-height: 1;
+		margin-top: 2px;
+		color: var(--text-light);
+	}
+
+	.sep {
+		color: var(--text-light);
+		font-size: 11px;
+		margin: 0 2px;
+	}
+
+	.rate .warning {
 		color: var(--orange);
 	}
 
-	.cell.error {
+	.rate .error {
 		color: var(--red);
 	}
 
