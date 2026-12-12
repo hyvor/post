@@ -1,3 +1,10 @@
+## Development Setup
+
+```bash
+# reset & seed DB
+docker compose exec backend bash -c "bin/console dev:reset --seed"
+```
+
 ## Code Quality
 
 ```bash

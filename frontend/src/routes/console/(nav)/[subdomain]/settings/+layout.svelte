@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { NavLink } from '@hyvor/design/components';
+	import { NavLink, NavLinkGroup } from '@hyvor/design/components';
 	import IconBrush from '@hyvor/icons/IconBrush';
 	import { newsletterStore } from '../../../lib/stores/newsletterStore';
 	import IconEnvelopeAt from '@hyvor/icons/IconEnvelopeAt';
@@ -29,61 +29,63 @@
 
 <div class="settings">
 	<div class="nav hds-box">
-		<NavLink href={prefix} active={page.url.pathname === prefix}>
-			{#snippet start()}
-				<IconCardText />
-			{/snippet}
-			{I.t('console.settings.newsletter.title')}
-		</NavLink>
+		<NavLinkGroup activeBackground="var(--accent-light-mid)">
+			<NavLink href={prefix} active={page.url.pathname === prefix}>
+				{#snippet start()}
+					<IconCardText />
+				{/snippet}
+				{I.t('console.settings.newsletter.title')}
+			</NavLink>
 
-		<NavLink href="{prefix}/users" active={page.url.pathname === prefix + '/users'}>
-			{#snippet start()}
-				<IconPeople />
-			{/snippet}
-			{I.t('console.settings.users.title')}
-		</NavLink>
+			<NavLink href="{prefix}/users" active={page.url.pathname === prefix + '/users'}>
+				{#snippet start()}
+					<IconPeople />
+				{/snippet}
+				{I.t('console.settings.users.title')}
+			</NavLink>
 
-		<NavLink
-			href="{prefix}/sending-profiles"
-			active={page.url.pathname === prefix + '/sending-profiles'}
-		>
-			{#snippet start()}
-				<IconSendArrowUp />
-			{/snippet}
-			{I.t('console.settings.sendingProfiles.title')}
-		</NavLink>
+			<NavLink
+				href="{prefix}/sending-profiles"
+				active={page.url.pathname === prefix + '/sending-profiles'}
+			>
+				{#snippet start()}
+					<IconSendArrowUp />
+				{/snippet}
+				{I.t('console.settings.sendingProfiles.title')}
+			</NavLink>
 
-		<NavLink href="{prefix}/api" active={page.url.pathname === prefix + '/api'}>
-			{#snippet start()}
-				<IconKey />
-			{/snippet}
-			{I.t('console.settings.api.title')}
-		</NavLink>
+			<NavLink href="{prefix}/api" active={page.url.pathname === prefix + '/api'}>
+				{#snippet start()}
+					<IconKey />
+				{/snippet}
+				{I.t('console.settings.api.title')}
+			</NavLink>
 
-		<div class="section-div"></div>
+			<div class="section-div"></div>
 
-		<NavLink href="{prefix}/design" active={page.url.pathname === prefix + '/design'}>
-			{#snippet start()}
-				<IconBrush />
-			{/snippet}
-			Email Design
-		</NavLink>
+			<NavLink href="{prefix}/design" active={page.url.pathname === prefix + '/design'}>
+				{#snippet start()}
+					<IconBrush />
+				{/snippet}
+				Email Design
+			</NavLink>
 
-		<NavLink href="{prefix}/form" active={page.url.pathname === prefix + '/form'}>
-			{#snippet start()}
-				<IconEnvelopeAt />
-			{/snippet}
-			{I.t('console.settings.form.signupForm')}
-		</NavLink>
+			<NavLink href="{prefix}/form" active={page.url.pathname === prefix + '/form'}>
+				{#snippet start()}
+					<IconEnvelopeAt />
+				{/snippet}
+				{I.t('console.settings.form.signupForm')}
+			</NavLink>
 
-		<NavLink href="{prefix}/metadata" active={page.url.pathname === prefix + '/metadata'}>
-			{#snippet start()}
-				<IconDatabase />
-			{/snippet}
-			{I.t('console.settings.metadata.subscriberMetadata')}
-		</NavLink>
+			<NavLink href="{prefix}/metadata" active={page.url.pathname === prefix + '/metadata'}>
+				{#snippet start()}
+					<IconDatabase />
+				{/snippet}
+				{I.t('console.settings.metadata.subscriberMetadata')}
+			</NavLink>
 
-		<div class="section-div"></div>
+			<div class="section-div"></div>
+		</NavLinkGroup>
 	</div>
 
 	<div class="content hds-box settings-content">
@@ -106,10 +108,6 @@
 		height: 100%;
 		padding: 25px 0;
 		overflow: auto;
-	}
-
-	.nav :global(a.active) {
-		background-color: var(--accent-light-mid);
 	}
 
 	.content {

@@ -2,6 +2,7 @@
 	--accent: #5a8387 !important;
 	--width: 95vw;
 	--max-width: 1440px;
+	--background: #fcfcfc;
 }
 
 :root:not(.dark) {

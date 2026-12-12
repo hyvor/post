@@ -97,6 +97,7 @@ type Response = {}
 Endpoints:
 
 - [`GET /issues`](#get-issues) - Get issues
+- [`GET /issues/stats`](#get-issue-stats) - Get issue counts by status
 - [`POST /issues`](#create-issue) - Create an issue
 - [`GET /issues/{id}`](#get-issue) - Get an issue
 - [`PATCH /issues/{id}`](#update-issue) - Update an issue
@@ -120,8 +121,28 @@ Objects:
 type Request = {
     limit?: number; // default: 50
     offset?: number; // default: 0
+    status?: 'draft' | 'scheduled' | 'sending' | 'sent'; // filter by status
+    search?: string; // case-insensitive search in the subject
 }
 type Response = Issue[]
+```
+
+Issues are ordered by most recently created. An invalid `status` returns a `422` error. Each issue includes its delivery rates (see [Issue Object](#issue-object)).
+
+<h4 id="get-issue-stats">Get issue counts by status</h4>
+
+`GET /issues/stats`
+
+```ts
+type Request = {}
+type Response = {
+    by_status: {
+        draft: number;
+        scheduled: number;
+        sending: number;
+        sent: number;
+    };
+}
 ```
 
 <h4 id="create-issue">Create an issue</h4>
@@ -1010,6 +1031,15 @@ interface Issue {
     reply_to_email: string | null;
 
     sendable_subscribers_count: number;
+
+    updated_at: number; // unix timestamp
+
+    // percentages (0-100) of all sends, rounded to 1 decimal.
+    // null when the issue has no sends.
+    delivered_rate: number | null;
+    bounce_rate: number | null;
+    unsubscribe_rate: number | null;
+    complaint_rate: number | null;
 }
 ```
 

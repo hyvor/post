@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { NavLink } from '@hyvor/design/components';
+	import { NavLink, NavLinkGroup } from '@hyvor/design/components';
 	import { newsletterStore } from '../../../lib/stores/newsletterStore';
 	import IconBoxArrowInDown from '@hyvor/icons/IconBoxArrowInDown';
 	import IconBoxArrowUp from '@hyvor/icons/IconBoxArrowUp';
@@ -18,19 +18,21 @@
 
 <div class="settings">
 	<div class="nav hds-box">
-		<NavLink href="{prefix}/import" active={page.url.pathname === prefix + '/import'}>
-			{#snippet start()}
-				<IconBoxArrowInDown />
-			{/snippet}
-			{I18n.t('console.tools.import.title')}
-		</NavLink>
+		<NavLinkGroup activeBackground="var(--accent-light-mid)">
+			<NavLink href="{prefix}/import" active={page.url.pathname === prefix + '/import'}>
+				{#snippet start()}
+					<IconBoxArrowInDown />
+				{/snippet}
+				{I18n.t('console.tools.import.title')}
+			</NavLink>
 
-		<NavLink href="{prefix}/export" active={page.url.pathname === prefix + '/export'}>
-			{#snippet start()}
-				<IconBoxArrowUp />
-			{/snippet}
-			{I18n.t('console.tools.export.title')}
-		</NavLink>
+			<NavLink href="{prefix}/export" active={page.url.pathname === prefix + '/export'}>
+				{#snippet start()}
+					<IconBoxArrowUp />
+				{/snippet}
+				{I18n.t('console.tools.export.title')}
+			</NavLink>
+		</NavLinkGroup>
 	</div>
 
 	<div class="content hds-box">
@@ -53,10 +55,6 @@
 		height: 100%;
 		padding: 25px 0;
 		overflow: auto;
-	}
-
-	.nav :global(a.active) {
-		background-color: var(--accent-light-mid);
 	}
 
 	.content {

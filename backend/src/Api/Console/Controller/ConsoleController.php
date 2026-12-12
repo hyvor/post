@@ -16,6 +16,7 @@ use App\Api\Console\Object\SubscriberMetadataDefinitionObject;
 use App\Entity\Newsletter;
 use App\Repository\ListRepository;
 use App\Service\AppConfig;
+use App\Service\Issue\Compliance;
 use App\Service\Newsletter\NewsletterDefaults;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\NewsletterList\NewsletterListService;
@@ -93,6 +94,7 @@ class ConsoleController extends AbstractController
                     ],
                 ],
                 'newsletter_defaults' => NewsletterDefaults::getAll(),
+                'compliance' => Compliance::getRates(),
             ],
         ]);
     }
