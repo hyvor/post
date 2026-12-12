@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { NavLink, NavLinkGroup } from '@hyvor/design/components';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import IconCoin from '@hyvor/icons/IconCoin';
 	import IconDatabase from '@hyvor/icons/IconDatabase';
 	import NavItem from './NavItem.svelte';
@@ -11,7 +11,7 @@
 </script>
 
 <div class="wrap hds-box">
-		<NavLinkGroup activeBackground="var(--accent-light-mid)">
+	<NavLinkGroup activeBackground="var(--accent-light-mid)">
 		<NavLink
 			href="/console/domains"
 			active={page.url.pathname === '/console/domains'}
@@ -40,7 +40,7 @@
 				{/snippet}
 			</NavItem>
 		</NavLink>
-		</NavLinkGroup>
+	</NavLinkGroup>
 </div>
 
 <style>
@@ -48,7 +48,6 @@
 		padding: 15px 0;
 		overflow: hidden;
 	}
-
 
 	@media (max-width: 992px) {
 		.wrap {
