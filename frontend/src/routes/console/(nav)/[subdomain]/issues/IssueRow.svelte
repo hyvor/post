@@ -39,7 +39,7 @@
 
 	function formatRate(value: number | null) {
 		// up to 2 decimals, no trailing zeros (99, 2.3, 0.05)
-		return value === null ? '-' : +value.toFixed(2) + '%';
+		return +(value ?? 0).toFixed(2);
 	}
 
 	/** rates (percentages) are compared with compliance thresholds (fractions) */
@@ -80,12 +80,12 @@
 	]);
 
 	async function handleDelete() {
+		if (issue.status !== 'draft') return;
 		menuOpen = false;
 
 		const confirmed = await confirm({
 			title: 'Confirm to delete',
-			content:
-				'Are you sure that you want to delete this draft issue? This action cannot be undone.',
+			content: `Are you sure that you want to delete the draft "${issue.subject || '(Subject not set)'}"? This action cannot be undone.`,
 			confirmText: 'Delete',
 			danger: true
 		});
@@ -122,9 +122,11 @@
 				{#if i > 0}<span class="sep">/</span>{/if}
 				<span class="rate">
 					<span class={rate.level ?? ''}>
-						{rate.label === 'Recipients'
-							? issue.total_sends.toLocaleString()
-							: formatRate(rate.value)}
+						{#if rate.label === 'Recipients'}
+							{issue.total_sends.toLocaleString()}
+						{:else}
+							{formatRate(rate.value)}<span class="percent">%</span>
+						{/if}
 					</span>
 					<span class="rate-label">{rate.label}</span>
 				</span>
@@ -212,6 +214,10 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+	}
+
+	.percent {
+		font-size: 0.75em;
 	}
 
 	.rate-label {

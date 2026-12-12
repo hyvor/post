@@ -58,6 +58,7 @@
 
 	let initialized = false;
 	let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+	let lastSearch = '';
 
 	// reload on filter / search changes (the first run is the initial load, done in onMount)
 	$effect(() => {
@@ -69,7 +70,13 @@
 		}
 
 		clearTimeout(searchTimeout);
-		searchTimeout = setTimeout(() => load(), 300);
+		if (search !== lastSearch) {
+			// debounce only typing; status changes reload immediately
+			lastSearch = search;
+			searchTimeout = setTimeout(() => load(), 300);
+		} else {
+			load();
+		}
 		return () => clearTimeout(searchTimeout);
 	});
 
@@ -101,7 +108,7 @@
 				</div>
 				<div class="right">
 					<StatusFilter bind:status {stats} />
-					<TextInput bind:value={search} placeholder="Search issues" size="small">
+					<TextInput bind:value={search} placeholder="Search issues" size="medium">
 						{#snippet start()}
 							<IconSearch size={12} />
 						{/snippet}
