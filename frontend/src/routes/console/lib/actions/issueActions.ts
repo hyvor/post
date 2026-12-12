@@ -30,9 +30,11 @@ export function getIssues(
 }
 
 export function getIssueStats() {
-	return consoleApi.get<IssueStats>({
-		endpoint: 'issues/stats'
-	});
+	return consoleApi
+		.get<{ by_status: IssueStats }>({
+			endpoint: 'issues/stats'
+		})
+		.then((data) => data.by_status);
 }
 
 export function getIssue(id: number) {

@@ -25,10 +25,12 @@ class GetIssuesStatsTest extends WebTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame([
-            'draft' => 2,
-            'scheduled' => 0,
-            'sending' => 0,
-            'sent' => 3,
+            'by_status' => [
+                'draft' => 2,
+                'scheduled' => 0,
+                'sending' => 0,
+                'sent' => 3,
+            ],
         ], $this->getJson());
     }
 }

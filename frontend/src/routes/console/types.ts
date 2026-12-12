@@ -11,7 +11,6 @@ export interface AppConfig {
 		};
 	};
 
-	/** rates as fractions (0.02 = 2%) */
 	compliance: {
 		bounce_rate_warning: number;
 		bounce_rate_error: number;
@@ -209,7 +208,6 @@ export type Issue = {
 
 	sendable_subscribers_count: number;
 
-	/** percentages (0-100) of all sends, null when there are no sends */
 	delivered_rate: number | null;
 	bounce_rate: number | null;
 	unsubscribe_rate: number | null;
