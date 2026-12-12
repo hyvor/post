@@ -124,6 +124,9 @@ class ConsoleInitTest extends WebTestCase
         $config = $data['config'];
         $this->assertIsArray($config);
         $this->assertArrayHasKey('newsletter_defaults', $config);
+        $this->assertArrayHasKey('compliance', $config);
+        $this->assertIsArray($config['compliance']);
+        $this->assertSame(0.02, $config['compliance']['bounce_rate_warning']);
     }
 
     public function testInitConsoleWithoutOrg(): void

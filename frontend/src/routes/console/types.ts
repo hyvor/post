@@ -11,6 +11,14 @@ export interface AppConfig {
 		};
 	};
 
+	/** rates as fractions (0.02 = 2%) */
+	compliance: {
+		bounce_rate_warning: number;
+		bounce_rate_error: number;
+		complaint_rate_warning: number;
+		complaint_rate_error: number;
+	};
+
 	newsletter_defaults: {
 		FORM_COLOR_LIGHT_TEXT: string;
 		FORM_COLOR_LIGHT_ACCENT: string;
@@ -185,6 +193,7 @@ export type Issue = {
 	id: number;
 	uuid: string;
 	created_at: number;
+	updated_at: number;
 	subject: string;
 	content: string;
 	sending_profile_id: number;
@@ -199,7 +208,15 @@ export type Issue = {
 	clicked_sends: number;
 
 	sendable_subscribers_count: number;
+
+	/** percentages (0-100) of all sends, null when there are no sends */
+	delivered_rate: number | null;
+	bounce_rate: number | null;
+	unsubscribe_rate: number | null;
+	complaint_rate: number | null;
 };
+
+export type IssueStats = Record<'draft' | 'scheduled' | 'sending' | 'sent', number>;
 
 export type SendStatus = 'pending' | 'sent' | 'failed';
 export type SendType = 'all' | 'unsubscribed' | 'bounced' | 'complained';
