@@ -113,16 +113,16 @@
 				</div>
 			</div>
 
-			<div class="grid-header">
-				<div>Issue</div>
-				<div>Recipients</div>
-				<div>Delivered</div>
-				<div>Bounce</div>
-				<div>Unsubscribe</div>
-				<div></div>
-			</div>
-
 			<div class="issues-list">
+				<div class="grid-header">
+					<div>Issue</div>
+					<div>Recipients</div>
+					<div>Delivered</div>
+					<div>Bounced</div>
+					<div>Unsubscribe</div>
+					<div></div>
+				</div>
+
 				{#if loading}
 					<Loader full padding={60} />
 				{:else if $issueStore.length}
@@ -145,7 +145,7 @@
 
 <style>
 	.issues {
-		--issues-grid: minmax(0, 3fr) repeat(4, minmax(0, 1fr)) 40px;
+		--issues-grid: minmax(0, 1fr) 110px 100px 90px 120px 40px;
 		height: 100%;
 		overflow: auto;
 		display: flex;
@@ -173,7 +173,7 @@
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 12px;
-		padding: 20px 25px;
+		padding: 20px 40px;
 		border-bottom: 1px solid var(--border);
 	}
 
@@ -193,14 +193,18 @@
 	.grid-header {
 		display: grid;
 		grid-template-columns: var(--issues-grid);
-		padding: 12px 25px 8px;
-		font-size: 14px;
+		padding: 12px 20px 8px;
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		background: var(--box-background);
+		font-size: 10px;
 		color: var(--text-light);
 		text-transform: uppercase;
 	}
 
 	.issues-list {
-		padding: 0 0 20px;
+		padding: 0 20px 20px;
 		overflow: auto;
 		flex: 1;
 	}

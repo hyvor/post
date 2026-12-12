@@ -4,6 +4,7 @@ namespace App\Command\Dev;
 
 use App\Entity\Type\IssueStatus;
 use App\Entity\Type\RelayDomainStatus;
+use App\Entity\Type\SendStatus;
 use App\Entity\Type\SubscriberStatus;
 use App\Entity\Type\UserRole;
 use App\Service\AppConfig;
@@ -13,6 +14,7 @@ use App\Tests\Factory\DomainFactory;
 use App\Tests\Factory\IssueFactory;
 use App\Tests\Factory\NewsletterListFactory;
 use App\Tests\Factory\NewsletterFactory;
+use App\Tests\Factory\SendFactory;
 use App\Tests\Factory\SendingProfileFactory;
 use App\Tests\Factory\SubscriberFactory;
 use App\Tests\Factory\SubscriberMetadataDefinitionFactory;
@@ -128,12 +130,52 @@ class DevSeedCommand extends Command
             'lists' => [$list1, $list2],
             'status' => SubscriberStatus::SUBSCRIBED,
         ]);
-        SubscriberFactory::createMany(30, [
+        $subscribers = SubscriberFactory::createMany(30, [
             'newsletter' => $newsletter,
             'lists' => [$list1, $list2],
         ]);
 
         IssueFactory::createMany(30, ['newsletter' => $newsletter]);
+
+        // sent issues with stats (30 sends each) to test the results column in the issues list
+        // [subject, delivered, bounced, unsubscribed]
+        $sentIssues = [
+            ['Healthy issue (all delivered)', 30, 0, 0],
+            ['Some unsubscribes', 29, 0, 3],
+            ['Bounce rate warning (>= 2%)', 28, 1, 0],
+            ['Bounce rate error (>= 5%)', 25, 3, 1],
+            ['Nothing delivered yet', 0, 0, 0],
+        ];
+        $now = new \DateTimeImmutable();
+        foreach ($sentIssues as $i => [$subject, $delivered, $bounced, $unsubscribed]) {
+            $issue = IssueFactory::createOne([
+                'subject' => $subject,
+                'newsletter' => $newsletter,
+                'status' => IssueStatus::SENT,
+                'sending_profile' => $sendingProfile,
+                'total_sendable' => 30,
+                'sent_at' => $now->modify('-' . ($i + 1) . ' days'),
+                'updated_at' => $now->modify('-' . ($i + 1) . ' days'),
+            ]);
+
+            foreach ($subscribers as $index => $subscriber) {
+                $isBounced = $index >= $delivered && $index < $delivered + $bounced;
+                $isDelivered = $index < $delivered;
+
+                SendFactory::createOne([
+                    'newsletter' => $newsletter,
+                    'issue' => $issue,
+                    'subscriber' => $subscriber,
+                    'email' => $subscriber->getEmail(),
+                    'status' => SendStatus::SENT,
+                    'sent_at' => $now,
+                    'delivered_at' => $isDelivered ? $now : null,
+                    'bounced_at' => $isBounced ? $now : null,
+                    'unsubscribe_at' => ($isDelivered && $index < $unsubscribed) ? $now : null,
+                ]);
+            }
+        }
+
         $draftIssue = IssueFactory::createOne([
             'subject' => 'Content Style Guide',
             'newsletter' => $newsletter,

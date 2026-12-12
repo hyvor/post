@@ -15,6 +15,7 @@
 	import type { Issue } from '../../../types';
 	import IssueStatusTag from './IssueStatusTag.svelte';
 	import { deleteIssue } from '../../../lib/actions/issueActions';
+	import { getAppConfig } from '../../../lib/stores/consoleStore';
 	import { issueStore } from '../../../lib/stores/newsletterStore';
 
 	dayjs.extend(relativeTime);
@@ -34,8 +35,19 @@
 			: 'Edited ' + dayjs.unix(issue.updated_at).fromNow()
 	);
 
-	function rate(value: number | null) {
-		return value === null ? '-' : value + '%';
+	const compliance = getAppConfig().compliance;
+
+	function formatRate(value: number | null) {
+		// up to 2 decimals, no trailing zeros (99, 2.3, 0.05)
+		return value === null ? '-' : +value.toFixed(2) + '%';
+	}
+
+	/** rates (percentages) are compared with compliance thresholds (fractions) */
+	function bounceLevel(value: number | null): 'error' | 'warning' | null {
+		if (value === null) return null;
+		if (value / 100 >= compliance.bounce_rate_error) return 'error';
+		if (value / 100 >= compliance.bounce_rate_warning) return 'warning';
+		return null;
 	}
 
 	async function handleDelete() {
@@ -74,9 +86,9 @@
 		</div>
 	</a>
 	<div class="cell">{issue.status === 'draft' ? '-' : issue.total_sends.toLocaleString()}</div>
-	<div class="cell">{rate(issue.delivered_rate)}</div>
-	<div class="cell">{rate(issue.bounce_rate)}</div>
-	<div class="cell">{rate(issue.unsubscribe_rate)}</div>
+	<div class="cell">{formatRate(issue.delivered_rate)}</div>
+	<div class="cell {bounceLevel(issue.bounce_rate) ?? ''}">{formatRate(issue.bounce_rate)}</div>
+	<div class="cell">{formatRate(issue.unsubscribe_rate)}</div>
 	<div class="actions">
 		<Dropdown bind:show={menuOpen} align="end" width={180}>
 			{#snippet trigger()}
@@ -110,7 +122,7 @@
 		display: grid;
 		grid-template-columns: var(--issues-grid);
 		align-items: center;
-		padding: 0 25px;
+		padding: 0 20px;
 		border-radius: var(--box-radius);
 	}
 
@@ -146,6 +158,14 @@
 
 	.cell {
 		font-size: 14px;
+	}
+
+	.cell.warning {
+		color: var(--orange);
+	}
+
+	.cell.error {
+		color: var(--red);
 	}
 
 	.actions {

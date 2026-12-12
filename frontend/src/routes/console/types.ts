@@ -11,6 +11,14 @@ export interface AppConfig {
 		};
 	};
 
+	/** rates as fractions (0.02 = 2%) */
+	compliance: {
+		bounce_rate_warning: number;
+		bounce_rate_error: number;
+		complaint_rate_warning: number;
+		complaint_rate_error: number;
+	};
+
 	newsletter_defaults: {
 		FORM_COLOR_LIGHT_TEXT: string;
 		FORM_COLOR_LIGHT_ACCENT: string;
