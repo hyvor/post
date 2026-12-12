@@ -4,6 +4,7 @@
 		ActionListItem,
 		confirm,
 		Dropdown,
+		Button,
 		IconButton,
 		Tag,
 		toast,
@@ -17,7 +18,11 @@
 		updateSendingProfile
 	} from '../../../../lib/actions/sendingProfileActions';
 	import AddEditSendingProfileModal from './AddEditSendingProfileModal.svelte';
-	import IconCaretDown from '@hyvor/icons/IconCaretDown';
+	import IconThreeDots from '@hyvor/icons/IconThreeDots';
+	import IconTrash from '@hyvor/icons/IconTrash';
+	import IconStar from '@hyvor/icons/IconStar';
+	import IconPencil from '@hyvor/icons/IconPencil';
+	import IconBoxArrowUpRight from '@hyvor/icons/IconBoxArrowUpRight';
 
 	interface Props {
 		profile: SendingProfile;
@@ -28,6 +33,15 @@
 	const I = getI18n();
 	let editing = $state(false);
 	let showDropdown = $state(false);
+
+	const brandHost = $derived.by(() => {
+		if (!profile.brand_url) return null;
+		try {
+			return new URL(profile.brand_url).host;
+		} catch {
+			return profile.brand_url;
+		}
+	});
 
 	async function handleDelete() {
 		const confirmation = await confirm({
@@ -92,17 +106,15 @@
 	}
 </script>
 
-<div class="profile">
-	<div class="email-wrap">
-		<div class="email">
-			{profile.from_email}
-
+<div class="row">
+	<div class="cell sender">
+		<div class="line">
+			<span class="strong">{profile.from_name || profile.from_email}</span>
 			{#if profile.is_system}
 				<Tooltip text="This is the default system profile.">
 					<Tag size="small" color="blue">System</Tag>
 				</Tooltip>
 			{/if}
-
 			{#if profile.is_default}
 				<Tooltip text="New issues will use this profile by default.">
 					<Tag size="small" color="green">Default</Tag>
@@ -110,75 +122,87 @@
 			{/if}
 		</div>
 		{#if profile.from_name}
-			<div class="name">
-				{profile.from_name}
-			</div>
+			<div class="sub">{profile.from_email}</div>
 		{/if}
+	</div>
 
+	<div class="cell reply">
 		{#if profile.reply_to_email}
-			<div class="reply-to">
-				(reply to: {profile.reply_to_email})
-			</div>
-		{/if}
-	</div>
-
-	<div class="brand-wrap">
-		{#if !profile.brand_name && !profile.brand_logo}
-			<div class="no-brand">No branding configured</div>
+			<span class="strong-light">{profile.reply_to_email}</span>
 		{:else}
-			<div class="brand">
-				{#if profile.brand_logo}
-					<img src={profile.brand_logo} alt="Brand Logo" />
-				{/if}
-				{#if profile.brand_name}
-					<span class="brand-name">{profile.brand_name}</span>
-				{/if}
-			</div>
-			{#if profile.brand_url}
-				<div class="brand-url">
-					({profile.brand_url})
-				</div>
-			{/if}
+			<span class="sub">Same as sender</span>
 		{/if}
 	</div>
 
-	<div class="action">
-		<Dropdown bind:show={showDropdown} align="end">
+	<div class="cell brand">
+		{#if !profile.brand_name && !profile.brand_logo && !profile.brand_url}
+			<span class="sub">-</span>
+		{:else}
+			{#if profile.brand_logo}
+				<img src={profile.brand_logo} alt="Brand Logo" />
+			{/if}
+			<div class="brand-text">
+				{#if profile.brand_name}
+					<div class="strong">{profile.brand_name}</div>
+				{/if}
+				{#if profile.brand_url}
+					<a
+						class="sub url"
+						href={profile.brand_url}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<span class="url-text">{brandHost}</span>
+						<IconBoxArrowUpRight size={10} />
+					</a>
+				{/if}
+			</div>
+		{/if}
+	</div>
+
+	<div class="actions">
+		<Button size="small" color="input" onclick={() => (editing = true)}>
+			{#snippet start()}
+				<IconPencil size={12} />
+			{/snippet}
+			Edit
+		</Button>
+		<Dropdown bind:show={showDropdown} align="end" width={200}>
 			{#snippet trigger()}
-				<IconButton color="input">
-					<IconCaretDown size={12} />
+				<IconButton variant="invisible" size="small" color="input">
+					<IconThreeDots size={16} />
 				</IconButton>
 			{/snippet}
 			{#snippet content()}
 				<ActionList>
-					{#if !profile.is_default}
-						<ActionListItem
-							on:select={() => {
-								showDropdown = false;
-								handleSetAsDefault();
-							}}
-						>
-							Set as default
-						</ActionListItem>
-					{/if}
 					<ActionListItem
+						disabled={profile.is_default}
 						on:select={() => {
 							showDropdown = false;
-							editing = true;
+							handleSetAsDefault();
 						}}
 					>
-						Edit
+						{#snippet start()}
+							<IconStar size={14} />
+						{/snippet}
+						Set as default
 					</ActionListItem>
-					{#if !profile.is_system}
-						<ActionListItem
-							on:select={() => {
-								showDropdown = false;
-								handleDelete();
-							}}
-						>
-							Delete
-						</ActionListItem>
-					{/if}
+					<ActionListItem
+						type="danger"
+						disabled={profile.is_system}
+						on:select={() => {
+							showDropdown = false;
+							handleDelete();
+						}}
+					>
+						{#snippet start()}
+							<IconTrash size={14} />
+						{/snippet}
+						Delete
+						{#snippet description()}
+							{#if profile.is_system}The system profile cannot be deleted{/if}
+						{/snippet}
+					</ActionListItem>
 				</ActionList>
 			{/snippet}
 		</Dropdown>
@@ -188,60 +212,90 @@
 <AddEditSendingProfileModal {profile} bind:show={editing} />
 
 <style>
-	.profile {
-		display: flex;
+	.row {
+		display: grid;
+		grid-template-columns: var(--profiles-grid);
 		align-items: center;
-		padding: 10px;
+		gap: 12px;
+		padding: 12px 20px;
+		border-radius: var(--box-radius);
 	}
 
-	.email {
+	.row:hover {
+		background-color: var(--hover);
+	}
+
+	.cell {
+		min-width: 0;
+		font-size: 14px;
+	}
+
+	.line {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
+	}
+
+	.strong {
 		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 
-	.name {
-		font-size: 14px;
+	.strong-light {
+		overflow-wrap: anywhere;
+	}
+
+	.sub {
+		font-size: 12px;
 		color: var(--text-light);
+		overflow-wrap: anywhere;
+	}
+
+	.sender .sub {
 		margin-top: 2px;
-	}
-
-	.reply-to {
-		font-size: 14px;
-		color: var(--text-light);
-		margin-top: 2px;
-	}
-
-	img {
-		max-height: 30px;
-		border-radius: 2px;
-	}
-
-	.email-wrap {
-		flex: 1;
-	}
-
-	.brand-wrap {
-		flex: 1;
 	}
 
 	.brand {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 10px;
 	}
 
-	.brand-url {
-		font-size: 14px;
-		color: var(--text-light);
+	img {
+		width: 28px;
+		height: 28px;
+		object-fit: contain;
+		border-radius: 4px;
+		flex-shrink: 0;
+	}
+
+	.brand-text {
+		min-width: 0;
+	}
+
+	.url {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
 		margin-top: 2px;
 	}
 
-	.action {
-		width: 100px;
-		text-align: right;
+	.url:hover {
+		color: var(--accent);
 	}
 
-	:global(.content-wrap) {
-		margin-top: 10px;
+	.actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 4px;
+	}
+
+	@media (max-width: 992px) {
+		.reply,
+		.brand {
+			display: none;
+		}
 	}
 </style>

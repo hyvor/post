@@ -24,6 +24,15 @@
 	let brandLogo = $state(profile?.brand_logo ?? '');
 	let brandUrl = $state(profile?.brand_url ?? '');
 
+	let fromEmailInput: HTMLInputElement | undefined = $state();
+
+	$effect(() => {
+		if (show) {
+			// wait for the modal content to mount
+			setTimeout(() => fromEmailInput?.focus(), 50);
+		}
+	});
+
 	let isCreating = $state(false);
 	let isUpdating = $state(false);
 
@@ -140,27 +149,52 @@
 	{loading}
 	closeOnOutsideClick={false}
 >
-	<SplitControl label={`${I.t('console.settings.sendingProfiles.fromEmail')}*`}>
-		<TextInput placeholder="from@hyvor.com" bind:value={fromEmail} block />
+	<SplitControl
+		label={`${I.t('console.settings.sendingProfiles.fromEmail')}*`}
+		caption="The email address issues are sent from. Its domain must be verified."
+	>
+		<TextInput
+			placeholder="from@hyvor.com"
+			bind:value={fromEmail}
+			bind:input={fromEmailInput}
+			block
+		/>
 	</SplitControl>
 
-	<SplitControl label={I.t('console.settings.sendingProfiles.fromName')}>
+	<SplitControl
+		label={I.t('console.settings.sendingProfiles.fromName')}
+		caption="The sender name subscribers see in their inbox."
+	>
 		<TextInput placeholder="Hyvor Post" bind:value={fromName} block />
 	</SplitControl>
 
-	<SplitControl label={I.t('console.settings.sendingProfiles.replyToEmail')}>
+	<SplitControl
+		label={I.t('console.settings.sendingProfiles.replyToEmail')}
+		caption="Replies go to this address. Leave empty to reply to the sender."
+	>
 		<TextInput placeholder="to@hyvor.com" bind:value={replyToEmail} block />
 	</SplitControl>
 
-	<SplitControl label={I.t('console.settings.sendingProfiles.brandName')}>
+	<hr />
+
+	<SplitControl
+		label={I.t('console.settings.sendingProfiles.brandName')}
+		caption="Your brand name, shown in the issue footer."
+	>
 		<TextInput placeholder="HYVOR" bind:value={brandName} block />
 	</SplitControl>
 
-	<SplitControl label={I.t('console.settings.sendingProfiles.brandUrl')}>
+	<SplitControl
+		label={I.t('console.settings.sendingProfiles.brandUrl')}
+		caption="Your brand name links to this URL."
+	>
 		<TextInput placeholder="https://post.hyvor.com" bind:value={brandUrl} block />
 	</SplitControl>
 
-	<SplitControl label={I.t('console.settings.sendingProfiles.brandLogo')}>
+	<SplitControl
+		label={I.t('console.settings.sendingProfiles.brandLogo')}
+		caption="A logo shown in the issue footer."
+	>
 		<ImageUploader
 			url={brandLogo}
 			title="Upload Brand Logo"
@@ -170,3 +204,11 @@
 		/>
 	</SplitControl>
 </Modal>
+
+<style>
+	hr {
+		border: none;
+		border-top: 1px solid var(--border);
+		margin: 20px 0;
+	}
+</style>
