@@ -108,14 +108,15 @@ class TemplateController extends AbstractController
         assert($newsletter !== null);
         $newsletter->getMeta()->address = '10 Rue de Penthievre, 75008 Paris, France';
 
-        $issue = new Issue();
-        $issue->setNewsletter($newsletter);
-        $issue->setSubject('Introducing Hyvor Post');
-        $issue->setContent($this->contentService->getJsonFromHtml(
-            (string)file_get_contents($this->projectDir . '/templates/newsletter/content-styles.html')
-        ));
-
-        $variables = $this->templateVariableService->variablesFromIssue($issue);
+        $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
+        $variables->subject = 'Introducing Hyvor Post';
+        $variables->unsubscribe_url = $this->newsletterService->getArchiveUrl($newsletter) . '/unsubscribe?token=preview';
+        $variables->content = $this->contentService->getHtmlFromJson(
+            $this->contentService->getJsonFromHtml(
+                (string)file_get_contents($this->projectDir . '/templates/newsletter/content-styles.html')
+            ),
+            $variables
+        );
 
         return new Response($this->renderer->render($this->themeService->read($theme), $variables));
     }
