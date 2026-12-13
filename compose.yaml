@@ -1,6 +1,6 @@
 services:
   frontend:
-    container_name: hyvor-post-frontend
+    container_name: hyvor-${COMPONENT_INSTANCE:-post}-frontend
     build:
       context: .
       target: frontend-dev
@@ -14,62 +14,69 @@ services:
       - ./shared:/app/shared
       - ./docs:/app/docs
     labels:
-      traefik.enable: true
-      traefik.http.routers.hyvor-post-frontend.rule: Host(`post.hyvor.localhost`)
-      traefik.http.routers.hyvor-post-frontend.entrypoints: https
-      traefik.http.routers.hyvor-post-frontend.tls: true
-      traefik.http.routers.hyvor-post-frontend.middlewares: vite-retry@file
-      traefik.http.services.hyvor-post-frontend.loadbalancer.server.port: 80
+      - 'traefik.enable=true'
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-frontend.rule=Host(`${COMPONENT_HOST:-post.hyvor.localhost}`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-frontend.entrypoints=https"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-frontend.tls=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-frontend.middlewares=vite-retry@file"
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-post}-frontend.loadbalancer.server.port=80"
 
     networks:
       - hyvor-network
 
   backend:
-    container_name: hyvor-post-backend
+    container_name: hyvor-${COMPONENT_INSTANCE:-post}-backend
     build:
       context: .
       target: backend-dev
     volumes:
       - ./backend:/app/backend
-      #- ../internal:/app/backend/vendor/hyvor/internal:ro
+      #- ${HYVOR_DEV_DIR:-..}/internal:/app/backend/vendor/hyvor/internal:ro
       - ./shared:/app/shared
+    environment:
+      COMPONENT_INSTANCE: ${COMPONENT_INSTANCE:-post}
+      COMPONENT_HOST: ${COMPONENT_HOST:-post.hyvor.localhost}
+      COMPONENT_DB: ${COMPONENT_DB:-hyvor_post}
     labels:
-      traefik.enable: true
+      - 'traefik.enable=true'
       # backend
-      traefik.http.routers.hyvor-post-backend.rule: Host(`post.hyvor.localhost`) && PathPrefix(`/api`)
-      traefik.http.routers.hyvor-post-backend.entrypoints: https
-      traefik.http.routers.hyvor-post-backend.tls: true
-      traefik.http.routers.hyvor-post-backend.service: hyvor-post-backend
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.rule=Host(`${COMPONENT_HOST:-post.hyvor.localhost}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.entrypoints=https"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.tls=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.service=hyvor-${COMPONENT_INSTANCE:-post}-backend"
       # service
-      traefik.http.services.hyvor-post-backend.loadbalancer.server.port: 80
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-post}-backend.loadbalancer.server.port=80"
     networks:
       hyvor-network:
         aliases:
-          - post.hyvor.internal
+          - ${COMPONENT_INTERNAL_HOST:-post.hyvor.internal}
     healthcheck:
       test: ls
       disable: true
 
   embed:
-    container_name: hyvor-post-embed
+    container_name: hyvor-${COMPONENT_INSTANCE:-post}-embed
     build:
       context: .
       target: embed-dev
     volumes:
       - ./embed:/app/embed
+    environment:
+      # replaced in embed/index.html (%VITE_URL_APP%)
+      VITE_URL_APP: https://${COMPONENT_HOST:-post.hyvor.localhost}
     labels:
-      traefik.enable: true
+      - 'traefik.enable=true'
       # embed
-      traefik.http.routers.hyvor-post-embed.rule: Host(`hyvorpost.localhost`)
-      traefik.http.routers.hyvor-post-embed.entrypoints: http
-      traefik.http.routers.hyvor-post-embed.service: hyvor-post-embed
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-embed.rule=Host(`hyvorpost-${COMPONENT_INSTANCE:-post}.localhost`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-embed.entrypoints=http"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-embed.service=hyvor-${COMPONENT_INSTANCE:-post}-embed"
       # service
-      traefik.http.services.hyvor-post-embed.loadbalancer.server.port: 80
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-post}-embed.loadbalancer.server.port=80"
     networks:
       - hyvor-network
 
   archive:
-    container_name: hyvor-post-archive
+    container_name: hyvor-${COMPONENT_INSTANCE:-post}-archive
     build:
       context: .
       target: archive-dev
@@ -80,11 +87,13 @@ services:
       - ./archive/package.json:/app/archive/package.json
       - ./archive/package-lock.json:/app/archive/package-lock.json
       - ./archive/tsconfig.json:/app/archive/tsconfig.json
+    environment:
+      URL_APP: https://${COMPONENT_HOST:-post.hyvor.localhost}
     labels:
-      traefik.enable: true
-      traefik.http.routers.hyvor-post-archive.rule: HostRegexp(`^.+\.hyvorpost\.localhost$`)
-      traefik.http.routers.hyvor-post-archive.entrypoints: http
-      traefik.http.services.hyvor-post-archive.loadbalancer.server.port: 80
+      - 'traefik.enable=true'
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-archive.rule=HostRegexp(`^.+\\.hyvorpost-${COMPONENT_INSTANCE:-post}\\.localhost$`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-archive.entrypoints=http"
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-post}-archive.loadbalancer.server.port=80"
     networks:
       - hyvor-network
 
