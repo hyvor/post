@@ -1,0 +1,30 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
+<style>
+body { margin: 0; padding: 24px 8px; font-family: Georgia, 'Times New Roman', serif; font-weight: {{ font_weight }}; line-height: 1.7; font-size: 18px; background: {{ color_background }}; color: {{ color_background_text }}; }
+.paper { width: 640px; max-width: 100%; margin: auto; background: {{ color_box }}; color: {{ color_box_text }}; border: {{ box_border }}; border-top: 4px double {{ color_box_text }}; }
+.masthead { text-align: center; padding: 28px 35px 14px; border-bottom: 1px solid {{ color_box_text }}; }
+.masthead a { color: inherit; text-decoration: none; }
+.masthead img { max-height: 40px; width: auto; display: block; margin: 0 auto 8px; }
+.masthead .name { font-size: 1.9rem; font-variant: small-caps; letter-spacing: .08em; }
+.dateline { text-align: center; font-size: 12px; text-transform: uppercase; letter-spacing: .2em; padding: 8px 0; border-bottom: 3px double {{ color_box_text }}; margin: 0 35px; }
+.body { padding: 28px 35px 12px; }
+.body h1.title { font-size: 2.4rem; line-height: 1.15; text-align: center; margin: 0 0 26px; font-weight: {{ font_weight_heading }}; }
+{% include 'newsletter/themes/_content.css.twig' with {ch: 'Georgia, serif', button_radius: '0'} %}
+.content > p:first-of-type::first-letter { font-size: 3.2em; float: left; line-height: .9; padding: 4px 8px 0 0; }
+.content blockquote { border-left: 0; border-top: 1px solid; border-bottom: 1px solid; font-style: italic; text-align: center; font-size: 1.15em; padding: 18px 10px; }
+</style>
+</head>
+<body>
+<div class="paper">
+    <div class="masthead"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}<span class="name">{{ name }}</span></a></div>
+    <div class="dateline">{{ 'now' | date('F j, Y') }}</div>
+    <div class="body"><h1 class="title">{{ subject }}</h1><div class="content">{{ content | raw }}</div></div>
+    {% include 'newsletter/themes/_footer.html.twig' %}
+</div>
+</body>
+</html>
+{% endapply %}

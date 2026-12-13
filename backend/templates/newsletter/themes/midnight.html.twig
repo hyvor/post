@@ -1,0 +1,32 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="dark"><title>{{ subject }}</title>
+<style>
+body { margin: 0; padding: 32px 8px; font-family: {{ font_family | raw }}; font-weight: {{ font_weight }}; line-height: {{ font_line_height }}; font-size: {{ font_size }}; background: #0b0d12; color: #9aa3b2; }
+.card { width: 620px; max-width: 100%; margin: auto; background: #151922; color: #e6e9ef; border: 1px solid #262c3a; border-radius: {{ box_radius }}; }
+.top { padding: 26px 35px 0; }
+.top a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.top img { max-height: 26px; width: auto; }
+.accent-bar { height: 3px; width: 56px; background: {{ color_accent }}; margin: 18px 35px 0; border-radius: 2px; }
+.inner { padding: 20px 35px 14px; }
+.inner h1.title { font-size: 1.9rem; margin: 0 0 22px; color: #fff; font-weight: {{ font_weight_heading }}; }
+{% include 'newsletter/themes/_content.css.twig' with {code_radius: '8px', button_radius: '999px'} %}
+.content a { color: {{ color_accent }}; filter: brightness(1.4); }
+.content a.button { filter: none; }
+.content :not(pre) code { background: #232938; color: #ffb4a2; }
+.content pre code { background: #0b0d12; color: #d6deeb; border: 1px solid #262c3a; }
+.content div.callout { background: #1d2230; }
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="top"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}<span>{{ name }}</span></a></div>
+    <div class="accent-bar"></div>
+    <div class="inner"><h1 class="title">{{ subject }}</h1><div class="content">{{ content | raw }}</div></div>
+</div>
+<div style="color:#9aa3b2; width:620px; max-width:100%; margin:auto;">{% include 'newsletter/themes/_footer.html.twig' %}</div>
+</body>
+</html>
+{% endapply %}
