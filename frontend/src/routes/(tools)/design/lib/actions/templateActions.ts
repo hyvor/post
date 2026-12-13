@@ -60,13 +60,30 @@ export function getTemplate() {
 
 export function renderTemplate(
 	// null to get project's template
-	template: string | null = null
+	template: string | null = null,
+	// unsaved design settings, null to use the saved ones
+	config: Record<string, unknown> | null = null
 ) {
 	return consoleApi.post<PreviewResponse>({
 		endpoint: 'templates/render',
 		data: {
-			template
+			template,
+			config
 		}
+	});
+}
+
+export interface ThemeResponse {
+	slug: string;
+	name: string;
+	description: string;
+	unused_settings: string[];
+	template: string;
+}
+
+export function getThemes() {
+	return consoleApi.get<{ themes: ThemeResponse[] }>({
+		endpoint: 'templates/themes'
 	});
 }
 

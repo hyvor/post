@@ -99,4 +99,34 @@ class RenderTemplateTest extends WebTestCase
         $this->assertStringContainsString('<html lang="en">', $json['html']);
     }
 
+    public function test_render_with_unsaved_config(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'POST', '/templates/render', [
+            'template' => '--accent: {{ color_accent }}; {% if branding %}B{% else %}N{% endif %}',
+            'config' => [
+                'template_color_accent' => '#123456',
+                'template_font_size' => '',
+                'unknown' => 'x',
+                'branding' => false,
+            ],
+        ]);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('--accent: #123456; N', $this->getJson()['html']);
+    }
+
+    public function test_themes(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'GET', '/templates/themes');
+
+        $this->assertSame(200, $response->getStatusCode());
+        $themes = $this->getJson()['themes'];
+        $this->assertCount(5, $themes);
+        $this->assertSame('classic', $themes[0]['slug']);
+        $this->assertStringContainsString('<html', $themes[0]['template']);
+    }
 }

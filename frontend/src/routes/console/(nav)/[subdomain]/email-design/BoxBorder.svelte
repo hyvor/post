@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { ColorPicker, Slider } from '@hyvor/design/components';
-	import { newsletterEditingStore } from '../../../../lib/stores/newsletterStore';
-	import { getAppConfig } from '../../../../lib/stores/consoleStore';
+	import { getContext } from 'svelte';
+	import type { Writable } from 'svelte/store';
+	import { designConfigContext, type DesignConfig } from './design';
+	import { getAppConfig } from '../../../lib/stores/consoleStore';
 
+	const config = getContext<Writable<DesignConfig>>(designConfigContext);
 	const newsletterDefaults = getAppConfig().newsletter_defaults;
 
 	const currentState = $state(
 		decodeBorderValue(
-			$newsletterEditingStore.template_box_border ?? newsletterDefaults.TEMPLATE_BOX_BORDER
+			$config.template_box_border ?? newsletterDefaults.TEMPLATE_BOX_BORDER
 		)
 	);
 
@@ -30,7 +33,7 @@
 
 	function updateBoxBorder() {
 		const border = `${currentState.width}px solid ${currentState.color}`;
-		$newsletterEditingStore.template_box_border = border;
+		$config.template_box_border = border;
 	}
 </script>
 

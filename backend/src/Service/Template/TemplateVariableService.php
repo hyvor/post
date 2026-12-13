@@ -15,6 +15,12 @@ use Hyvor\Internal\Util\Crypt\Encryption;
 
 class TemplateVariableService
 {
+    private const CONFIGURABLE = [
+        'color_accent', 'color_accent_text', 'color_background', 'color_background_text',
+        'color_box', 'color_box_text', 'font_family', 'font_size', 'font_weight',
+        'font_weight_heading', 'font_line_height', 'box_radius', 'box_shadow', 'box_border',
+    ];
+
     public function __construct(
         private ContentService            $contentService,
         private NewsletterService         $newsletterService,
@@ -68,6 +74,32 @@ class TemplateVariableService
             $variables,
             $this->sendingProfileService->getCurrentDefaultSendingProfileOfNewsletter($newsletter)
         );
+    }
+
+    /**
+     * Overrides design variables with unsaved settings (newsletter meta keys: template_*, branding).
+     *
+     * @param array<string, mixed> $config
+     */
+    public function applyConfig(TemplateVariables $variables, array $config): void
+    {
+        foreach ($config as $key => $value) {
+            if ($key === 'branding') {
+                if (is_bool($value)) {
+                    $variables->branding = $value;
+                }
+                continue;
+            }
+
+            if (!str_starts_with($key, 'template_') || !is_string($value) || $value === '') {
+                continue;
+            }
+
+            $property = substr($key, strlen('template_'));
+            if (in_array($property, self::CONFIGURABLE, true)) {
+                $variables->{$property} = $value;
+            }
+        }
     }
 
     public function variablesFromIssue(Issue $issue): TemplateVariables

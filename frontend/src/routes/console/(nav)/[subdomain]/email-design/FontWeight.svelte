@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { ActionList, ActionListItem, Button, Dropdown } from '@hyvor/design/components';
-	import { newsletterEditingStore } from '../../../../lib/stores/newsletterStore';
-	import { getAppConfig } from '../../../../lib/stores/consoleStore';
+	import { getContext } from 'svelte';
+	import type { Writable } from 'svelte/store';
+	import { designConfigContext, type DesignConfig } from './design';
+	import { getAppConfig } from '../../../lib/stores/consoleStore';
 	import IconCaretDown from '@hyvor/icons/IconCaretDown';
 
 	interface Props {
@@ -11,13 +13,14 @@
 	let { heading = false }: Props = $props();
 
 	let show = $state(false);
+	const config = getContext<Writable<DesignConfig>>(designConfigContext);
 	const newsletterDefaults = getAppConfig().newsletter_defaults;
 
 	let currentValue = $state(
 		heading
-			? ($newsletterEditingStore.template_font_weight_heading ??
+			? ($config.template_font_weight_heading ??
 					newsletterDefaults.TEMPLATE_FONT_WEIGHT_HEADING)
-			: ($newsletterEditingStore.template_font_weight ?? newsletterDefaults.TEMPLATE_FONT_WEIGHT)
+			: ($config.template_font_weight ?? newsletterDefaults.TEMPLATE_FONT_WEIGHT)
 	);
 
 	const fontWeights = [
@@ -37,9 +40,9 @@
 	function handleChange(weight: string) {
 		currentValue = weight;
 		if (heading) {
-			$newsletterEditingStore.template_font_weight_heading = weight;
+			$config.template_font_weight_heading = weight;
 		} else {
-			$newsletterEditingStore.template_font_weight = weight;
+			$config.template_font_weight = weight;
 		}
 		show = false;
 	}

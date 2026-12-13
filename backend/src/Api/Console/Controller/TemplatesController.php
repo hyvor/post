@@ -13,6 +13,7 @@ use App\Service\Template\Dto\UpdateTemplateDto;
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\TemplateRenderException;
 use App\Service\Template\TemplateService;
+use App\Service\Template\ThemeService;
 use App\Service\Template\TemplateVariableService;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -29,6 +30,7 @@ class TemplatesController extends AbstractController
         private TemplateVariableService $templateVariableService,
         private HtmlTemplateRenderer $htmlTemplateRenderer,
         private ContentDefaultStyle $contentDefaultStyle,
+        private ThemeService $themeService,
     ) {}
 
     #[Route('/templates', methods: 'GET')]
@@ -87,6 +89,44 @@ class TemplatesController extends AbstractController
         return $this->json(new TemplateObject($template));
     }
 
+    #[Route('/templates/themes', methods: 'GET')]
+    #[ScopeRequired(PostScope::TEMPLATES_READ)]
+    #[OA\Get(
+        description: 'Lists the built-in email themes with their template source. Applying a theme replaces ' .
+        'the whole template. `unused_settings` lists the design settings the theme ignores by default.',
+        summary: 'List email themes',
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Returns the themes.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'themes', type: 'array', items: new OA\Items(
+                    properties: [
+                        new OA\Property(property: 'slug', type: 'string'),
+                        new OA\Property(property: 'name', type: 'string'),
+                        new OA\Property(property: 'description', type: 'string'),
+                        new OA\Property(property: 'unused_settings', type: 'array', items: new OA\Items(type: 'string')),
+                        new OA\Property(property: 'template', type: 'string'),
+                    ],
+                    type: 'object',
+                )),
+            ],
+        ),
+    )]
+    public function themes(): JsonResponse
+    {
+        return $this->json([
+            'themes' => array_map(fn($theme) => [
+                'slug' => $theme->slug,
+                'name' => $theme->name,
+                'description' => $theme->description,
+                'unused_settings' => $theme->unusedSettings,
+                'template' => $this->themeService->read($theme),
+            ], $this->themeService->all()),
+        ]);
+    }
+
     #[Route('/templates/render', methods: 'POST')]
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Post(
@@ -112,6 +152,10 @@ class TemplatesController extends AbstractController
         $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
         $variables->subject = $subject;
         $variables->content = $defaultContentHtml;
+
+        if ($input->config !== null) {
+            $this->templateVariableService->applyConfig($variables, $input->config);
+        }
 
         $template = $input->template ?? $this->templateService->getTemplateStringFromNewsletter($newsletter);
 
