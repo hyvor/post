@@ -1,58 +1,56 @@
-import type { Newsletter } from '../../../types';
+import type {
+	ThemeResponse,
+	ThemeVariableResponse
+} from '../../../../(tools)/design/lib/actions/templateActions';
 
-export const designConfigContext = 'email-design-config';
+export type Theme = ThemeResponse;
+export type ThemeVariable = ThemeVariableResponse;
+export type VariableValues = Record<string, string | number>;
 
-/** the newsletter settings edited in the Configuration tab */
-export const designConfigKeys = [
-	'template_color_accent',
-	'template_color_accent_text',
-	'template_color_background',
-	'template_color_background_text',
-	'template_color_box',
-	'template_color_box_text',
-	'template_box_shadow',
-	'template_box_border',
-	'template_font_size',
-	'template_font_family',
-	'template_font_weight',
-	'template_font_weight_heading',
-	'template_font_line_height',
-	'template_box_radius',
-	'branding'
-] as const satisfies readonly (keyof Newsletter)[];
+/** only values that differ from the theme's defaults are stored */
+export function valueOf(variable: ThemeVariable, values: VariableValues) {
+	return values[variable.name] ?? variable.default;
+}
 
-export type DesignConfig = Pick<Newsletter, (typeof designConfigKeys)[number]>;
-
-export function configFromNewsletter(newsletter: Newsletter): DesignConfig {
-	const config = {} as Record<string, unknown>;
-	for (const key of designConfigKeys) {
-		config[key] = newsletter[key];
+/** keeps values of variables that exist (with the same type) in the new theme */
+export function carryOver(
+	values: VariableValues,
+	theme: Theme,
+	from: Theme | null
+): VariableValues {
+	const result: VariableValues = {};
+	for (const variable of theme.variables) {
+		const old = from?.variables.find(
+			(v) => v.name === variable.name && v.type === variable.type
+		);
+		if (old && variable.name in values) {
+			result[variable.name] = values[variable.name];
+		}
 	}
-	return config as DesignConfig;
+	return result;
 }
 
-export interface Theme {
-	slug: string;
-	name: string;
-	description: string;
-	/** TemplateVariables names the theme ignores by default (e.g. box_shadow) */
-	unused_settings: string[];
-	template: string;
+export function sameValues(a: VariableValues, b: VariableValues) {
+	const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+	for (const key of keys) {
+		if (a[key] !== b[key]) return false;
+	}
+	return true;
 }
 
-export const settingLabels: Record<string, string> = {
-	color_accent: 'accent color',
-	color_accent_text: 'accent text color',
-	color_background: 'background color',
-	color_background_text: 'background text color',
-	color_box: 'box color',
-	color_box_text: 'box text color',
-	font_family: 'font family',
-	font_size: 'font size',
-	font_weight: 'font weight',
-	font_weight_heading: 'heading font weight',
-	font_line_height: 'line height',
-	box_radius: 'box radius',
-	box_shadow: 'box shadow',
-	box_border: 'box border'
-};
+/** email-safe font stacks */
+export const emailSafeFonts: { label: string; value: string }[] = [
+	{
+		label: 'System default',
+		value: "'SF Pro Display', -apple-system-headline, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'"
+	},
+	{ label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+	{ label: 'Helvetica', value: 'Helvetica, Arial, sans-serif' },
+	{ label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
+	{ label: 'Tahoma', value: 'Tahoma, Geneva, sans-serif' },
+	{ label: 'Trebuchet MS', value: "'Trebuchet MS', Helvetica, sans-serif" },
+	{ label: 'Georgia', value: 'Georgia, Times, serif' },
+	{ label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+	{ label: 'Palatino', value: "Palatino, 'Palatino Linotype', 'Book Antiqua', serif" },
+	{ label: 'Courier New', value: "'Courier New', Courier, monospace" }
+];

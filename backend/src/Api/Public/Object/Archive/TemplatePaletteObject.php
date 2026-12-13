@@ -2,8 +2,7 @@
 
 namespace App\Api\Public\Object\Archive;
 
-use App\Entity\Meta\NewsletterMeta;
-use App\Service\Newsletter\NewsletterDefaults;
+use App\Service\Template\TemplateVariables;
 
 class TemplatePaletteObject
 {
@@ -24,23 +23,23 @@ class TemplatePaletteObject
     public string $font_weight_heading;
     public string $font_line_height;
 
-    public function __construct(NewsletterMeta $meta)
+    public function __construct(TemplateVariables $variables)
     {
-        $this->accent = $meta->template_color_accent ?? NewsletterDefaults::TEMPLATE_COLOR_ACCENT;
-        $this->accent_text = $meta->template_color_accent_text ?? NewsletterDefaults::TEMPLATE_COLOR_ACCENT_TEXT;
-        $this->background = $meta->template_color_background ?? NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND;
-        $this->background_text = $meta->template_color_background_text ?? NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND_TEXT;
-        $this->box = $meta->template_color_box ?? NewsletterDefaults::TEMPLATE_COLOR_BOX;
-        $this->box_text = $meta->template_color_box_text ?? NewsletterDefaults::TEMPLATE_COLOR_BOX_TEXT;
+        $this->accent = $variables->color_accent;
+        $this->accent_text = $variables->color_accent_text;
+        $this->background = $variables->color_background;
+        $this->background_text = $variables->color_background_text;
+        $this->box = $variables->color_box;
+        $this->box_text = $variables->color_box_text;
 
-        $this->box_radius = $meta->template_box_radius ?? NewsletterDefaults::TEMPLATE_BOX_RADIUS;
-        $this->box_shadow = $meta->template_box_shadow ?? NewsletterDefaults::TEMPLATE_BOX_SHADOW;
-        $this->box_border = $meta->template_box_border ?? NewsletterDefaults::TEMPLATE_BOX_BORDER;
+        $this->box_radius = $variables->box_radius;
+        $this->box_shadow = $variables->box_shadow;
+        $this->box_border = $variables->box_border;
 
-        $this->font_family = $meta->template_font_family ?? NewsletterDefaults::TEMPLATE_FONT_FAMILY;
-        $this->font_size = $meta->template_font_size ?? NewsletterDefaults::TEMPLATE_FONT_SIZE;
-        $this->font_weight = $meta->template_font_weight ?? NewsletterDefaults::TEMPLATE_FONT_WEIGHT;
-        $this->font_weight_heading = $meta->template_font_weight_heading ?? NewsletterDefaults::TEMPLATE_FONT_WEIGHT_HEADING;
-        $this->font_line_height = $meta->template_font_line_height ?? NewsletterDefaults::TEMPLATE_FONT_LINE_HEIGHT;
+        $this->font_family = $variables->font_family;
+        $this->font_size = $variables->font_size;
+        $this->font_weight = $variables->font_weight;
+        $this->font_weight_heading = $variables->font_weight_heading;
+        $this->font_line_height = $variables->font_line_height;
     }
 }

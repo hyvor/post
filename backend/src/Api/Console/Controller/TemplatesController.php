@@ -10,6 +10,7 @@ use App\Api\Console\Object\TemplateObject;
 use App\Entity\Newsletter;
 use App\Service\Content\ContentDefaultStyle;
 use App\Service\Template\Dto\UpdateTemplateDto;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\TemplateRenderException;
 use App\Service\Template\TemplateService;
@@ -31,6 +32,7 @@ class TemplatesController extends AbstractController
         private HtmlTemplateRenderer $htmlTemplateRenderer,
         private ContentDefaultStyle $contentDefaultStyle,
         private ThemeService $themeService,
+        private EntityManagerInterface $em,
     ) {}
 
     #[Route('/templates', methods: 'GET')]
@@ -54,10 +56,23 @@ class TemplatesController extends AbstractController
             // Load default template
             return $this->json([
                 'template' => $this->templateService->readDefaultTemplate(),
+                ...$this->themeData($newsletter),
             ]);
         }
 
-        return $this->json(new TemplateObject($template));
+        return $this->json([...(array)new TemplateObject($template), ...$this->themeData($newsletter)]);
+    }
+
+    /**
+     * @return array{theme: string, theme_variables: array<string, string|int|float>|\stdClass}
+     */
+    private function themeData(Newsletter $newsletter): array
+    {
+        return [
+            'theme' => $newsletter->getTheme(),
+            // object so that an empty list is serialized as {}
+            'theme_variables' => $newsletter->getThemeVariables() ?: new \stdClass(),
+        ];
     }
 
     #[Route('/templates', methods: 'PATCH')]
@@ -77,6 +92,29 @@ class TemplatesController extends AbstractController
     ): JsonResponse {
         $templateString = $input->template ?? $this->templateService->readDefaultTemplate();
 
+        if ($input->has('theme') || $input->has('theme_variables')) {
+            $theme = $this->themeService->get($input->has('theme') ? $input->theme : $newsletter->getTheme());
+            if ($theme === null) {
+                throw new UnprocessableEntityHttpException('Unknown theme');
+            }
+
+            $values = $input->has('theme_variables') ? $input->theme_variables : [];
+            $clean = $this->themeService->sanitize($theme, $values);
+            if (count($clean) !== count($values)) {
+                $invalid = array_keys(array_diff_key($values, $clean) + array_filter(
+                    $values,
+                    fn($v, $k) => ($clean[$k] ?? null) !== $v,
+                    ARRAY_FILTER_USE_BOTH,
+                ));
+                throw new UnprocessableEntityHttpException('Invalid theme variables: ' . implode(', ', $invalid));
+            }
+
+            $newsletter->setTheme($theme->slug);
+            $newsletter->setThemeVariables($clean);
+            $this->em->persist($newsletter);
+            $this->em->flush();
+        }
+
         $template = $this->templateService->getTemplate($newsletter);
 
         if ($template) {
@@ -86,14 +124,14 @@ class TemplatesController extends AbstractController
         } else {
             $template = $this->templateService->createTemplate($newsletter, $templateString);
         }
-        return $this->json(new TemplateObject($template));
+        return $this->json([...(array)new TemplateObject($template), ...$this->themeData($newsletter)]);
     }
 
     #[Route('/templates/themes', methods: 'GET')]
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Get(
         description: 'Lists the built-in email themes with their template source. Applying a theme replaces ' .
-        'the whole template. `unused_settings` lists the design settings the theme ignores by default.',
+        'the whole template. `variables` defines the settings the theme supports.',
         summary: 'List email themes',
     )]
     #[OA\Response(
@@ -106,7 +144,7 @@ class TemplatesController extends AbstractController
                         new OA\Property(property: 'slug', type: 'string'),
                         new OA\Property(property: 'name', type: 'string'),
                         new OA\Property(property: 'description', type: 'string'),
-                        new OA\Property(property: 'unused_settings', type: 'array', items: new OA\Items(type: 'string')),
+                        new OA\Property(property: 'variables', type: 'array', items: new OA\Items(type: 'object')),
                         new OA\Property(property: 'template', type: 'string'),
                     ],
                     type: 'object',
@@ -121,7 +159,7 @@ class TemplatesController extends AbstractController
                 'slug' => $theme->slug,
                 'name' => $theme->name,
                 'description' => $theme->description,
-                'unused_settings' => $theme->unusedSettings,
+                'variables' => $theme->variables,
                 'template' => $this->themeService->read($theme),
             ], $this->themeService->all()),
         ]);
@@ -153,9 +191,9 @@ class TemplatesController extends AbstractController
         $variables->subject = $subject;
         $variables->content = $defaultContentHtml;
 
-        if ($input->config !== null) {
-            $this->templateVariableService->applyConfig($variables, $input->config);
-        }
+        $theme = $this->themeService->getOrDefault($input->theme ?? $newsletter->getTheme());
+        $values = $input->theme_variables ?? ($input->theme === null ? $newsletter->getThemeVariables() : []);
+        $this->templateVariableService->applyTheme($variables, $theme, $values);
 
         $template = $input->template ?? $this->templateService->getTemplateStringFromNewsletter($newsletter);
 

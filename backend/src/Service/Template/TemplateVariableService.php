@@ -15,18 +15,27 @@ use Hyvor\Internal\Util\Crypt\Encryption;
 
 class TemplateVariableService
 {
-    private const CONFIGURABLE = [
-        'color_accent', 'color_accent_text', 'color_background', 'color_background_text',
-        'color_box', 'color_box_text', 'font_family', 'font_size', 'font_weight',
-        'font_weight_heading', 'font_line_height', 'box_radius', 'box_shadow', 'box_border',
-    ];
-
     public function __construct(
         private ContentService            $contentService,
         private NewsletterService         $newsletterService,
         private SendingProfileService     $sendingProfileService,
         private Encryption                $encryption,
+        private ThemeService              $themeService,
     ) {
+    }
+
+    /**
+     * Only the design variables of the newsletter's theme (no sending profile lookups)
+     */
+    public function designVariablesFromNewsletter(Newsletter $newsletter): TemplateVariables
+    {
+        $variables = new TemplateVariables();
+        $this->applyTheme(
+            $variables,
+            $this->themeService->getOrDefault($newsletter->getTheme()),
+            $newsletter->getThemeVariables()
+        );
+        return $variables;
     }
 
     public function variablesFromNewsletter(Newsletter $newsletter): TemplateVariables
@@ -49,25 +58,12 @@ class TemplateVariableService
             unsubscribe_url: '',
             unsubscribe_text: $meta->unsubscribe_text ?? 'Unsubscribe',
             branding: $meta->branding,
+        );
 
-            color_accent: $meta->template_color_accent ?? NewsletterDefaults::TEMPLATE_COLOR_ACCENT,
-            color_accent_text: $meta->template_color_accent_text ?? NewsletterDefaults::TEMPLATE_COLOR_ACCENT_TEXT,
-            color_background: $meta->template_color_background ?? NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND,
-            color_background_text: $meta->template_color_background_text ?? NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND_TEXT,
-            color_box: $meta->template_color_box ?? NewsletterDefaults::TEMPLATE_COLOR_BOX,
-            color_box_text: $meta->template_color_box_text ?? NewsletterDefaults::TEMPLATE_COLOR_BOX_TEXT,
-
-            font_family: $meta->template_font_family ?? NewsletterDefaults::TEMPLATE_FONT_FAMILY,
-            font_size: $meta->template_font_size ?? NewsletterDefaults::TEMPLATE_FONT_SIZE,
-            font_weight: $meta->template_font_weight ?? NewsletterDefaults::TEMPLATE_FONT_WEIGHT,
-            font_weight_heading: $meta->template_font_weight_heading ?? NewsletterDefaults::TEMPLATE_FONT_WEIGHT_HEADING,
-            font_color_on_background: $meta->template_font_color_on_background ?? NewsletterDefaults::TEMPLATE_FONT_COLOR_ON_BACKGROUND,
-            font_color_on_box: $meta->template_font_color_on_box ?? NewsletterDefaults::TEMPLATE_FONT_COLOR_ON_BOX,
-            font_line_height: $meta->template_font_line_height ?? NewsletterDefaults::TEMPLATE_FONT_LINE_HEIGHT,
-
-            box_radius: $meta->template_box_radius ?? NewsletterDefaults::TEMPLATE_BOX_RADIUS,
-            box_shadow: $meta->template_box_shadow ?? NewsletterDefaults::TEMPLATE_BOX_SHADOW,
-            box_border: $meta->template_box_border ?? NewsletterDefaults::TEMPLATE_BOX_BORDER,
+        $this->applyTheme(
+            $variables,
+            $this->themeService->getOrDefault($newsletter->getTheme()),
+            $newsletter->getThemeVariables()
         );
 
         return $this->setVariablesFromSendingProfile(
@@ -77,27 +73,15 @@ class TemplateVariableService
     }
 
     /**
-     * Overrides design variables with unsaved settings (newsletter meta keys: template_*, branding).
+     * Applies the values of a theme's variables (stored values over the theme's defaults).
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $stored
      */
-    public function applyConfig(TemplateVariables $variables, array $config): void
+    public function applyTheme(TemplateVariables $variables, Theme $theme, array $stored): void
     {
-        foreach ($config as $key => $value) {
-            if ($key === 'branding') {
-                if (is_bool($value)) {
-                    $variables->branding = $value;
-                }
-                continue;
-            }
-
-            if (!str_starts_with($key, 'template_') || !is_string($value) || $value === '') {
-                continue;
-            }
-
-            $property = substr($key, strlen('template_'));
-            if (in_array($property, self::CONFIGURABLE, true)) {
-                $variables->{$property} = $value;
+        foreach ($this->themeService->resolve($theme, $stored) as $name => $value) {
+            if (property_exists($variables, $name)) {
+                $variables->{$name} = $value;
             }
         }
     }

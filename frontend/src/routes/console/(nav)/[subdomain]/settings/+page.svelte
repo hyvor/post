@@ -11,7 +11,11 @@
 	} from '@hyvor/design/components';
 	import SettingsBody from './@components/SettingsBody.svelte';
 	import NewsletterSaveDiscard from '../@components/save/NewsletterSaveDiscard.svelte';
-	import { newsletterEditingStore, newsletterStore } from '../../../lib/stores/newsletterStore';
+	import {
+		newsletterEditingStore,
+		newsletterPermissionsStore,
+		newsletterStore
+	} from '../../../lib/stores/newsletterStore';
 	import { goto } from '$app/navigation';
 	import { deleteNewsletter, updateNewsletter } from '../../../lib/actions/newsletterActions';
 	import { getI18n } from '../../../lib/i18n';
@@ -123,10 +127,9 @@
 						<ul>
 							<li>
 								The archive site URL will change to <strong>
-									{getNewsletterArchiveUrlFromSubdomain($newsletterEditingStore.subdomain).replace(
-										/https?:\/\//,
-										''
-									)}
+									{getNewsletterArchiveUrlFromSubdomain(
+										$newsletterEditingStore.subdomain
+									).replace(/https?:\/\//, '')}
 								</strong>
 							</li>
 							<li>
@@ -138,7 +141,8 @@
 								</a>
 								email address will change to
 								<strong>
-									{$newsletterEditingStore.subdomain}@{appConfig.app.default_email_domain}
+									{$newsletterEditingStore.subdomain}@{appConfig.app
+										.default_email_domain}
 								</strong>
 							</li>
 						</ul>
@@ -153,7 +157,9 @@
 							>
 								Cancel
 							</Button>
-							<Button onclick={handleChange} disabled={subdomainUpdating}>Change subdomain</Button>
+							<Button onclick={handleChange} disabled={subdomainUpdating}>
+								Change subdomain
+							</Button>
 						</div>
 					</Callout>
 				</div>
@@ -184,6 +190,24 @@
 		<Switch bind:checked={$newsletterEditingStore.is_rtl} />
 	</SplitControl>
 
+	<SplitControl
+		label="Branding"
+		caption="Show 'Sent Privately via Hyvor Post' in the email footer"
+	>
+		<Switch
+			bind:checked={$newsletterEditingStore.branding}
+			disabled={!$newsletterPermissionsStore.can_change_branding}
+		/>
+
+		{#if !$newsletterPermissionsStore.can_change_branding}
+			<div style="margin-top:15px">
+				<Callout type="warning">
+					Your license does not permit removing the branding.
+				</Callout>
+			</div>
+		{/if}
+	</SplitControl>
+
 	<SplitControl label={I18n.t('console.settings.newsletter.delete')}>
 		<Button
 			color="red"
@@ -197,14 +221,14 @@
 		{#if $newsletterStore.metadata.hyvor_blogs_integration}
 			<br /><br />
 			<Callout type="info">
-				This newsletter was created via Hyvor Blogs integration. You cannot delete it from here.
-				Disconnect the newsletter from Hyvor Blogs to delete it.
+				This newsletter was created via Hyvor Blogs integration. You cannot delete it from
+				here. Disconnect the newsletter from Hyvor Blogs to delete it.
 			</Callout>
 		{/if}
 	</SplitControl>
 </SettingsBody>
 
-<NewsletterSaveDiscard keys={['name', 'language_code', 'is_rtl']} />
+<NewsletterSaveDiscard keys={['name', 'language_code', 'is_rtl', 'branding']} />
 
 <style>
 	.newsletter-subdomain-row {

@@ -50,6 +50,20 @@ class Newsletter
     private NewsletterMeta $meta;
 
     /**
+     * Slug of the active email theme (see ThemeService)
+     */
+    #[ORM\Column(length: 50, options: ['default' => 'classic'])]
+    private string $theme = 'classic';
+
+    /**
+     * Values of the active theme's variables, keyed by variable name
+     *
+     * @var array<string, string|int|float>
+     */
+    #[ORM\Column(type: 'json', options: ['jsonb' => true, 'default' => '{}'])]
+    private array $theme_variables = [];
+
+    /**
      * @var string[]|null
      */
     #[ORM\Column(type: 'json')]
@@ -149,6 +163,36 @@ class Newsletter
     public function setMeta(NewsletterMeta $meta): static
     {
         $this->meta = $meta;
+
+        return $this;
+    }
+
+    public function getTheme(): string
+    {
+        return $this->theme;
+    }
+
+    public function setTheme(string $theme): static
+    {
+        $this->theme = $theme;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, string|int|float>
+     */
+    public function getThemeVariables(): array
+    {
+        return $this->theme_variables;
+    }
+
+    /**
+     * @param array<string, string|int|float> $theme_variables
+     */
+    public function setThemeVariables(array $theme_variables): static
+    {
+        $this->theme_variables = $theme_variables;
 
         return $this;
     }

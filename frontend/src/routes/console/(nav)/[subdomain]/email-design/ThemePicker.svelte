@@ -4,12 +4,16 @@
 
 	interface Props {
 		themes: Theme[];
-		/** slug of the theme the draft template currently matches, null if customized */
-		current: string | null;
+		/** slug of the active (saved) theme: the only one marked "Current" */
+		current: string;
+		/** slug of the theme chosen in the draft */
+		selected: string;
+		/** the draft template differs from the selected theme's template */
+		customized: boolean;
 		onselect: (theme: Theme) => void;
 	}
 
-	let { themes, current, onselect }: Props = $props();
+	let { themes, current, selected, customized, onselect }: Props = $props();
 </script>
 
 <Callout type="warning">
@@ -17,16 +21,23 @@
 	you click Save.
 </Callout>
 
-{#if current === null}
-	<p class="custom">Your template is customized and doesn't match a built-in theme.</p>
+{#if customized}
+	<p class="custom">The template of the selected theme has been customized.</p>
 {/if}
 
 <div class="themes">
 	{#each themes as theme (theme.slug)}
-		<button class="theme" class:active={current === theme.slug} onclick={() => onselect(theme)}>
+		<button
+			class="theme"
+			class:active={selected === theme.slug}
+			onclick={() => onselect(theme)}
+		>
 			<div class="name">
 				{theme.name}
 				{#if current === theme.slug}<span class="badge">Current</span>{/if}
+				{#if selected === theme.slug && selected !== current}<span class="badge new">
+						Selected
+					</span>{/if}
 			</div>
 			<div class="desc">{theme.description}</div>
 		</button>
@@ -72,6 +83,10 @@
 		border-radius: 20px;
 		background: var(--accent-light);
 		color: var(--accent);
+	}
+	.badge.new {
+		background: var(--green-light, #d1fae5);
+		color: var(--green, #047857);
 	}
 	.desc {
 		font-size: 14px;

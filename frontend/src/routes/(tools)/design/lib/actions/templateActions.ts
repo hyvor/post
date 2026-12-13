@@ -59,25 +59,47 @@ export function getTemplate() {
 }
 
 export function renderTemplate(
-	// null to get project's template
+	// null to use the saved template
 	template: string | null = null,
-	// unsaved design settings, null to use the saved ones
-	config: Record<string, unknown> | null = null
+	// null to use the saved theme and variables
+	theme: string | null = null,
+	themeVariables: Record<string, unknown> | null = null
 ) {
 	return consoleApi.post<PreviewResponse>({
 		endpoint: 'templates/render',
 		data: {
 			template,
-			config
+			theme,
+			theme_variables: themeVariables
 		}
 	});
+}
+
+export type ThemeVariableType = 'color' | 'box_shadow' | 'number' | 'text' | 'enum';
+
+export interface ThemeVariableResponse {
+	name: string;
+	type: ThemeVariableType;
+	label: string;
+	description: string;
+	default: string | number;
+	// number
+	min?: number;
+	max?: number;
+	step?: number;
+	display?: 'slider' | 'input';
+	unit?: string | null;
+	// text
+	text_type?: 'text' | 'font';
+	// enum
+	options?: string[];
 }
 
 export interface ThemeResponse {
 	slug: string;
 	name: string;
 	description: string;
-	unused_settings: string[];
+	variables: ThemeVariableResponse[];
 	template: string;
 }
 
@@ -87,11 +109,17 @@ export function getThemes() {
 	});
 }
 
-export function updateTemplate(template: string | null) {
+export function updateTemplate(
+	template: string | null,
+	theme?: string,
+	themeVariables?: Record<string, string | number>
+) {
 	return consoleApi.patch<TemplateResponse>({
 		endpoint: 'templates',
 		data: {
-			template
+			template,
+			theme,
+			theme_variables: themeVariables
 		}
 	});
 }

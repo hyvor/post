@@ -1,30 +1,26 @@
 <script lang="ts">
-	import { Button, Callout, Loader, TabNav, TabNavItem, confirm, toast } from '@hyvor/design/components';
+	import {
+		Button,
+		Callout,
+		Loader,
+		TabNav,
+		TabNavItem,
+		confirm,
+		toast
+	} from '@hyvor/design/components';
 	import IconPencil from '@hyvor/icons/IconPencil';
 	import { beforeNavigate, goto } from '$app/navigation';
-	import { onMount, setContext } from 'svelte';
-	import { writable } from 'svelte/store';
+	import { onMount } from 'svelte';
 	import {
 		getTemplate,
 		getThemes,
 		updateTemplate
 	} from '../../../../(tools)/design/lib/actions/templateActions';
-	import { updateNewsletter } from '../../../lib/actions/newsletterActions';
-	import {
-		newsletterStore,
-		updateNewsletterStore
-	} from '../../../lib/stores/newsletterStore';
 	import CodemirrorEditor from '../../../lib/components/CodemirrorEditor/CodemirrorEditor.svelte';
 	import Configuration from './Configuration.svelte';
 	import Preview from './Preview.svelte';
 	import ThemePicker from './ThemePicker.svelte';
-	import {
-		configFromNewsletter,
-		designConfigContext,
-		designConfigKeys,
-		type DesignConfig,
-		type Theme
-	} from './design';
+	import { carryOver, sameValues, type Theme, type VariableValues } from './design';
 
 	type Tab = 'theme' | 'configuration' | 'template' | 'ai';
 
@@ -37,28 +33,32 @@
 
 	// saved state
 	let savedTemplate = $state('');
-	let savedConfig = $state<DesignConfig>(configFromNewsletter($newsletterStore));
+	let savedTheme = $state('classic');
+	let savedValues = $state<VariableValues>({});
 
 	// draft (kept in memory until saved)
 	let template = $state('');
-	const config = writable<DesignConfig>({ ...savedConfig });
-	setContext(designConfigContext, config);
+	let theme = $state('classic');
+	let values = $state<VariableValues>({});
 
 	// bump to recreate inputs that only read their initial value (editor, sliders)
 	let resetKey = $state(0);
 
-	const configChanges = $derived(
-		designConfigKeys.filter((key) => $config[key] !== savedConfig[key])
+	const activeTheme = $derived(themes.find((t) => t.slug === theme));
+	const dirty = $derived(
+		editing &&
+			(template !== savedTemplate || theme !== savedTheme || !sameValues(values, savedValues))
 	);
-	const dirty = $derived(editing && (template !== savedTemplate || configChanges.length > 0));
-
-	const currentTheme = $derived(themes.find((t) => t.template === template) ?? null);
+	const customized = $derived(!!activeTheme && activeTheme.template !== template);
 
 	onMount(async () => {
 		try {
 			const [tpl, th] = await Promise.all([getTemplate(), getThemes()]);
 			savedTemplate = tpl.template;
 			template = tpl.template;
+			savedTheme = theme = tpl.theme ?? 'classic';
+			savedValues = { ...(tpl.theme_variables ?? {}) };
+			values = { ...savedValues };
 			themes = th.themes;
 		} catch (e: any) {
 			toast.error(e.message);
@@ -68,8 +68,7 @@
 	});
 
 	function startEditing() {
-		template = savedTemplate;
-		config.set({ ...savedConfig });
+		reset();
 		tab = 'theme';
 		resetKey++;
 		editing = true;
@@ -77,8 +76,19 @@
 
 	function reset() {
 		template = savedTemplate;
-		config.set({ ...savedConfig });
+		theme = savedTheme;
+		values = { ...savedValues };
 		resetKey++;
+	}
+
+	function changeValue(name: string, value: string | number | null) {
+		const next = { ...values };
+		if (value === null) {
+			delete next[name];
+		} else {
+			next[name] = value;
+		}
+		values = next;
 	}
 
 	async function discard() {
@@ -96,13 +106,13 @@
 		editing = false;
 	}
 
-	async function selectTheme(theme: Theme) {
-		if (theme.template === template) return;
+	async function selectTheme(chosen: Theme) {
+		if (chosen.slug === theme && !customized) return;
 
-		if (currentTheme === null && template !== savedTemplate) {
+		if (customized) {
 			// custom edits would be lost
 			const ok = await confirm({
-				title: `Switch to ${theme.name}`,
+				title: `Switch to ${chosen.name}`,
 				content: 'This replaces your current template, including custom code you changed.',
 				confirmText: 'Replace template',
 				danger: true
@@ -111,30 +121,23 @@
 			ok.close?.();
 		}
 
-		template = theme.template;
+		values = carryOver(values, chosen, activeTheme ?? null);
+		theme = chosen.slug;
+		template = chosen.template;
 		resetKey++;
 	}
 
 	async function save() {
 		saving = true;
 		try {
-			if (template !== savedTemplate) {
-				const res = await updateTemplate(template);
-				savedTemplate = res.template;
-				template = res.template;
-			}
-
-			if (configChanges.length > 0) {
-				const changes = Object.fromEntries(configChanges.map((key) => [key, $config[key]]));
-				const newsletter = await updateNewsletter(changes);
-				updateNewsletterStore(newsletter);
-				savedConfig = configFromNewsletter(newsletter);
-				config.set({ ...savedConfig });
-			}
+			const res = await updateTemplate(template, theme, values);
+			savedTemplate = res.template;
+			savedTheme = res.theme ?? theme;
+			savedValues = { ...(res.theme_variables ?? {}) };
+			reset();
 
 			toast.success('Email design saved');
 			editing = false;
-			resetKey++;
 		} catch (e: any) {
 			toast.error('Failed to save: ' + e.message);
 		} finally {
@@ -198,14 +201,18 @@
 			</Button>
 		</div>
 		<div class="view-preview">
-			<Preview template={null} config={null} />
+			<Preview template={null} theme={null} values={null} />
 		</div>
 	{:else}
 		<div class="editor">
 			<div class="left">
 				<div class="left-top">
 					<TabNav>
-						<TabNavItem name="theme" active={tab === 'theme'} onclick={() => (tab = 'theme')}>
+						<TabNavItem
+							name="theme"
+							active={tab === 'theme'}
+							onclick={() => (tab = 'theme')}
+						>
 							Theme
 						</TabNavItem>
 						<TabNavItem
@@ -230,23 +237,31 @@
 
 				<div class="left-body">
 					{#if tab === 'theme'}
-						<ThemePicker {themes} current={currentTheme?.slug ?? null} onselect={selectTheme} />
+						<ThemePicker
+							{themes}
+							current={savedTheme}
+							selected={theme}
+							{customized}
+							onselect={selectTheme}
+						/>
 					{:else if tab === 'configuration'}
 						{#key resetKey}
-							<Configuration
-								unusedSettings={currentTheme?.unused_settings ?? []}
-								themeName={currentTheme?.name ?? null}
-							/>
+							<Configuration theme={activeTheme} {values} onchange={changeValue} />
 						{/key}
 					{:else if tab === 'template'}
 						{#key resetKey}
 							<div class="code">
-								<CodemirrorEditor ext="twig" value={template} change={(v) => (template = v)} />
+								<CodemirrorEditor
+									ext="twig"
+									value={template}
+									change={(v) => (template = v)}
+								/>
 							</div>
 						{/key}
 					{:else}
 						<Callout type="info">
-							The AI editor is coming soon. For now, pick a theme or edit the template directly.
+							The AI editor is coming soon. For now, pick a theme or edit the template
+							directly.
 						</Callout>
 					{/if}
 				</div>
@@ -265,7 +280,7 @@
 			</div>
 
 			<div class="right">
-				<Preview {template} config={$config} />
+				<Preview {template} {theme} {values} />
 			</div>
 		</div>
 	{/if}
@@ -305,7 +320,7 @@
 		min-height: 0;
 	}
 	.left {
-		width: 440px;
+		width: 50%;
 		flex-shrink: 0;
 		display: flex;
 		flex-direction: column;

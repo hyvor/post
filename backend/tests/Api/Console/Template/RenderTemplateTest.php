@@ -99,22 +99,24 @@ class RenderTemplateTest extends WebTestCase
         $this->assertStringContainsString('<html lang="en">', $json['html']);
     }
 
-    public function test_render_with_unsaved_config(): void
+    public function test_render_with_unsaved_theme_variables(): void
     {
         $newsletter = NewsletterFactory::createOne();
 
         $response = $this->consoleApi($newsletter, 'POST', '/templates/render', [
-            'template' => '--accent: {{ color_accent }}; {% if branding %}B{% else %}N{% endif %}',
-            'config' => [
-                'template_color_accent' => '#123456',
-                'template_font_size' => '',
+            'template' => '--accent: {{ color_accent }}; {{ font_size }}; {{ box_border }}',
+            'theme' => 'classic',
+            'theme_variables' => [
+                'color_accent' => '#123456',
+                'font_size' => 18,
+                'box_border_width' => 2,
+                'box_border_color' => 'not-a-color',
                 'unknown' => 'x',
-                'branding' => false,
             ],
         ]);
 
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('--accent: #123456; N', $this->getJson()['html']);
+        $this->assertSame('--accent: #123456; 18px; 2px solid #e9ecef', $this->getJson()['html']);
     }
 
     public function test_themes(): void
@@ -125,8 +127,11 @@ class RenderTemplateTest extends WebTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $themes = $this->getJson()['themes'];
+        $this->assertIsArray($themes);
+        /** @var list<array{slug: string, template: string, variables: list<array{name: string}>}> $themes */
         $this->assertCount(5, $themes);
         $this->assertSame('classic', $themes[0]['slug']);
         $this->assertStringContainsString('<html', $themes[0]['template']);
+        $this->assertSame('color_accent', $themes[0]['variables'][0]['name']);
     }
 }

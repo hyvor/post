@@ -76,7 +76,7 @@ class TemplateController extends AbstractController
         foreach ([375 => 'Mobile', 700 => 'Desktop'] as $w => $label) {
             $widths .= sprintf('<a href="?theme=%s&width=%d" style="%s">%s</a>', $current->slug, $w, $w === $width ? 'background:#111;color:#fff;' : '', $label);
         }
-        $unused = $current->unusedSettings === [] ? 'none' : implode(', ', $current->unusedSettings);
+        $unused = implode(', ', array_map(fn($v) => $v->name, $current->variables));
 
         $html = sprintf(
             '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Themes</title><style>
@@ -86,7 +86,7 @@ class TemplateController extends AbstractController
             .info{font-size:13px;color:#4b5563} main{display:flex;justify-content:center;padding:20px}
             iframe{border:0;background:#fff;height:calc(100vh - 140px);width:%dpx;max-width:100%%;box-shadow:0 2px 12px #0002}
             </style></head><body><header><nav>%s</nav><nav>%s</nav>
-            <div class="info"><strong>%s</strong>: %s<br>Unused settings: %s</div></header>
+            <div class="info"><strong>%s</strong>: %s<br>Variables: %s</div></header>
             <main><iframe src="/api/local/themes/%s/render"></iframe></main></body></html>',
             $width, $links, $widths,
             htmlspecialchars($current->name), htmlspecialchars($current->description),
@@ -109,6 +109,7 @@ class TemplateController extends AbstractController
         $newsletter->getMeta()->address = '10 Rue de Penthievre, 75008 Paris, France';
 
         $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
+        $this->templateVariableService->applyTheme($variables, $theme, []);
         $variables->subject = 'Introducing Hyvor Post';
         $variables->unsubscribe_url = $this->newsletterService->getArchiveUrl($newsletter) . '/unsubscribe?token=preview';
         $variables->content = $this->contentService->getHtmlFromJson(

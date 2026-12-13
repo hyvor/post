@@ -2,18 +2,20 @@
 
 namespace App\Api\Console\Input\Template;
 
-use Symfony\Component\Validator\Constraints as Assert;
-
 class RenderTemplateInput
 {
     public ?string $template = null;
 
     /**
-     * Unsaved design settings to preview with (same keys as the newsletter's template_* settings
-     * and `branding`). Settings that are missing use the newsletter's saved values.
-     *
-     * @var array<string, string|bool|null>|null
+     * Theme to preview with. Defaults to the newsletter's saved theme.
      */
-    #[Assert\Type('array')]
-    public ?array $config = null;
+    public ?string $theme = null;
+
+    /**
+     * Unsaved values of the theme's variables. Defaults to the saved values.
+     * Invalid values are ignored.
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $theme_variables = null;
 }

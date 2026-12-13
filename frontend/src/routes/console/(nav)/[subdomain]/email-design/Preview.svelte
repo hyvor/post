@@ -1,16 +1,18 @@
 <script lang="ts">
 	import { Loader } from '@hyvor/design/components';
 	import { renderTemplate } from '../../../../(tools)/design/lib/actions/templateActions';
-	import type { DesignConfig } from './design';
+	import type { VariableValues } from './design';
 
 	interface Props {
 		/** null previews the saved template */
 		template: string | null;
-		/** null previews the saved settings */
-		config: DesignConfig | null;
+		/** null previews the saved theme */
+		theme: string | null;
+		/** null previews the saved values */
+		values: VariableValues | null;
 	}
 
-	let { template, config }: Props = $props();
+	let { template, theme, values }: Props = $props();
 
 	let html = $state('');
 	let loading = $state(true);
@@ -22,12 +24,13 @@
 	$effect(() => {
 		// track
 		const t = template;
-		const c = config ? { ...config } : null;
+		const th = theme;
+		const v = values ? { ...values } : null;
 
 		const id = ++requestId;
 		const timeout = setTimeout(() => {
 			loading = true;
-			renderTemplate(t, c)
+			renderTemplate(t, th, v)
 				.then((res) => {
 					if (id !== requestId) return;
 					html = res.html;
@@ -50,8 +53,12 @@
 	<div class="bar">
 		<span class="title">Preview</span>
 		<div class="sizes">
-			<button class:active={width === 'desktop'} onclick={() => (width = 'desktop')}>Desktop</button>
-			<button class:active={width === 'mobile'} onclick={() => (width = 'mobile')}>Mobile</button>
+			<button class:active={width === 'desktop'} onclick={() => (width = 'desktop')}>
+				Desktop
+			</button>
+			<button class:active={width === 'mobile'} onclick={() => (width = 'mobile')}>
+				Mobile
+			</button>
 		</div>
 	</div>
 	<div class="frame-wrap">
