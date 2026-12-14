@@ -6,11 +6,11 @@
 		SplitControl,
 		Tag,
 		Tooltip,
-		confirm,
 		toast
 	} from '@hyvor/design/components';
 	import { deleteDomain, verifyDomain } from '../../lib/actions/domainActions';
 	import type { Domain } from '../../types';
+	import DeleteDomainModal from './DeleteDomainModal.svelte';
 	import DnsRecordsModal from './DnsRecordsModal.svelte';
 	import IconTrash from '@hyvor/icons/IconTrash';
 	import DomainStatusTag from './DomainStatusTag.svelte';
@@ -21,6 +21,7 @@
 
 	let loading = false;
 	let showDnsRecords = false;
+	let showDelete = false;
 	let showVerificationDebug = false;
 	let verificationDebug: null | Record<string, string> = null;
 
@@ -28,24 +29,13 @@
 		return verified ? 'green' : 'orange';
 	}
 
-	async function handleDelete() {
-		const confirmation = await confirm({
-			title: 'Delete Domain',
-			content: 'Are you sure you want to delete this domain?',
-			confirmText: 'Delete',
-			cancelText: 'Cancel',
-			danger: true,
-			autoClose: false
-		});
-
-		if (!confirmation) return;
-
-		confirmation.loading();
+	function handleDelete() {
 		loading = true;
 
 		deleteDomain(domain.id)
 			.then(() => {
 				toast.success('Domain deleted successfully');
+				showDelete = false;
 				onDelete();
 			})
 			.catch((error: any) => {
@@ -53,12 +43,12 @@
 			})
 			.finally(() => {
 				loading = false;
-				confirmation.close();
 			});
 	}
 
 	function handleVerify() {
 		loading = true;
+		const toastId = toast.loading('Verifying ' + domain.domain + '...');
 		verifyDomain(domain.id)
 			.then((res) => {
 				domain = res.domain;
@@ -73,6 +63,7 @@
 				toast.error(error?.message || 'Failed to verify domain');
 			})
 			.finally(() => {
+				toast.close(toastId);
 				loading = false;
 			});
 	}
@@ -105,9 +96,16 @@
 			View DNS Records
 		</Button>
 		{#if domain.relay_status === 'pending'}
-			<Button size="small" color="input" on:click={handleVerify} {loading}>Verify Domain</Button>
+			<Button size="small" color="input" on:click={handleVerify} {loading}>
+				Verify Domain
+			</Button>
 		{/if}
-		<IconButton size="small" color="red" variant="fill-light" on:click={handleDelete}>
+		<IconButton
+			size="small"
+			color="red"
+			variant="fill-light"
+			on:click={() => (showDelete = true)}
+		>
 			<IconTrash size={12} />
 		</IconButton>
 	</div>
@@ -124,13 +122,14 @@
 	>
 		<p>
 			{#if domain.relay_status === 'suspended'}
-				Domain <strong>{domain.domain}</strong> is suspended. Please contact support for more information.
+				Domain <strong>{domain.domain}</strong> is suspended. Please contact support for more
+				information.
 			{:else if domain.relay_status === 'warning'}
-				Domain <strong>{domain.domain}</strong> is put on warning status. Please check the DNS records
-				and ensure they are correct. Please contact support for more information.
+				Domain <strong>{domain.domain}</strong> is put on warning status. Please check the DNS
+				records and ensure they are correct. Please contact support for more information.
 			{:else if domain.relay_status === 'pending'}
-				Domain verification for <strong>{domain.domain}</strong> is in pending status. Please note that
-				it may take up to 72 hours for the changes to take effect.
+				Domain verification for <strong>{domain.domain}</strong> is in pending status. Please
+				note that it may take up to 72 hours for the changes to take effect.
 			{:else}
 				Domain verification for <strong>{domain.domain}</strong> is in active status.
 			{/if}
@@ -144,13 +143,14 @@
 {/if}
 
 <DnsRecordsModal {domain} bind:show={showDnsRecords} />
+<DeleteDomainModal {domain} bind:show={showDelete} {loading} onconfirm={handleDelete} />
 
 <style>
 	.domain-row {
 		display: flex;
 		justify-content: space-between;
 		align-items: flex-start;
-		padding: 10px 0;
+		padding: 15px 0;
 		border-bottom: 1px solid var(--hds-color-border);
 	}
 

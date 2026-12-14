@@ -17,9 +17,23 @@ export function createDomain(domain: string) {
 	});
 }
 
-export function getDomains() {
+export interface GetDomainsParams {
+	search?: string;
+	/** only domains that can be used to send emails */
+	verified?: boolean;
+	limit?: number;
+	offset?: number;
+}
+
+export function getDomains(params: GetDomainsParams = {}) {
 	return consoleApi.get<Domain[]>({
-		endpoint: 'domains'
+		endpoint: 'domains',
+		data: {
+			search: params.search || undefined,
+			verified: params.verified ? 1 : undefined,
+			limit: params.limit,
+			offset: params.offset
+		}
 	});
 }
 

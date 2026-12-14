@@ -60,14 +60,33 @@ class DevSeedCommand extends Command
         $domainVerified = DomainFactory::createOne([
             'user_id' => 1,
             'domain' => 'example.com',
+            'organization_id' => 1,
             'relay_status' => RelayDomainStatus::ACTIVE,
         ]);
 
         DomainFactory::createOne([
             'user_id' => 1,
             'domain' => 'notverified.com',
+            'organization_id' => 1,
             'relay_status' => RelayDomainStatus::PENDING,
         ]);
+
+        // more domains to test search and pagination (mostly verified, a few not)
+        $statuses = [
+            RelayDomainStatus::ACTIVE,
+            RelayDomainStatus::ACTIVE,
+            RelayDomainStatus::ACTIVE,
+            RelayDomainStatus::WARNING,
+            RelayDomainStatus::PENDING,
+        ];
+        foreach (range(1, 20) as $i) {
+            DomainFactory::createOne([
+                'user_id' => 1,
+                'organization_id' => 1,
+                'domain' => sprintf('domain-%02d.example.test', $i),
+                'relay_status' => $statuses[($i - 1) % count($statuses)],
+            ]);
+        }
 
         $newsletter = NewsletterFactory::createOne([
             'name' => 'Test Newsletter',

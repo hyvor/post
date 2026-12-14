@@ -28,10 +28,8 @@ class DomainService
         private readonly Environment    $mailTemplate,
         private readonly StringsFactory $stringsFactory,
         private RelayApiClient          $relayApiClient,
-        private AuthInterface           $auth
-    )
-    {
-    }
+        private AuthInterface           $auth,
+    ) {}
 
     public function getDomainByDomainName(string $domain): ?Domain
     {
@@ -46,9 +44,37 @@ class DomainService
     /**
      * @return Domain[]
      */
-    public function getDomainsByOrganizationId(int $organizationId): array
-    {
-        return $this->em->getRepository(Domain::class)->findBy(['organization_id' => $organizationId]);
+    public function getDomainsOfOrganization(
+        int     $organizationId,
+        ?string $search = null,
+        bool    $verifiedOnly = false,
+        int     $limit = 25,
+        int     $offset = 0,
+    ): array {
+        $qb = $this->em->getRepository(Domain::class)
+            ->createQueryBuilder('d')
+            ->where('d.organization_id = :organizationId')
+            ->setParameter('organizationId', $organizationId)
+            ->orderBy('d.domain', 'ASC')
+            ->addOrderBy('d.id', 'ASC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($verifiedOnly) {
+            $qb->andWhere('d.relay_status IN (:statuses)')
+                ->setParameter('statuses', [RelayDomainStatus::ACTIVE, RelayDomainStatus::WARNING]);
+        }
+
+        $search = $search !== null ? trim($search) : null;
+        if ($search !== null && $search !== '') {
+            $escaped = addcslashes(mb_strtolower($search), '%_\\');
+            $qb->andWhere('LOWER(d.domain) LIKE :search')
+                ->setParameter('search', '%' . $escaped . '%');
+        }
+
+        /** @var Domain[] $domains */
+        $domains = $qb->getQuery()->getResult();
+        return $domains;
     }
 
     /**
@@ -92,8 +118,7 @@ class DomainService
         string $domain,
         int    $userId,
         int    $organizationId
-    ): Domain
-    {
+    ): Domain {
 
         try {
             $response = $this->relayApiClient->createDomain($domain);
@@ -150,11 +175,15 @@ class DomainService
             if ($authUser) {
                 $strings = $this->stringsFactory->create();
 
-                $mail = $this->mailTemplate->render('mail/domain_verified.html.twig', [
+                $mail = $this->mailTemplate->render(
+                    'mail/domain_verified.html.twig',
+                    [
                         'component' => 'post',
                         'strings' => [
                             'greeting' => $strings->get('mail.common.greeting', ['name' => $authUser->name]),
-                            'subject' => $strings->get('mail.domainVerification.subject', ['domain' => $domain->getDomain()]
+                            'subject' => $strings->get(
+                                'mail.domainVerification.subject',
+                                ['domain' => $domain->getDomain()]
                             ),
                             'domain' => $domain->getDomain(),
                         ]
