@@ -31,8 +31,32 @@ class Issue
     #[ORM\Column(length: 255)]
     private ?string $subject = null;
 
+    /**
+     * Null only when the profile was deleted after the issue was sent.
+     * Drafts are moved to the default profile when their profile is deleted.
+     */
     #[ORM\ManyToOne(targetEntity: SendingProfile::class, cascade: ['persist'])]
-    private SendingProfile $sending_profile;
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?SendingProfile $sending_profile = null;
+
+    // snapshot of the sending profile, saved when the issue is sent
+    #[ORM\Column]
+    private ?string $from_email = null;
+
+    #[ORM\Column]
+    private ?string $from_name = null;
+
+    #[ORM\Column]
+    private ?string $reply_to_email = null;
+
+    #[ORM\Column]
+    private ?string $brand_name = null;
+
+    #[ORM\Column]
+    private ?string $brand_logo = null;
+
+    #[ORM\Column]
+    private ?string $brand_url = null;
 
     #[ORM\Column(length: 255)]
     private ?string $content = null;
@@ -142,12 +166,12 @@ class Issue
         return $this;
     }
 
-    public function getSendingProfile(): SendingProfile
+    public function getSendingProfile(): ?SendingProfile
     {
         return $this->sending_profile;
     }
 
-    public function setSendingProfile(SendingProfile $sending_profile): static
+    public function setSendingProfile(?SendingProfile $sending_profile): static
     {
         $this->sending_profile = $sending_profile;
 
@@ -288,6 +312,78 @@ class Issue
     public function setTestEmailsSent(int $test_emails_sent): static
     {
         $this->test_emails_sent = $test_emails_sent;
+
+        return $this;
+    }
+
+    public function getFromEmail(): ?string
+    {
+        return $this->from_email;
+    }
+
+    public function setFromEmail(?string $from_email): static
+    {
+        $this->from_email = $from_email;
+
+        return $this;
+    }
+
+    public function getFromName(): ?string
+    {
+        return $this->from_name;
+    }
+
+    public function setFromName(?string $from_name): static
+    {
+        $this->from_name = $from_name;
+
+        return $this;
+    }
+
+    public function getReplyToEmail(): ?string
+    {
+        return $this->reply_to_email;
+    }
+
+    public function setReplyToEmail(?string $reply_to_email): static
+    {
+        $this->reply_to_email = $reply_to_email;
+
+        return $this;
+    }
+
+    public function getBrandName(): ?string
+    {
+        return $this->brand_name;
+    }
+
+    public function setBrandName(?string $brand_name): static
+    {
+        $this->brand_name = $brand_name;
+
+        return $this;
+    }
+
+    public function getBrandLogo(): ?string
+    {
+        return $this->brand_logo;
+    }
+
+    public function setBrandLogo(?string $brand_logo): static
+    {
+        $this->brand_logo = $brand_logo;
+
+        return $this;
+    }
+
+    public function getBrandUrl(): ?string
+    {
+        return $this->brand_url;
+    }
+
+    public function setBrandUrl(?string $brand_url): static
+    {
+        $this->brand_url = $brand_url;
 
         return $this;
     }

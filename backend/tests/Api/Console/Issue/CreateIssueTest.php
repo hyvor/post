@@ -65,7 +65,7 @@ class CreateIssueTest extends WebTestCase
         $this->assertSame([$list->getId()], $issue->getListids());
         $this->assertSame('2025-02-21 00:00:00', $issue->getCreatedAt()->format('Y-m-d H:i:s'));
         $this->assertSame($newsletter->getId(), $issue->getNewsletter()->getId());
-        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()->getId());
+        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()?->getId());
     }
 
     public function test_create_issue_draft_with_custom_email(): void
@@ -111,6 +111,6 @@ class CreateIssueTest extends WebTestCase
         $this->assertSame([$list->getId()], $issue->getListids());
         $this->assertSame('2025-02-21 00:00:00', $issue->getCreatedAt()->format('Y-m-d H:i:s'));
         $this->assertSame($newsletter->getId(), $issue->getNewsletter()->getId());
-        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()->getId());
+        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()?->getId());
     }
 }

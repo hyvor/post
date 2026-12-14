@@ -10,6 +10,7 @@ use App\Service\Content\ContentService;
 use App\Service\Content\CustomHtmlTwigProcessor;
 use App\Service\Newsletter\NewsletterDefaults;
 use App\Service\Newsletter\NewsletterService;
+use App\Service\SendingProfile\Sender;
 use App\Service\SendingProfile\SendingProfileService;
 use Hyvor\Internal\Util\Crypt\Encryption;
 
@@ -67,9 +68,11 @@ class TemplateVariableService
             box_border: $meta->template_box_border ?? NewsletterDefaults::TEMPLATE_BOX_BORDER,
         );
 
-        return $this->setVariablesFromSendingProfile(
+        return $this->setVariablesFromSender(
             $variables,
-            $sendingProfile ?? $this->sendingProfileService->getCurrentDefaultSendingProfileOfNewsletter($newsletter)
+            Sender::fromSendingProfile(
+                $sendingProfile ?? $this->sendingProfileService->getCurrentDefaultSendingProfileOfNewsletter($newsletter)
+            )
         );
     }
 
@@ -80,8 +83,10 @@ class TemplateVariableService
     {
         $variables = $this->variablesFromNewsletter($issue->getNewsletter());
 
-        $issueSendingProfile = $sendingProfile ?? $issue->getSendingProfile();
-        $variables = $this->setVariablesFromSendingProfile($variables, $issueSendingProfile);
+        $sender = $sendingProfile !== null
+            ? Sender::fromSendingProfile($sendingProfile)
+            : $this->sendingProfileService->getSenderOfIssue($issue);
+        $variables = $this->setVariablesFromSender($variables, $sender);
 
         $variables->subject = (string)$issue->getSubject();
         $variables->unsubscribe_url = $this->getArchiveUnsubscribeUrl($issue->getNewsletter());
@@ -110,12 +115,12 @@ class TemplateVariableService
         return $variables;
     }
 
-    private function setVariablesFromSendingProfile(TemplateVariables $variables, SendingProfile $sendingProfile): TemplateVariables
+    private function setVariablesFromSender(TemplateVariables $variables, Sender $sender): TemplateVariables
     {
-        $variables->name = $sendingProfile->getBrandName() ?: ($sendingProfile->getFromName() ?: $variables->name);
-        $variables->brand_logo = $sendingProfile->getBrandLogo() ?: $variables->brand_logo;
-        $variables->brand_logo_alt = $sendingProfile->getBrandName() ?: $variables->brand_logo_alt;
-        $variables->brand_url = $sendingProfile->getBrandUrl() ?: $variables->brand_url;
+        $variables->name = $sender->brandName ?: ($sender->fromName ?: $variables->name);
+        $variables->brand_logo = $sender->brandLogo ?: $variables->brand_logo;
+        $variables->brand_logo_alt = $sender->brandName ?: $variables->brand_logo_alt;
+        $variables->brand_url = $sender->brandUrl ?: $variables->brand_url;
 
         return $variables;
     }

@@ -67,7 +67,7 @@ class UpdateIssueTest extends WebTestCase
         $repository = $this->em->getRepository(Issue::class);
         $issue = $repository->find($json['id']);
         $this->assertInstanceOf(Issue::class, $issue);
-        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()->getId());
+        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()?->getId());
         $this->assertSame('Test subject', $issue->getSubject());
         $this->assertSame('Test content', $issue->getContent());
     }
