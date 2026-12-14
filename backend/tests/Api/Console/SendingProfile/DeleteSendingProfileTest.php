@@ -132,8 +132,14 @@ class DeleteSendingProfileTest extends WebTestCase
             'newsletter' => $newsletter,
             'sending_profile' => $profile,
             'status' => IssueStatus::SENT,
-            'from_email' => 'old@example.com',
-            'from_name' => 'Old Name',
+            'sending_profile_snapshot' => [
+                'from_email' => 'old@example.com',
+                'from_name' => 'Old Name',
+                'reply_to_email' => null,
+                'brand_name' => null,
+                'brand_logo' => null,
+                'brand_url' => null,
+            ],
         ]);
 
         $response = $this->consoleApi($newsletter, 'DELETE', '/sending-profiles/' . $profile->getId());
@@ -148,7 +154,7 @@ class DeleteSendingProfileTest extends WebTestCase
         $sentDb = $this->em->getRepository(Issue::class)->find($sent->getId());
         $this->assertNotNull($sentDb);
         $this->assertNull($sentDb->getSendingProfile());
-        $this->assertSame('old@example.com', $sentDb->getFromEmail());
-        $this->assertSame('Old Name', $sentDb->getFromName());
+        $this->assertSame('old@example.com', $sentDb->getSendingProfileSnapshot()['from_email'] ?? null);
+        $this->assertSame('Old Name', $sentDb->getSendingProfileSnapshot()['from_name'] ?? null);
     }
 }

@@ -6,6 +6,16 @@ use App\Entity\Type\IssueStatus;
 use App\Repository\IssueRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * @phpstan-type SendingProfileSnapshot array{
+ *     from_email: string,
+ *     from_name: ?string,
+ *     reply_to_email: ?string,
+ *     brand_name: ?string,
+ *     brand_logo: ?string,
+ *     brand_url: ?string,
+ * }
+ */
 #[ORM\Entity(repositoryClass: IssueRepository::class)]
 #[ORM\Table(name: 'issues')]
 class Issue
@@ -39,24 +49,13 @@ class Issue
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?SendingProfile $sending_profile = null;
 
-    // snapshot of the sending profile, saved when the issue is sent
-    #[ORM\Column]
-    private ?string $from_email = null;
-
-    #[ORM\Column]
-    private ?string $from_name = null;
-
-    #[ORM\Column]
-    private ?string $reply_to_email = null;
-
-    #[ORM\Column]
-    private ?string $brand_name = null;
-
-    #[ORM\Column]
-    private ?string $brand_logo = null;
-
-    #[ORM\Column]
-    private ?string $brand_url = null;
+    /**
+     * Snapshot of the sending profile, saved when the issue is sent.
+     * Use SendingProfileService::getSendingProfileOfIssue() to read it.
+     * @var SendingProfileSnapshot|null
+     */
+    #[ORM\Column(type: 'json')]
+    private ?array $sending_profile_snapshot = null;
 
     #[ORM\Column(length: 255)]
     private ?string $content = null;
@@ -316,74 +315,20 @@ class Issue
         return $this;
     }
 
-    public function getFromEmail(): ?string
+    /**
+     * @return SendingProfileSnapshot|null
+     */
+    public function getSendingProfileSnapshot(): ?array
     {
-        return $this->from_email;
+        return $this->sending_profile_snapshot;
     }
 
-    public function setFromEmail(?string $from_email): static
+    /**
+     * @param SendingProfileSnapshot|null $sending_profile_snapshot
+     */
+    public function setSendingProfileSnapshot(?array $sending_profile_snapshot): static
     {
-        $this->from_email = $from_email;
-
-        return $this;
-    }
-
-    public function getFromName(): ?string
-    {
-        return $this->from_name;
-    }
-
-    public function setFromName(?string $from_name): static
-    {
-        $this->from_name = $from_name;
-
-        return $this;
-    }
-
-    public function getReplyToEmail(): ?string
-    {
-        return $this->reply_to_email;
-    }
-
-    public function setReplyToEmail(?string $reply_to_email): static
-    {
-        $this->reply_to_email = $reply_to_email;
-
-        return $this;
-    }
-
-    public function getBrandName(): ?string
-    {
-        return $this->brand_name;
-    }
-
-    public function setBrandName(?string $brand_name): static
-    {
-        $this->brand_name = $brand_name;
-
-        return $this;
-    }
-
-    public function getBrandLogo(): ?string
-    {
-        return $this->brand_logo;
-    }
-
-    public function setBrandLogo(?string $brand_logo): static
-    {
-        $this->brand_logo = $brand_logo;
-
-        return $this;
-    }
-
-    public function getBrandUrl(): ?string
-    {
-        return $this->brand_url;
-    }
-
-    public function setBrandUrl(?string $brand_url): static
-    {
-        $this->brand_url = $brand_url;
+        $this->sending_profile_snapshot = $sending_profile_snapshot;
 
         return $this;
     }

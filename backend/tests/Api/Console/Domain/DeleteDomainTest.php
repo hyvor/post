@@ -78,7 +78,14 @@ class DeleteDomainTest extends WebTestCase
             'newsletter' => $newsletter,
             'sending_profile' => $profile,
             'status' => IssueStatus::SENT,
-            'from_email' => 'me@hyvor.com',
+            'sending_profile_snapshot' => [
+                'from_email' => 'me@hyvor.com',
+                'from_name' => null,
+                'reply_to_email' => null,
+                'brand_name' => null,
+                'brand_logo' => null,
+                'brand_url' => null,
+            ],
         ]);
         $profileId = $profile->getId();
 
@@ -97,7 +104,7 @@ class DeleteDomainTest extends WebTestCase
         $sentIssue = $this->em->getRepository(Issue::class)->find($sentIssue->getId());
         $this->assertNotNull($sentIssue);
         $this->assertNull($sentIssue->getSendingProfile());
-        $this->assertSame('me@hyvor.com', $sentIssue->getFromEmail());
+        $this->assertSame('me@hyvor.com', $sentIssue->getSendingProfileSnapshot()['from_email'] ?? null);
 
         // the system profile becomes the default
         $systemDb = $this->em->getRepository(SendingProfile::class)->find($system->getId());

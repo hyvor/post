@@ -46,10 +46,9 @@ class EmailSenderService
             $this->textEmailTemplateRenderer->renderFromIssue($issue);
 
         $emailObject = new Email();
-        $this->sendingProfileService->setSenderToEmail(
+        $this->sendingProfileService->setSendingProfileToEmail(
             $emailObject,
-            $this->sendingProfileService->getSenderOfIssue($issue),
-            $issue->getNewsletter(),
+            $this->sendingProfileService->getSendingProfileOfIssue($issue),
         );
 
         $emailObject->to($toEmail)

@@ -209,12 +209,14 @@ export type Issue = {
 	sendable_subscribers_count: number;
 
 	// snapshot of the sending profile, set when the issue is sent
-	from_email: string | null;
-	from_name: string | null;
-	reply_to_email: string | null;
-	brand_name: string | null;
-	brand_logo: string | null;
-	brand_url: string | null;
+	sending_profile_snapshot: {
+		from_email: string;
+		from_name: string | null;
+		reply_to_email: string | null;
+		brand_name: string | null;
+		brand_logo: string | null;
+		brand_url: string | null;
+	} | null;
 
 	delivered_rate: number | null;
 	bounce_rate: number | null;

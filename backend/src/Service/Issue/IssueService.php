@@ -77,11 +77,10 @@ class IssueService
 
         if ($updates->has('status')) {
             $issue->setStatus($updates->status);
+        }
 
-            if ($updates->status === IssueStatus::SENDING) {
-                // freeze the sender, so that later edits/deletion of the profile do not change sent issues
-                $this->sendingProfileService->snapshotSenderToIssue($issue);
-            }
+        if ($updates->has('sendingProfileSnapshot')) {
+            $issue->setSendingProfileSnapshot($updates->sendingProfileSnapshot);
         }
 
         if ($updates->has('lists')) {

@@ -5,6 +5,9 @@ namespace App\Api\Console\Object;
 use App\Entity\Issue;
 use App\Entity\Type\IssueStatus;
 
+/**
+ * @phpstan-import-type SendingProfileSnapshot from Issue
+ */
 class IssueObject
 {
     public int $id;
@@ -26,13 +29,11 @@ class IssueObject
 
     public int $total_sends = 0;
 
-    // snapshot of the sending profile, set when the issue is sent
-    public ?string $from_email;
-    public ?string $from_name;
-    public ?string $reply_to_email;
-    public ?string $brand_name;
-    public ?string $brand_logo;
-    public ?string $brand_url;
+    /**
+     * Snapshot of the sending profile, set when the issue is sent
+     * @var SendingProfileSnapshot|null
+     */
+    public ?array $sending_profile_snapshot;
 
     public int $sendable_subscribers_count = 0;
 
@@ -54,12 +55,7 @@ class IssueObject
         $this->subject = $issue->getSubject();
         $this->content = $issue->getContent();
         $this->sending_profile_id = $issue->getSendingProfile()?->getId();
-        $this->from_email = $issue->getFromEmail();
-        $this->from_name = $issue->getFromName();
-        $this->reply_to_email = $issue->getReplyToEmail();
-        $this->brand_name = $issue->getBrandName();
-        $this->brand_logo = $issue->getBrandLogo();
-        $this->brand_url = $issue->getBrandUrl();
+        $this->sending_profile_snapshot = $issue->getSendingProfileSnapshot();
         $this->status = $issue->getStatus();
         $this->lists = $issue->getListids();
         $this->scheduled_at = $issue->getScheduledAt()?->getTimestamp();
