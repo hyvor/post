@@ -71,6 +71,34 @@ class DevSeedCommand extends Command
             'relay_status' => RelayDomainStatus::PENDING,
         ]);
 
+        // domains to test the relay check states (last checked + error message)
+        $relayStates = [
+            // never checked yet
+            ['pending-new.example.test', RelayDomainStatus::PENDING, null, null],
+            // checked, no error
+            ['pending-checked.example.test', RelayDomainStatus::PENDING, '-10 minutes', null],
+            // checked, short error
+            ['pending-error.example.test', RelayDomainStatus::PENDING, '-2 hours', 'DKIM TXT record not found'],
+            // checked, long error (to test truncation + tooltip)
+            [
+                'warning-error.example.test',
+                RelayDomainStatus::WARNING,
+                '-1 day',
+                'DKIM TXT record value does not match the expected value. Make sure the full value is copied without extra quotes or spaces, then wait for DNS propagation.',
+            ],
+            ['suspended.example.test', RelayDomainStatus::SUSPENDED, '-3 days', 'Domain suspended due to high bounce rate'],
+        ];
+        foreach ($relayStates as [$name, $status, $checkedAt, $error]) {
+            DomainFactory::createOne([
+                'user_id' => 1,
+                'organization_id' => 1,
+                'domain' => $name,
+                'relay_status' => $status,
+                'relay_last_checked_at' => $checkedAt ? new \DateTimeImmutable($checkedAt) : null,
+                'relay_error_message' => $error,
+            ]);
+        }
+
         // more domains to test search and pagination (mostly verified, a few not)
         $statuses = [
             RelayDomainStatus::ACTIVE,
