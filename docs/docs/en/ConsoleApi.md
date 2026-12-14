@@ -103,7 +103,7 @@ Endpoints:
 - [`PATCH /issues/{id}`](#update-issue) - Update an issue
 - [`DELETE /issues/{id}`](#delete-issue) - Delete an issue
 - [`POST /issues/{id}/send`](#send-issue) - Send or schedule an issue
-- [`POST /issues/{id}/unschedule`](#unschedule-issue) - Unschedule a scheduled issue
+- [`PATCH /issues/{id}/schedule`](#update-issue-schedule) - Update the schedule of an issue
 - [`GET /issues/{id}/preview`](#preview-issue) - Preview an issue
 - [`GET /issues/{id}/progress`](#get-issue-progress) - Get issue sending progress
 - [`GET /issues/{id}/sends`](#get-issue-sends) - Get issue sends
@@ -201,15 +201,18 @@ type Request = {
 type Response = Issue // status is 'sending', or 'scheduled' if schedule_at is given
 ```
 
-<h4 id="unschedule-issue">Unschedule an issue</h4>
+<h4 id="update-issue-schedule">Update the schedule of an issue</h4>
 
-Moves a scheduled issue back to `draft`, so it can be edited, rescheduled, or sent immediately.
+Updates a scheduled issue: reschedule it, unschedule it (moves it back to `draft`), or send it immediately.
 Returns a 422 error if the issue is not scheduled.
 
-`POST /issues/{id}/unschedule`
+`PATCH /issues/{id}/schedule`
 
 ```ts
-type Request = {}
+type Request = {
+    schedule_at?: number | null; // new unix timestamp in the future, or null to unschedule
+    send_now?: boolean; // true to send immediately
+}
 type Response = Issue
 ```
 

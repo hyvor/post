@@ -82,16 +82,34 @@ class ScheduleIssueTest extends WebTestCase
         $this->assertSame('schedule_at must be in the future.', $this->getJson()['message']);
     }
 
+    private function scheduledIssue(\App\Entity\Newsletter $newsletter): Issue
+    {
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'status' => SubscriberStatus::SUBSCRIBED,
+            'lists' => [$list],
+        ]);
+
+        return IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'status' => IssueStatus::SCHEDULED,
+            'list_ids' => [$list->getId()],
+            'scheduled_at' => new \DateTimeImmutable('+1 day'),
+        ]);
+    }
+
     public function testUnschedule(): void
     {
         $newsletter = NewsletterFactory::createOne();
-        $issue = IssueFactory::createOne([
-            'newsletter' => $newsletter,
-            'status' => IssueStatus::SCHEDULED,
-            'scheduled_at' => new \DateTimeImmutable('+1 day'),
-        ]);
+        $issue = $this->scheduledIssue($newsletter);
 
-        $response = $this->consoleApi($newsletter, 'POST', "/issues/" . $issue->getId() . "/unschedule");
+        $response = $this->consoleApi(
+            $newsletter,
+            'PATCH',
+            "/issues/" . $issue->getId() . "/schedule",
+            ['schedule_at' => null],
+        );
 
         $this->assertSame(200, $response->getStatusCode());
         $json = $this->getJson();
@@ -99,12 +117,59 @@ class ScheduleIssueTest extends WebTestCase
         $this->assertNull($json['scheduled_at']);
     }
 
-    public function testUnscheduleNotScheduled(): void
+    public function testReschedule(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $issue = $this->scheduledIssue($newsletter);
+
+        $at = time() + 7200;
+        $response = $this->consoleApi(
+            $newsletter,
+            'PATCH',
+            "/issues/" . $issue->getId() . "/schedule",
+            ['schedule_at' => $at],
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
+        $json = $this->getJson();
+        $this->assertSame('scheduled', $json['status']);
+        $this->assertSame($at, $json['scheduled_at']);
+    }
+
+    public function testSendNow(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $issue = $this->scheduledIssue($newsletter);
+
+        $response = $this->consoleApi(
+            $newsletter,
+            'PATCH',
+            "/issues/" . $issue->getId() . "/schedule",
+            ['send_now' => true],
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
+        $json = $this->getJson();
+        $this->assertSame('sending', $json['status']);
+        $this->assertNull($json['scheduled_at']);
+        $this->assertNotNull($json['sending_at']);
+
+        $queue = $this->transport('async')->queue();
+        $queue->assertCount(1);
+        $this->assertInstanceOf(SendIssueMessage::class, $queue->first()->getMessage());
+    }
+
+    public function testUpdateScheduleNotScheduled(): void
     {
         $newsletter = NewsletterFactory::createOne();
         $issue = IssueFactory::createOne(['newsletter' => $newsletter, 'status' => IssueStatus::DRAFT]);
 
-        $response = $this->consoleApi($newsletter, 'POST', "/issues/" . $issue->getId() . "/unschedule");
+        $response = $this->consoleApi(
+            $newsletter,
+            'PATCH',
+            "/issues/" . $issue->getId() . "/schedule",
+            ['send_now' => true],
+        );
 
         $this->assertSame(422, $response->getStatusCode());
         $this->assertSame('Issue is not scheduled.', $this->getJson()['message']);
