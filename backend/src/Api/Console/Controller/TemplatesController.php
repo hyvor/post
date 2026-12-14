@@ -8,6 +8,9 @@ use App\Api\Console\Input\Template\UpdateTemplateInput;
 use App\Api\Console\Input\Template\RenderTemplateInput;
 use App\Api\Console\Object\TemplateObject;
 use App\Entity\Newsletter;
+use App\Entity\SendingProfile;
+use App\Service\Issue\IssueService;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use App\Service\Content\ContentDefaultStyle;
 use App\Service\Template\Dto\UpdateTemplateDto;
 use App\Service\Template\HtmlTemplateRenderer;
@@ -29,6 +32,7 @@ class TemplatesController extends AbstractController
         private TemplateVariableService $templateVariableService,
         private HtmlTemplateRenderer $htmlTemplateRenderer,
         private ContentDefaultStyle $contentDefaultStyle,
+        private IssueService $issueService,
     ) {}
 
     #[Route('/templates', methods: 'GET')]
@@ -90,7 +94,7 @@ class TemplatesController extends AbstractController
     #[Route('/templates/render', methods: 'POST')]
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Post(
-        description: 'Renders the given (or the newsletter\'s current) email template to HTML, using sample content.',
+        description: 'Renders the given (or the newsletter\'s current) email template to HTML, using sample content or the given issue. A sending profile can be passed to preview it without saving.',
         summary: 'Render a template preview',
     )]
     #[OA\Response(
@@ -106,12 +110,33 @@ class TemplatesController extends AbstractController
         Newsletter $newsletter,
         #[MapRequestPayload] RenderTemplateInput $input,
     ): JsonResponse {
-        $subject = 'Hyvor Post Default Email';
-        $defaultContentHtml = $this->contentDefaultStyle->html();
+        $sendingProfile = null;
+        if ($input->sending_profile !== null) {
+            $draft = $input->sending_profile;
+            $sendingProfile = new SendingProfile();
+            $sendingProfile->setNewsletter($newsletter);
+            $sendingProfile->setFromEmail($draft->from_email ?? '');
+            $sendingProfile->setFromName($draft->from_name ?: null);
+            $sendingProfile->setReplyToEmail($draft->reply_to_email ?: null);
+            $sendingProfile->setBrandName($draft->brand_name ?: null);
+            $sendingProfile->setBrandLogo($draft->brand_logo ?: null);
+            $sendingProfile->setBrandUrl($draft->brand_url ?: null);
+        }
 
-        $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
-        $variables->subject = $subject;
-        $variables->content = $defaultContentHtml;
+        if ($input->issue_id !== null) {
+            $issue = $this->issueService->getIssueByNewsletterAndId($newsletter, $input->issue_id);
+            if ($issue === null) {
+                throw new NotFoundHttpException('Issue not found');
+            }
+            $variables = $this->templateVariableService->variablesFromIssue($issue, $sendingProfile);
+        } else {
+            $variables = $this->templateVariableService->variablesFromNewsletter($newsletter, $sendingProfile);
+            $variables->subject = 'Hyvor Post Default Email';
+            $variables->content = $input->sample_content === 'simple'
+                ? '<p>This is an example email. It shows how your issues will look with this sending profile.</p>' .
+                '<p>Your real issues use the same template, colors, and branding, so you can check them before sending.</p>'
+                : $this->contentDefaultStyle->html();
+        }
 
         $template = $input->template ?? $this->templateService->getTemplateStringFromNewsletter($newsletter);
 

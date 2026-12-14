@@ -30,6 +30,11 @@ class IssueService
         private EmailSenderService     $emailSenderService,
     ) {}
 
+    public function getIssueByNewsletterAndId(Newsletter $newsletter, int $id): ?Issue
+    {
+        return $this->em->getRepository(Issue::class)->findOneBy(['id' => $id, 'newsletter' => $newsletter]);
+    }
+
     public function getIssueByUuid(string $uuid): ?Issue
     {
         return $this->em->getRepository(Issue::class)->findOneBy(['uuid' => $uuid]);
