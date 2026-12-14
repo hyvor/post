@@ -8,6 +8,7 @@ export function getSendingProfilees() {
 }
 
 export interface createSendingProfileParams {
+	domain_id: number;
 	from_email: string;
 	from_name: string | null;
 	reply_to_email: string | null;
@@ -24,6 +25,7 @@ export function createSendingProfile(params: createSendingProfileParams): Promis
 }
 
 export interface UpdateSendingProfileParams {
+	domain_id?: number;
 	from_email?: string;
 	from_name?: string;
 	reply_to_email?: string;
@@ -46,5 +48,23 @@ export function updateSendingProfile(
 export function deleteSendingProfile(id: number) {
 	return consoleApi.delete<SendingProfile[]>({
 		endpoint: `sending-profiles/${id}`
+	});
+}
+
+export interface PreviewSendingProfileParams {
+	/** null to preview an example issue */
+	issue_id: number | null;
+	from_email: string;
+	from_name: string | null;
+	reply_to_email: string | null;
+	brand_name: string | null;
+	brand_logo: string | null;
+	brand_url: string | null;
+}
+
+export function previewSendingProfile(params: PreviewSendingProfileParams) {
+	return consoleApi.post<{ html: string }>({
+		endpoint: 'sending-profiles/preview',
+		data: params
 	});
 }

@@ -5,13 +5,20 @@ namespace App\Api\Console\Controller;
 use Hyvor\Internal\CloudApi\Scope\PostScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Api\Console\Input\SendingProfile\CreateSendingProfileInput;
+use App\Api\Console\Input\SendingProfile\PreviewSendingProfileInput;
 use App\Api\Console\Input\SendingProfile\UpdateSendingProfileInput;
+use App\Service\Issue\IssueService;
+use App\Service\Template\HtmlTemplateRenderer;
+use App\Service\Template\TemplateRenderException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use App\Api\Console\Object\SendingProfileObject;
 use App\Entity\Domain;
 use App\Entity\Newsletter;
 use App\Entity\SendingProfile;
 use App\Service\Domain\DomainService;
 use App\Service\SendingProfile\Dto\UpdateSendingProfileDto;
+use App\Service\SendingProfile\SendingProfileLimitException;
 use App\Service\SendingProfile\SendingProfileService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,15 +33,37 @@ class SendingProfilesController extends AbstractController
     public function __construct(
         private SendingProfileService $sendingProfileService,
         private DomainService $domainService,
+        private IssueService $issueService,
+        private HtmlTemplateRenderer $htmlTemplateRenderer,
     ) {}
 
-    private function getDomainFromEmail(string $email): Domain
+    /**
+     * Resolves the verified domain of a from email.
+     * If $domainId is given, the domain must belong to the organization of the newsletter
+     * and must match the domain part of the email.
+     */
+    private function getDomainFromEmail(Newsletter $newsletter, string $email, ?int $domainId = null): Domain
     {
-        $domainName = explode("@", $email)[1];
-        $domain = $this->domainService->getDomainByDomainName($domainName);
-        if (!$domain) {
-            throw new BadRequestHttpException("Domain not found");
+        $domainName = strtolower(explode("@", $email)[1] ?? '');
+
+        if ($domainId !== null) {
+            $domain = $this->domainService->getDomainById($domainId);
+            if (
+                $domain === null ||
+                $domain->getOrganizationId() !== $newsletter->getOrganizationId()
+            ) {
+                throw new BadRequestHttpException("Domain not found");
+            }
+            if (strtolower($domain->getDomain()) !== $domainName) {
+                throw new BadRequestHttpException("The email does not belong to the given domain");
+            }
+        } else {
+            $domain = $this->domainService->getDomainByDomainName($domainName);
+            if (!$domain) {
+                throw new BadRequestHttpException("Domain not found");
+            }
         }
+
         if (!$domain->isVerifiedInRelay()) {
             throw new BadRequestHttpException("Domain is not verified");
         }
@@ -79,19 +108,69 @@ class SendingProfilesController extends AbstractController
         #[MapRequestPayload] CreateSendingProfileInput $input,
         Newsletter $newsletter,
     ): JsonResponse {
-        $domain = $this->getDomainFromEmail($input->from_email);
-        $sendingProfile = $this->sendingProfileService->createSendingProfile(
-            $newsletter,
-            $domain,
-            $input->from_email,
-            $input->from_name,
-            $input->reply_to_email,
-            $input->brand_name,
-            $input->brand_logo,
-            $input->brand_url,
-        );
+        $domain = $this->getDomainFromEmail($newsletter, $input->from_email, $input->domain_id);
+
+        try {
+            $sendingProfile = $this->sendingProfileService->createSendingProfile(
+                $newsletter,
+                $domain,
+                $input->from_email,
+                $input->from_name,
+                $input->reply_to_email,
+                $input->brand_name,
+                $input->brand_logo,
+                $input->brand_url,
+            );
+        } catch (SendingProfileLimitException $e) {
+            throw new BadRequestHttpException($e->getMessage());
+        }
 
         return $this->json(new SendingProfileObject($sendingProfile));
+    }
+
+    #[Route('/sending-profiles/preview', methods: 'POST')]
+    #[ScopeRequired(PostScope::SENDING_PROFILES_READ)]
+    #[OA\Post(
+        description: 'Renders the HTML preview of an issue (or an example issue when issue_id is not given) with the given sending profile values. Nothing is saved.',
+        summary: 'Preview a sending profile',
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Returns the rendered HTML',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'html', type: 'string'),
+            ],
+        ),
+    )]
+    public function preview(
+        #[MapRequestPayload] PreviewSendingProfileInput $input,
+        Newsletter $newsletter,
+    ): JsonResponse {
+        $issue = null;
+        if ($input->issue_id !== null) {
+            $issue = $this->issueService->getIssueByNewsletterAndId($newsletter, $input->issue_id);
+            if ($issue === null) {
+                throw new NotFoundHttpException('Issue not found');
+            }
+        }
+
+        $profile = new SendingProfile();
+        $profile->setNewsletter($newsletter);
+        $profile->setFromEmail($input->from_email ?? '');
+        $profile->setFromName($input->from_name ?: null);
+        $profile->setReplyToEmail($input->reply_to_email ?: null);
+        $profile->setBrandName($input->brand_name ?: null);
+        $profile->setBrandLogo($input->brand_logo ?: null);
+        $profile->setBrandUrl($input->brand_url ?: null);
+
+        try {
+            $html = $this->htmlTemplateRenderer->renderIssuePreview($newsletter, $issue, $profile);
+        } catch (TemplateRenderException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage());
+        }
+
+        return $this->json(['html' => $html]);
     }
 
     #[Route('/sending-profiles/{id}', methods: 'PATCH')]
@@ -110,10 +189,12 @@ class SendingProfilesController extends AbstractController
         #[MapRequestPayload] UpdateSendingProfileInput $input,
     ): JsonResponse {
         $updates = new UpdateSendingProfileDto();
-        if ($input->has('from_email')) {
-            $domain = $this->getDomainFromEmail($input->from_email);
+        if ($input->has('from_email') || $input->has('domain_id')) {
+            $fromEmail = $input->has('from_email') ? $input->from_email : $sendingProfile->getFromEmail();
+            $domainId = $input->has('domain_id') ? $input->domain_id : null;
+            $domain = $this->getDomainFromEmail($sendingProfile->getNewsletter(), $fromEmail, $domainId);
             $updates->customDomain = $domain;
-            $updates->fromEmail = $input->from_email;
+            $updates->fromEmail = $fromEmail;
         }
 
         if ($input->has('from_name')) {

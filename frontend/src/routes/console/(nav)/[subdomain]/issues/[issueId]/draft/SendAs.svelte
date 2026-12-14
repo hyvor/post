@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { ActionList, ActionListItem, Button, Dropdown, Modal, Tag } from '@hyvor/design/components';
+	import {
+		ActionList,
+		ActionListItem,
+		Button,
+		Dropdown,
+		Modal,
+		Tag
+	} from '@hyvor/design/components';
 	import IconGear from '@hyvor/icons/IconGear';
 	import SendingProfiles from '../../../settings/sending-profiles/SendingProfiles.svelte';
 	import IconCaretDown from '@hyvor/icons/IconCaretDown';
@@ -48,10 +55,12 @@
 							{#if profile.reply_to_email}(reply to: {profile.reply_to_email}){/if}
 						{/snippet}
 						{#snippet end()}
-							{#if profile.is_system}<Tag size="x-small" color="blue">System</Tag
-								>{/if}
-							{#if profile.is_default}<Tag size="x-small" color="green">Default</Tag
-								>{/if}
+							{#if profile.is_system}<Tag size="x-small" color="blue">
+									System
+								</Tag>{/if}
+							{#if profile.is_default}<Tag size="x-small" color="green">
+									Default
+								</Tag>{/if}
 						{/snippet}
 					</ActionListItem>
 				{/each}
@@ -83,7 +92,7 @@
 	footer={{ cancel: { text: I18n.t('console.common.close') }, confirm: false }}
 	on:cancel={() => (showSettings = false)}
 >
-	<SendingProfiles />
+	<SendingProfiles issueId={$draftIssueEditingStore.id} />
 </Modal>
 
 <style>

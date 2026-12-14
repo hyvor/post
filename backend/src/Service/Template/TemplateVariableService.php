@@ -70,11 +70,14 @@ class TemplateVariableService
         );
     }
 
-    public function variablesFromIssue(Issue $issue): TemplateVariables
+    /**
+     * @param SendingProfile|null $sendingProfile use this (can be unsaved) instead of the issue's sending profile
+     */
+    public function variablesFromIssue(Issue $issue, ?SendingProfile $sendingProfile = null): TemplateVariables
     {
         $variables = $this->variablesFromNewsletter($issue->getNewsletter());
 
-        $issueSendingProfile = $issue->getSendingProfile();
+        $issueSendingProfile = $sendingProfile ?? $issue->getSendingProfile();
         $variables = $this->setVariablesFromSendingProfile($variables, $issueSendingProfile);
 
         $variables->subject = (string)$issue->getSubject();

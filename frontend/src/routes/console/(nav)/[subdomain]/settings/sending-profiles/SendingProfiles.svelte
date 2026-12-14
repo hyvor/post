@@ -6,6 +6,13 @@
 	import SendingProfileRow from './SendingProfileRow.svelte';
 	import AddEditSendingProfileModal from './AddEditSendingProfileModal.svelte';
 
+	interface Props {
+		/** the issue to show in previews. Uses an example issue when not set */
+		issueId?: number | null;
+	}
+
+	let { issueId = null }: Props = $props();
+
 	const I = getI18n();
 
 	let creating = $state(false);
@@ -38,7 +45,7 @@
 
 	<div class="profiles">
 		{#each $sendingProfilesStore as profile (profile.id)}
-			<SendingProfileRow {profile} />
+			<SendingProfileRow {profile} {issueId} />
 		{/each}
 	</div>
 
@@ -52,7 +59,7 @@
 	</div>
 </div>
 
-<AddEditSendingProfileModal bind:show={creating} />
+<AddEditSendingProfileModal bind:show={creating} {issueId} />
 
 <style>
 	.sending-profiles {

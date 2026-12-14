@@ -24,6 +24,7 @@ class SendingProfile
     private Newsletter $newsletter;
 
     #[ORM\ManyToOne(targetEntity: Domain::class)]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?Domain $domain;
 
     #[ORM\Column]

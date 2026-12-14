@@ -260,6 +260,7 @@ export type Export = {
 export type SendingProfile = {
 	id: number;
 	created_at: number;
+	domain_id: number | null;
 	from_email: string;
 	from_name: string | null;
 	reply_to_email: string | null;

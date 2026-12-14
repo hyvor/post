@@ -630,6 +630,7 @@ Endpoints:
 - [`GET /sending-profiles`](#get-sending-profiles) - Get sending profiles
 - [`POST /sending-profiles`](#create-sending-profile) - Create a sending profile
 - [`PATCH /sending-profiles/{id}`](#update-sending-profile) - Update a sending profile
+- [`POST /sending-profiles/preview`](#preview-sending-profile) - Preview a sending profile
 - [`DELETE /sending-profiles/{id}`](#delete-sending-profile) - Delete a sending profile
 
 Objects:
@@ -652,6 +653,7 @@ type Response = SendingProfile[]
 ```ts
 type Request = {
     from_email: string;
+    domain_id?: number; // ID of the domain of from_email. Looked up from from_email when not given
     from_name?: string | null;
     reply_to_email?: string | null;
     brand_name?: string | null;
@@ -661,6 +663,8 @@ type Request = {
 type Response = SendingProfile
 ```
 
+The domain of `from_email` must be a verified domain. A newsletter can have at most 100 sending profiles.
+
 <h4 id="update-sending-profile">Update a sending profile</h4>
 
 `PATCH /sending-profiles/{id}`
@@ -668,6 +672,7 @@ type Response = SendingProfile
 ```ts
 type Request = {
     from_email?: string;
+    domain_id?: number;
     from_name?: string | null;
     reply_to_email?: string | null;
     brand_name?: string | null;
@@ -676,6 +681,25 @@ type Request = {
     is_default?: boolean;
 }
 type Response = SendingProfile
+```
+
+<h4 id="preview-sending-profile">Preview a sending profile</h4>
+
+Renders an issue with the given sending profile values without saving anything.
+
+`POST /sending-profiles/preview`
+
+```ts
+type Request = {
+    issue_id?: number | null; // an example issue is used when not set
+    from_email?: string;
+    from_name?: string | null;
+    reply_to_email?: string | null;
+    brand_name?: string | null;
+    brand_logo?: string | null;
+    brand_url?: string | null;
+}
+type Response = { html: string }
 ```
 
 <h4 id="delete-sending-profile">Delete a sending profile</h4>
@@ -1109,6 +1133,7 @@ interface SubscriberMetadataDefinition {
 interface SendingProfile {
     id: number;
     created_at: number; // unix timestamp
+    domain_id: number | null; // null for the system profile
     from_email: string;
     from_name: string | null;
     reply_to_email: string | null;

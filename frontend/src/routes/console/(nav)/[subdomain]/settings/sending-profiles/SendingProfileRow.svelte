@@ -26,9 +26,10 @@
 
 	interface Props {
 		profile: SendingProfile;
+		issueId?: number | null;
 	}
 
-	let { profile }: Props = $props();
+	let { profile, issueId = null }: Props = $props();
 
 	const I = getI18n();
 	let editing = $state(false);
@@ -163,7 +164,7 @@
 	<div class="actions">
 		<Button size="small" color="input" onclick={() => (editing = true)}>
 			{#snippet start()}
-				<IconPencil size={12} />
+				<IconPencil size={10} />
 			{/snippet}
 			Edit
 		</Button>
@@ -209,7 +210,7 @@
 	</div>
 </div>
 
-<AddEditSendingProfileModal {profile} bind:show={editing} />
+<AddEditSendingProfileModal {profile} {issueId} bind:show={editing} />
 
 <style>
 	.row {
@@ -247,7 +248,7 @@
 	}
 
 	.sub {
-		font-size: 12px;
+		font-size: 14px;
 		color: var(--text-light);
 		overflow-wrap: anywhere;
 	}
