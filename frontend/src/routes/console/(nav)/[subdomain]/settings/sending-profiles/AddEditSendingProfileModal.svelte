@@ -155,12 +155,6 @@
 				)
 			);
 
-			// the domain is saved together with the email
-			if (!emailLocked && domain && (params.from_email || domain.id !== profile.domain_id)) {
-				params.from_email = fromEmail;
-				params.domain_id = domain.id;
-			}
-
 			updateSendingProfile(profile.id, params)
 				.then((res) => {
 					toast.success(I.t('console.common.updated', { field: sendingProfile }));
@@ -176,7 +170,7 @@
 					loading = false;
 				});
 		} else {
-			createSendingProfile({ ...values, domain_id: domain!.id })
+			createSendingProfile(values)
 				.then((res) => {
 					toast.success(I.t('console.common.created', { field: sendingProfile }));
 					sendingProfilesStore.update((profiles) => [...profiles, res]);

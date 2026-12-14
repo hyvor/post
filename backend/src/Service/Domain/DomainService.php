@@ -3,12 +3,13 @@
 namespace App\Service\Domain;
 
 use App\Entity\Domain;
+use App\Repository\IssueRepository;
+use App\Repository\SendingProfileRepository;
 use App\Entity\Type\RelayDomainStatus;
 use App\Service\Domain\Dto\UpdateDomainDto;
 use App\Service\Integration\Relay\Exception\RelayApiException;
 use App\Service\Integration\Relay\RelayApiClient;
 use App\Service\NotificationMail\NotificationMailService;
-use App\Service\SendingProfile\SendingProfileService;
 use Doctrine\ORM\EntityManagerInterface;
 use Hyvor\Internal\Auth\AuthInterface;
 use Hyvor\Internal\Internationalization\StringsFactory;
@@ -30,7 +31,8 @@ class DomainService
         private readonly StringsFactory $stringsFactory,
         private RelayApiClient          $relayApiClient,
         private AuthInterface           $auth,
-        private SendingProfileService   $sendingProfileService,
+        private IssueRepository         $issueRepository,
+        private SendingProfileRepository $sendingProfileRepository,
     ) {}
 
     public function getDomainByDomainName(string $domain): ?Domain
@@ -247,8 +249,9 @@ class DomainService
             throw new DeleteDomainException(previous: $e);
         }
         try {
-            // sending profiles of the domain cannot be used anymore
-            $this->sendingProfileService->deleteSendingProfilesOfDomain($domain);
+            // sending profiles of the domain are deleted by the database (ON DELETE CASCADE)
+            $this->issueRepository->moveToSystemSendingProfileByDomain($domain);
+            $this->sendingProfileRepository->makeSystemDefaultIfDefaultUsesDomain($domain);
             $this->em->remove($domain);
             $this->em->flush();
         } catch (\Exception $e) {

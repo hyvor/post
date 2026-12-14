@@ -656,7 +656,6 @@ type Response = SendingProfile[];
 ```ts
 type Request = {
     from_email: string;
-    domain_id?: number; // ID of the domain of from_email. Looked up from from_email when not given
     from_name?: string | null;
     reply_to_email?: string | null;
     brand_name?: string | null;
@@ -675,7 +674,6 @@ The domain of `from_email` must be a verified domain. A newsletter can have at m
 ```ts
 type Request = {
     from_email?: string;
-    domain_id?: number;
     from_name?: string | null;
     reply_to_email?: string | null;
     brand_name?: string | null;

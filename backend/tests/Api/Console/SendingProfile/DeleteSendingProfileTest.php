@@ -9,6 +9,8 @@ use App\Service\SendingProfile\SendingProfileService;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\SendingProfileFactory;
+use App\Entity\Issue;
+use App\Tests\Factory\IssueFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(SendingProfilesController::class)]
@@ -112,5 +114,21 @@ class DeleteSendingProfileTest extends WebTestCase
 
         $json = $this->getJson();
         $this->assertSame('Entity not found', $json['message']);
+    }
+
+    public function test_moves_issues_to_the_system_profile(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $system = SendingProfileFactory::createOne(['newsletter' => $newsletter, 'is_system' => true]);
+        $profile = SendingProfileFactory::createOne(['newsletter' => $newsletter]);
+        $issue = IssueFactory::createOne(['newsletter' => $newsletter, 'sending_profile' => $profile]);
+
+        $response = $this->consoleApi($newsletter, 'DELETE', '/sending-profiles/' . $profile->getId());
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->em->clear();
+        $issueDb = $this->em->getRepository(Issue::class)->find($issue->getId());
+        $this->assertNotNull($issueDb);
+        $this->assertSame($system->getId(), $issueDb->getSendingProfile()->getId());
     }
 }
