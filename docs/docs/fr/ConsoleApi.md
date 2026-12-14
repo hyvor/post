@@ -100,7 +100,8 @@ Endpoints :
 - [`GET /issues/{id}`](#get-issue) - Récupérer un numéro
 - [`PATCH /issues/{id}`](#update-issue) - Mettre à jour un numéro
 - [`DELETE /issues/{id}`](#delete-issue) - Supprimer un numéro
-- [`POST /issues/{id}/send`](#send-issue) - Envoyer un numéro
+- [`POST /issues/{id}/send`](#send-issue) - Envoyer ou programmer un numéro
+- [`POST /issues/{id}/unschedule`](#unschedule-issue) - Annuler la programmation d'un numéro
 - [`GET /issues/{id}/preview`](#preview-issue) - Prévisualiser un numéro
 - [`GET /issues/{id}/progress`](#get-issue-progress) - Récupérer la progression de l'envoi d'un numéro
 - [`GET /issues/{id}/sends`](#get-issue-sends) - Récupérer les envois d'un numéro
@@ -166,7 +167,23 @@ type Response = {}
 
 <h4 id="send-issue">Envoyer un numéro</h4>
 
+Envoie un brouillon immédiatement, ou le programme si `schedule_at` est fourni. Une fois programmé, le numéro
+passe au statut `scheduled` et est envoyé automatiquement (en environ une minute) à l'heure `schedule_at`.
+
 `POST /issues/{id}/send`
+
+```ts
+type Request = {
+    schedule_at?: number | null; // timestamp unix dans le futur. null ou omis pour envoyer immédiatement
+}
+type Response = Issue // status vaut 'sending', ou 'scheduled' si schedule_at est fourni
+```
+
+<h4 id="unschedule-issue">Annuler la programmation d'un numéro</h4>
+
+Remet un numéro programmé au statut `draft`. Retourne une erreur 422 si le numéro n'est pas programmé.
+
+`POST /issues/{id}/unschedule`
 
 ```ts
 type Request = {}

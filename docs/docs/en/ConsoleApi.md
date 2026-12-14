@@ -102,7 +102,8 @@ Endpoints:
 - [`GET /issues/{id}`](#get-issue) - Get an issue
 - [`PATCH /issues/{id}`](#update-issue) - Update an issue
 - [`DELETE /issues/{id}`](#delete-issue) - Delete an issue
-- [`POST /issues/{id}/send`](#send-issue) - Send an issue
+- [`POST /issues/{id}/send`](#send-issue) - Send or schedule an issue
+- [`POST /issues/{id}/unschedule`](#unschedule-issue) - Unschedule a scheduled issue
 - [`GET /issues/{id}/preview`](#preview-issue) - Preview an issue
 - [`GET /issues/{id}/progress`](#get-issue-progress) - Get issue sending progress
 - [`GET /issues/{id}/sends`](#get-issue-sends) - Get issue sends
@@ -188,7 +189,24 @@ type Response = {}
 
 <h4 id="send-issue">Send an issue</h4>
 
+Sends a draft issue immediately, or schedules it if `schedule_at` is given. When scheduled, the issue
+moves to the `scheduled` status and is sent automatically (within about a minute) once `schedule_at` is reached.
+
 `POST /issues/{id}/send`
+
+```ts
+type Request = {
+    schedule_at?: number | null; // unix timestamp in the future. null or omitted to send immediately
+}
+type Response = Issue // status is 'sending', or 'scheduled' if schedule_at is given
+```
+
+<h4 id="unschedule-issue">Unschedule an issue</h4>
+
+Moves a scheduled issue back to `draft`, so it can be edited, rescheduled, or sent immediately.
+Returns a 422 error if the issue is not scheduled.
+
+`POST /issues/{id}/unschedule`
 
 ```ts
 type Request = {}
