@@ -130,9 +130,14 @@ class SendEmailMessageHandlerTest extends KernelTestCase
             'listIds' => [$list->getId()],
             'status' => IssueStatus::SENDING,
             'sending_profile' => $profile,
-            'from_email' => 'snapshot@hyvor.com',
-            'from_name' => 'Snapshot Name',
-            'reply_to_email' => 'snapshot-reply@hyvor.com',
+            'sending_profile_snapshot' => [
+                'from_email' => 'snapshot@hyvor.com',
+                'from_name' => 'Snapshot Name',
+                'reply_to_email' => 'snapshot-reply@hyvor.com',
+                'brand_name' => null,
+                'brand_logo' => null,
+                'brand_url' => null,
+            ],
         ]);
 
         $send = SendFactory::createOne(['issue' => $issue, 'subscriber' => $subscriber]);

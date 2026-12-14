@@ -15,6 +15,9 @@ use Symfony\Component\Clock\ClockAwareTrait;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
+/**
+ * @phpstan-import-type SendingProfileSnapshot from Issue
+ */
 class SendingProfileService
 {
     use ClockAwareTrait;
@@ -223,49 +226,68 @@ class SendingProfileService
     }
 
     /**
-     * Saves the issue's current sending profile on the issue, right before it is sent.
-     * Does not flush.
+     * @return SendingProfileSnapshot
      */
-    public function snapshotSenderToIssue(Issue $issue): void
+    public function createSnapshot(SendingProfile $sendingProfile): array
     {
-        $sender = $this->getSenderOfIssue($issue);
-
-        $issue->setFromEmail($sender->fromEmail);
-        $issue->setFromName($sender->fromName);
-        $issue->setReplyToEmail($sender->replyToEmail);
-        $issue->setBrandName($sender->brandName);
-        $issue->setBrandLogo($sender->brandLogo);
-        $issue->setBrandUrl($sender->brandUrl);
+        return [
+            'from_email' => $sendingProfile->getFromEmail(),
+            'from_name' => $sendingProfile->getFromName(),
+            'reply_to_email' => $sendingProfile->getReplyToEmail(),
+            'brand_name' => $sendingProfile->getBrandName(),
+            'brand_logo' => $sendingProfile->getBrandLogo(),
+            'brand_url' => $sendingProfile->getBrandUrl(),
+        ];
     }
 
     /**
-     * The snapshot for sent issues, the live sending profile otherwise.
+     * Builds an unsaved SendingProfile from a snapshot. Never persist it.
+     * It has no id, created_at, or updated_at.
+     *
+     * @param SendingProfileSnapshot $snapshot
      */
-    public function getSenderOfIssue(Issue $issue): Sender
+    public function createSendingProfileFromSnapshot(array $snapshot, Newsletter $newsletter): SendingProfile
     {
-        $snapshot = Sender::fromIssueSnapshot($issue);
+        $sendingProfile = new SendingProfile();
+        $sendingProfile->setNewsletter($newsletter);
+        $sendingProfile->setDomain(null);
+        $sendingProfile->setFromEmail($snapshot['from_email']);
+        $sendingProfile->setFromName($snapshot['from_name'] ?? null);
+        $sendingProfile->setReplyToEmail($snapshot['reply_to_email'] ?? null);
+        $sendingProfile->setBrandName($snapshot['brand_name'] ?? null);
+        $sendingProfile->setBrandLogo($snapshot['brand_logo'] ?? null);
+        $sendingProfile->setBrandUrl($snapshot['brand_url'] ?? null);
+
+        return $sendingProfile;
+    }
+
+    /**
+     * The sending profile to use for an issue:
+     *  - sent issues: built from the snapshot taken when the issue was sent (unsaved, never persist it)
+     *  - unsent issues: the issue's sending profile
+     */
+    public function getSendingProfileOfIssue(Issue $issue): SendingProfile
+    {
+        $snapshot = $issue->getSendingProfileSnapshot();
         if ($snapshot !== null) {
-            return $snapshot;
+            return $this->createSendingProfileFromSnapshot($snapshot, $issue->getNewsletter());
         }
 
-        $sendingProfile = $issue->getSendingProfile()
+        return $issue->getSendingProfile()
             // should not happen: unsent issues are moved to the default profile when theirs is deleted
             ?? $this->getCurrentDefaultSendingProfileOfNewsletter($issue->getNewsletter());
-
-        return Sender::fromSendingProfile($sendingProfile);
     }
 
     public function setSendingProfileToEmail(Email $email, SendingProfile $sendingProfile): Email
     {
-        return $this->setSenderToEmail($email, Sender::fromSendingProfile($sendingProfile), $sendingProfile->getNewsletter());
-    }
+        $from = $sendingProfile->getFromEmail();
+        $fromName = $sendingProfile->getFromName() ?? $sendingProfile->getNewsletter()->getName();
+        $replyTo = $sendingProfile->getReplyToEmail();
 
-    public function setSenderToEmail(Email $email, Sender $sender, Newsletter $newsletter): Email
-    {
-        $email->from(new Address($sender->fromEmail, $sender->fromName ?? $newsletter->getName()));
+        $email->from(new Address($from, $fromName));
 
-        if ($sender->replyToEmail) {
-            $email->replyTo($sender->replyToEmail);
+        if ($replyTo) {
+            $email->replyTo($replyTo);
         }
 
         return $email;
