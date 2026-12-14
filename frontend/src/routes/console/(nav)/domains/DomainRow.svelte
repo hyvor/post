@@ -87,15 +87,10 @@
 </script>
 
 <div class="domain-row">
-
 	<div class="domain-info">
 		<div class="domain-name">{domain.domain}</div>
 		<div class="meta">
-			<DomainStatusTag
-				status={domain.relay_status}
-				size="small"
-				bind:showVerificationDebug
-			/>
+			<DomainStatusTag status={domain.relay_status} size="small" bind:showVerificationDebug />
 			{#if needsAttention && domain.relay_last_checked_at}
 				<span class="checked">
 					Checked <RelativeTime unix={domain.relay_last_checked_at} />
@@ -114,13 +109,7 @@
 
 	<div class="actions">
 		{#if domain.relay_status === 'pending'}
-			<Button
-				size="small"
-				color="blue"
-				variant="fill-light"
-				on:click={handleVerify}
-				{loading}
-			>
+			<Button size="small" color="blue" variant="fill-light" on:click={handleVerify} {loading}>
 				{#snippet start()}
 					<IconArrowClockwise size={12} />
 				{/snippet}
@@ -164,14 +153,13 @@
 	>
 		<p>
 			{#if domain.relay_status === 'suspended'}
-				Domain <strong>{domain.domain}</strong> is suspended. Please contact support for more
-				information.
+				Domain <strong>{domain.domain}</strong> is suspended. Please contact support for more information.
 			{:else if domain.relay_status === 'warning'}
-				Domain <strong>{domain.domain}</strong> is put on warning status. Please check the DNS
-				records and ensure they are correct. Please contact support for more information.
+				Domain <strong>{domain.domain}</strong> is put on warning status. Please check the DNS records
+				and ensure they are correct. Please contact support for more information.
 			{:else if domain.relay_status === 'pending'}
-				Domain verification for <strong>{domain.domain}</strong> is in pending status. Please
-				note that it may take up to 72 hours for the changes to take effect.
+				Domain verification for <strong>{domain.domain}</strong> is in pending status. Please note that
+				it may take up to 72 hours for the changes to take effect.
 			{:else}
 				Domain verification for <strong>{domain.domain}</strong> is in active status.
 			{/if}

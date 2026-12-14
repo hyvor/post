@@ -20,19 +20,15 @@
 	on:cancel={() => (show = false)}
 >
 	<div class="verify-note">
-		Add the following TXT record to your DNS settings. We will verify your domain periodically
-		or click the "Verify" button in the domain list.
+		Add the following TXT record to your DNS settings. We will verify your domain periodically or
+		click the "Verify" button in the domain list.
 	</div>
 
 	<div class="dns-record">
 		<SplitControl label="Host" caption="DNS record host">
 			<div class="record-value">
 				<div class="value-text">{domain.dkim_txt_name}</div>
-				<Button
-					size="x-small"
-					color="input"
-					on:click={() => copyAndToast(domain.dkim_txt_name)}
-				>
+				<Button size="x-small" color="input" on:click={() => copyAndToast(domain.dkim_txt_name)}>
 					COPY
 				</Button>
 			</div>
@@ -41,11 +37,7 @@
 		<SplitControl label="Value" caption="DNS record value/content">
 			<div class="record-value">
 				<div class="value-text value-long">{domain.dkim_txt_value}</div>
-				<Button
-					size="x-small"
-					color="input"
-					on:click={() => copyAndToast(domain.dkim_txt_value)}
-				>
+				<Button size="x-small" color="input" on:click={() => copyAndToast(domain.dkim_txt_value)}>
 					COPY
 				</Button>
 			</div>
