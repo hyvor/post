@@ -24,16 +24,6 @@
 			Sending profiles can be used to configure multiple emails and branding to use when
 			sending issues.
 		</p>
-		<div class="legend">
-			<span class="legend-item">
-				<Tag size="small" color="blue">System</Tag>
-				Provided by Hyvor Post. Can be edited but not deleted.
-			</span>
-			<span class="legend-item">
-				<Tag size="small" color="green">Default</Tag>
-				Used for new issues unless another profile is selected.
-			</span>
-		</div>
 	</div>
 
 	<div class="grid-header">
@@ -74,20 +64,6 @@
 
 	.help p {
 		margin: 0;
-	}
-
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 24px;
-		margin-top: 10px;
-		font-size: 12px;
-	}
-
-	.legend-item {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
 	}
 
 	.grid-header {
