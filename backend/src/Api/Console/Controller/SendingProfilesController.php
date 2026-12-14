@@ -5,13 +5,7 @@ namespace App\Api\Console\Controller;
 use Hyvor\Internal\CloudApi\Scope\PostScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Api\Console\Input\SendingProfile\CreateSendingProfileInput;
-use App\Api\Console\Input\SendingProfile\PreviewSendingProfileInput;
 use App\Api\Console\Input\SendingProfile\UpdateSendingProfileInput;
-use App\Service\Issue\IssueService;
-use App\Service\Template\HtmlTemplateRenderer;
-use App\Service\Template\TemplateRenderException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use App\Api\Console\Object\SendingProfileObject;
 use App\Entity\Domain;
 use App\Entity\Newsletter;
@@ -33,8 +27,6 @@ class SendingProfilesController extends AbstractController
     public function __construct(
         private SendingProfileService $sendingProfileService,
         private DomainService $domainService,
-        private IssueService $issueService,
-        private HtmlTemplateRenderer $htmlTemplateRenderer,
     ) {}
 
     /**
@@ -126,51 +118,6 @@ class SendingProfilesController extends AbstractController
         }
 
         return $this->json(new SendingProfileObject($sendingProfile));
-    }
-
-    #[Route('/sending-profiles/preview', methods: 'POST')]
-    #[ScopeRequired(PostScope::SENDING_PROFILES_READ)]
-    #[OA\Post(
-        description: 'Renders the HTML preview of an issue (or an example issue when issue_id is not given) with the given sending profile values. Nothing is saved.',
-        summary: 'Preview a sending profile',
-    )]
-    #[OA\Response(
-        response: 200,
-        description: 'Returns the rendered HTML',
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: 'html', type: 'string'),
-            ],
-        ),
-    )]
-    public function preview(
-        #[MapRequestPayload] PreviewSendingProfileInput $input,
-        Newsletter $newsletter,
-    ): JsonResponse {
-        $issue = null;
-        if ($input->issue_id !== null) {
-            $issue = $this->issueService->getIssueByNewsletterAndId($newsletter, $input->issue_id);
-            if ($issue === null) {
-                throw new NotFoundHttpException('Issue not found');
-            }
-        }
-
-        $profile = new SendingProfile();
-        $profile->setNewsletter($newsletter);
-        $profile->setFromEmail($input->from_email ?? '');
-        $profile->setFromName($input->from_name ?: null);
-        $profile->setReplyToEmail($input->reply_to_email ?: null);
-        $profile->setBrandName($input->brand_name ?: null);
-        $profile->setBrandLogo($input->brand_logo ?: null);
-        $profile->setBrandUrl($input->brand_url ?: null);
-
-        try {
-            $html = $this->htmlTemplateRenderer->renderIssuePreview($newsletter, $issue, $profile);
-        } catch (TemplateRenderException $e) {
-            throw new UnprocessableEntityHttpException($e->getMessage());
-        }
-
-        return $this->json(['html' => $html]);
     }
 
     #[Route('/sending-profiles/{id}', methods: 'PATCH')]

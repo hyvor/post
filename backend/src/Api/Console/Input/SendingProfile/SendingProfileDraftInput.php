@@ -5,17 +5,11 @@ namespace App\Api\Console\Input\SendingProfile;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A sending profile that may not be saved yet.
+ * A sending profile that may not be saved yet, used to preview emails.
  * Values are not strictly validated, since users are still typing when previewing.
  */
-class PreviewSendingProfileInput
+class SendingProfileDraftInput
 {
-    /**
-     * The issue to preview. When null, an example issue is used.
-     */
-    #[Assert\Positive]
-    public ?int $issue_id = null;
-
     #[Assert\Length(max: 255)]
     public ?string $from_email = null;
 

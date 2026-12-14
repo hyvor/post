@@ -630,7 +630,6 @@ Endpoints:
 - [`GET /sending-profiles`](#get-sending-profiles) - Get sending profiles
 - [`POST /sending-profiles`](#create-sending-profile) - Create a sending profile
 - [`PATCH /sending-profiles/{id}`](#update-sending-profile) - Update a sending profile
-- [`POST /sending-profiles/preview`](#preview-sending-profile) - Preview a sending profile
 - [`DELETE /sending-profiles/{id}`](#delete-sending-profile) - Delete a sending profile
 
 Objects:
@@ -683,25 +682,6 @@ type Request = {
 type Response = SendingProfile
 ```
 
-<h4 id="preview-sending-profile">Preview a sending profile</h4>
-
-Renders an issue with the given sending profile values without saving anything.
-
-`POST /sending-profiles/preview`
-
-```ts
-type Request = {
-    issue_id?: number | null; // an example issue is used when not set
-    from_email?: string;
-    from_name?: string | null;
-    reply_to_email?: string | null;
-    brand_name?: string | null;
-    brand_logo?: string | null;
-    brand_url?: string | null;
-}
-type Response = { html: string }
-```
-
 <h4 id="delete-sending-profile">Delete a sending profile</h4>
 
 The system sending profile cannot be deleted.
@@ -752,9 +732,21 @@ type Response = Template
 
 `POST /templates/render`
 
+Renders sample content by default. Pass `issue_id` to render an issue, and `sending_profile` to preview a sending profile without saving it.
+
 ```ts
 type Request = {
-    template?: string | null;
+    template?: string | null; // defaults to the newsletter's template
+    issue_id?: number | null;
+    sample_content?: 'default_style' | 'simple'; // used when issue_id is not set. default: default_style
+    sending_profile?: {
+        from_email?: string;
+        from_name?: string | null;
+        reply_to_email?: string | null;
+        brand_name?: string | null;
+        brand_logo?: string | null;
+        brand_url?: string | null;
+    } | null;
 }
 type Response = {
     html: string;

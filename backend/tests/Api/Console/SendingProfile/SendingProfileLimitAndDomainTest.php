@@ -93,21 +93,24 @@ class SendingProfileLimitAndDomainTest extends WebTestCase
         $this->assertSame($b->getId(), $json['domain_id']);
     }
 
-    public function test_preview_example_issue_with_unsaved_profile(): void
+    public function test_render_sample_with_unsaved_profile(): void
     {
         $newsletter = NewsletterFactory::createOne();
 
-        $response = $this->consoleApi($newsletter, 'POST', '/sending-profiles/preview', [
-            'from_email' => 'a@hyvor.com',
-            'brand_name' => 'Acme Brand',
-            'brand_url' => 'https://acme.test',
+        $response = $this->consoleApi($newsletter, 'POST', '/templates/render', [
+            'sample_content' => 'simple',
+            'sending_profile' => [
+                'from_email' => 'a@hyvor.com',
+                'brand_name' => 'Acme Brand',
+                'brand_url' => 'https://acme.test',
+            ],
         ]);
         $this->assertSame(200, $response->getStatusCode());
         $html = $this->getJson()['html'];
         $this->assertIsString($html);
         $this->assertStringContainsString('Acme Brand', $html);
-        $this->assertStringContainsString('Welcome to your newsletter', $html);
-    }
+        $this->assertStringContainsString('This is an example email.', $html);
+            }
 
     public function test_preview_issue(): void
     {
@@ -119,9 +122,9 @@ class SendingProfileLimitAndDomainTest extends WebTestCase
             'subject' => 'Hello subject',
         ]);
 
-        $this->consoleApi($newsletter, 'POST', '/sending-profiles/preview', [
+        $this->consoleApi($newsletter, 'POST', '/templates/render', [
             'issue_id' => $issue->getId(),
-            'brand_name' => 'Preview Brand',
+            'sending_profile' => ['brand_name' => 'Preview Brand'],
         ]);
         $html = $this->getJson()['html'];
         $this->assertIsString($html);
@@ -136,7 +139,7 @@ class SendingProfileLimitAndDomainTest extends WebTestCase
         $profile = SendingProfileFactory::createOne(['newsletter' => $other, 'is_system' => true]);
         $issue = IssueFactory::createOne(['newsletter' => $other, 'sending_profile' => $profile]);
 
-        $response = $this->consoleApi($newsletter, 'POST', '/sending-profiles/preview', ['issue_id' => $issue->getId()]);
+        $response = $this->consoleApi($newsletter, 'POST', '/templates/render', ['issue_id' => $issue->getId()]);
         $this->assertSame(404, $response->getStatusCode());
     }
 }

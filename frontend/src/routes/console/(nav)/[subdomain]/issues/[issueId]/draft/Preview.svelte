@@ -60,12 +60,15 @@
 
 		previewSendingProfile({
 			issue_id: issueId,
-			from_email: sendingProfile.from_email,
-			from_name: sendingProfile.from_name || null,
-			reply_to_email: sendingProfile.reply_to_email || null,
-			brand_name: sendingProfile.brand_name || null,
-			brand_logo: sendingProfile.brand_logo || null,
-			brand_url: sendingProfile.brand_url || null
+			sample_content: 'simple',
+			sending_profile: {
+				from_email: sendingProfile.from_email,
+				from_name: sendingProfile.from_name || null,
+				reply_to_email: sendingProfile.reply_to_email || null,
+				brand_name: sendingProfile.brand_name || null,
+				brand_logo: sendingProfile.brand_logo || null,
+				brand_url: sendingProfile.brand_url || null
+			}
 		})
 			.then((res) => {
 				if (id !== requestId) return;
