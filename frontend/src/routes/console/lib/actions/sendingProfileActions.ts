@@ -8,7 +8,6 @@ export function getSendingProfilees() {
 }
 
 export interface createSendingProfileParams {
-	domain_id: number;
 	from_email: string;
 	from_name: string | null;
 	reply_to_email: string | null;
@@ -25,7 +24,6 @@ export function createSendingProfile(params: createSendingProfileParams): Promis
 }
 
 export interface UpdateSendingProfileParams {
-	domain_id?: number;
 	from_email?: string;
 	from_name?: string;
 	reply_to_email?: string;

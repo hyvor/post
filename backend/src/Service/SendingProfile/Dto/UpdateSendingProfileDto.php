@@ -15,6 +15,6 @@ class UpdateSendingProfileDto
     public ?string $brandName;
     public ?string $brandLogo;
     public ?string $brandUrl;
-    public ?Domain $customDomain;
+    public Domain $customDomain;
     public bool $isDefault;
 }

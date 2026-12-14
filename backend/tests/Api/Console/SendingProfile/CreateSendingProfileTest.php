@@ -143,4 +143,39 @@ class CreateSendingProfileTest extends WebTestCase
         $json = $this->getJson();
         $this->assertSame('Domain is not verified', $json['message']);
     }
+
+    public function test_limit_is_enforced(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        DomainFactory::createOne(['domain' => 'hyvor.com', 'relay_status' => RelayDomainStatus::ACTIVE, 'user_id' => 1]);
+
+        // + the system profile that consoleApi() creates = 100
+        SendingProfileFactory::createMany(SendingProfileService::MAX_SENDING_PROFILES - 1, ['newsletter' => $newsletter]);
+
+        $this->consoleApi($newsletter, 'POST', '/sending-profiles', [
+            'from_email' => 'a@hyvor.com',
+            'from_name' => null,
+            'reply_to_email' => null,
+            'brand_name' => null,
+            'brand_logo' => null,
+            'brand_url' => null,
+        ]);
+        $this->assertApiFailed(400, 'You can have at most 100 sending profiles.');
+    }
+
+    public function test_saves_the_domain(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $domain = DomainFactory::createOne(['domain' => 'hyvor.com', 'relay_status' => RelayDomainStatus::ACTIVE, 'user_id' => 1]);
+
+        $this->consoleApi($newsletter, 'POST', '/sending-profiles', [
+            'from_email' => 'a@hyvor.com',
+            'from_name' => null,
+            'reply_to_email' => null,
+            'brand_name' => null,
+            'brand_logo' => null,
+            'brand_url' => null,
+        ]);
+        $this->assertSame($domain->getId(), $this->getJson()['domain_id']);
+    }
 }
