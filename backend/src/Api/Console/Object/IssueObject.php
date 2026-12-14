@@ -13,7 +13,8 @@ class IssueObject
     public int $updated_at;
     public ?string $subject;
     public ?string $content;
-    public int $sending_profile_id;
+    // null when the profile was deleted after the issue was sent
+    public ?int $sending_profile_id;
     public IssueStatus $status;
     /**
      * @var array<int>
@@ -25,10 +26,13 @@ class IssueObject
 
     public int $total_sends = 0;
 
-    // set after the issue is sent
+    // snapshot of the sending profile, set when the issue is sent
     public ?string $from_email;
     public ?string $from_name;
     public ?string $reply_to_email;
+    public ?string $brand_name;
+    public ?string $brand_logo;
+    public ?string $brand_url;
 
     public int $sendable_subscribers_count = 0;
 
@@ -49,7 +53,13 @@ class IssueObject
         $this->updated_at = $issue->getUpdatedAt()->getTimestamp();
         $this->subject = $issue->getSubject();
         $this->content = $issue->getContent();
-        $this->sending_profile_id = $issue->getSendingProfile()->getId();
+        $this->sending_profile_id = $issue->getSendingProfile()?->getId();
+        $this->from_email = $issue->getFromEmail();
+        $this->from_name = $issue->getFromName();
+        $this->reply_to_email = $issue->getReplyToEmail();
+        $this->brand_name = $issue->getBrandName();
+        $this->brand_logo = $issue->getBrandLogo();
+        $this->brand_url = $issue->getBrandUrl();
         $this->status = $issue->getStatus();
         $this->lists = $issue->getListids();
         $this->scheduled_at = $issue->getScheduledAt()?->getTimestamp();

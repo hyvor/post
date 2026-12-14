@@ -6,6 +6,7 @@ use App\Api\Console\Controller\Org\DomainsController;
 use App\Entity\Domain;
 use App\Entity\Issue;
 use App\Entity\SendingProfile;
+use App\Entity\Type\IssueStatus;
 use App\Tests\Factory\IssueFactory;
 use App\Tests\Factory\SendingProfileFactory;
 use App\Service\Domain\DomainService;
@@ -68,7 +69,17 @@ class DeleteDomainTest extends WebTestCase
             'domain' => $domain,
             'is_default' => true,
         ]);
-        $issue = IssueFactory::createOne(['newsletter' => $newsletter, 'sending_profile' => $profile]);
+        $issue = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'sending_profile' => $profile,
+            'status' => IssueStatus::DRAFT,
+        ]);
+        $sentIssue = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'sending_profile' => $profile,
+            'status' => IssueStatus::SENT,
+            'from_email' => 'me@hyvor.com',
+        ]);
         $profileId = $profile->getId();
 
         $response = $this->consoleApi($newsletter, 'DELETE', '/domains/' . $domain->getId(), useSession: true);
@@ -77,10 +88,16 @@ class DeleteDomainTest extends WebTestCase
         $this->em->clear();
         $this->assertNull($this->em->getRepository(SendingProfile::class)->find($profileId));
 
-        // the issue falls back to the system profile
+        // the draft falls back to the new default (system) profile
         $issue = $this->em->getRepository(Issue::class)->find($issue->getId());
         $this->assertNotNull($issue);
-        $this->assertSame($system->getId(), $issue->getSendingProfile()->getId());
+        $this->assertSame($system->getId(), $issue->getSendingProfile()?->getId());
+
+        // the sent issue keeps its snapshot
+        $sentIssue = $this->em->getRepository(Issue::class)->find($sentIssue->getId());
+        $this->assertNotNull($sentIssue);
+        $this->assertNull($sentIssue->getSendingProfile());
+        $this->assertSame('me@hyvor.com', $sentIssue->getFromEmail());
 
         // the system profile becomes the default
         $systemDb = $this->em->getRepository(SendingProfile::class)->find($system->getId());

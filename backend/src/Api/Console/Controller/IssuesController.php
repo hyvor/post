@@ -309,7 +309,6 @@ class IssuesController extends AbstractController
         }
         $updates->text = $this->textTemplateRenderer->renderFromIssue($issue);
         $updates->totalSendable = $subscribersCount;
-        $updates->sendingProfile = $issue->getSendingProfile();
 
         $issue = $this->issueService->updateIssue($issue, $updates);
 

@@ -107,6 +107,55 @@ class SendEmailMessageHandlerTest extends KernelTestCase
         $this->assertSame('2025-02-21 00:00:00', $send->getSentAt()?->format('Y-m-d H:i:s'));
     }
 
+    public function test_uses_sender_snapshot_of_issue_instead_of_live_profile(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        SendingProfileFactory::createOne(['newsletter' => $newsletter, 'is_system' => true]);
+        $profile = SendingProfileFactory::createOne([
+            'newsletter' => $newsletter,
+            'from_email' => 'live@hyvor.com',
+            'from_name' => 'Live Name',
+            'reply_to_email' => 'live-reply@hyvor.com',
+        ]);
+
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        $subscriber = SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'lists' => [$list],
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+
+        $issue = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'listIds' => [$list->getId()],
+            'status' => IssueStatus::SENDING,
+            'sending_profile' => $profile,
+            'from_email' => 'snapshot@hyvor.com',
+            'from_name' => 'Snapshot Name',
+            'reply_to_email' => 'snapshot-reply@hyvor.com',
+        ]);
+
+        $send = SendFactory::createOne(['issue' => $issue, 'subscriber' => $subscriber]);
+
+        $this->mockRelayClient(function ($method, $url, $options): JsonMockResponse {
+            $body = json_decode($options['body'], true);
+            $this->assertIsArray($body);
+            $this->assertIsArray($body['from']);
+            $this->assertSame('snapshot@hyvor.com', $body['from']['email']);
+            $this->assertSame('Snapshot Name', $body['from']['name']);
+            $this->assertIsArray($body['headers']);
+            $this->assertSame('snapshot-reply@hyvor.com', $body['headers']['Reply-To']);
+            return new JsonMockResponse();
+        });
+
+        $this->getMessageBus()->dispatch(new SendEmailMessage($send->getId()));
+        $this->transport('async')->throwExceptions()->process();
+
+        $send = $this->em->getRepository(Send::class)->find($send->getId());
+        $this->assertInstanceOf(Send::class, $send);
+        $this->assertSame(SendStatus::SENT, $send->getStatus());
+    }
+
     public function test_send_job_with_exception(): void
     {
         static::mockTime(new \DateTimeImmutable('2025-02-21'));

@@ -79,7 +79,7 @@ class SendingProfilesController extends AbstractController
         #[MapRequestPayload] CreateSendingProfileInput $input,
         Newsletter $newsletter,
     ): JsonResponse {
-        // not atomic, but good enough: this limit does not need to be exact
+
         if ($this->sendingProfileService->getSendingProfilesCount($newsletter) >= SendingProfileService::MAX_SENDING_PROFILES) {
             throw new BadRequestHttpException(
                 'You can have at most ' . SendingProfileService::MAX_SENDING_PROFILES . ' sending profiles.'

@@ -2,10 +2,11 @@
 
 namespace App\Service\SendingProfile;
 
+use App\Entity\Issue;
 use App\Entity\Newsletter;
 use App\Entity\SendingProfile;
 use App\Entity\Domain;
-use App\Repository\IssueRepository;
+use App\Entity\Type\IssueStatus;
 use App\Repository\SendingProfileRepository;
 use App\Service\AppConfig;
 use App\Service\SendingProfile\Dto\UpdateSendingProfileDto;
@@ -23,7 +24,6 @@ class SendingProfileService
     public function __construct(
         private EntityManagerInterface   $em,
         private SendingProfileRepository $sendingProfileRepository,
-        private IssueRepository $issueRepository,
         private AppConfig                $appConfig,
     ) {}
 
@@ -174,42 +174,98 @@ class SendingProfileService
         );
     }
 
+    /**
+     * Sent issues keep their snapshot of the profile (sending_profile_id becomes NULL via ON DELETE SET NULL).
+     * Issues that have not been sent yet are moved to the default profile.
+     * If the deleted profile was the default, the first remaining profile becomes the default.
+     */
     public function deleteSendingProfile(SendingProfile $sendingProfile): void
     {
+        assert(!$sendingProfile->getIsSystem(), 'System sending profile cannot be deleted');
+
         $newsletter = $sendingProfile->getNewsletter();
-        $system = $this->getSystemSendingProfileOfNewsletter($newsletter);
-
-        // issues must always have a sending profile; fall back to the system one
-        $this->issueRepository->replaceSendingProfile($sendingProfile, $system);
-
-        $this->em->remove($sendingProfile);
 
         if ($sendingProfile->getIsDefault()) {
-            $profiles = $this->getSendingProfiles($newsletter);
-
-            foreach ($profiles as $profile) {
+            $newDefault = $this->getSystemSendingProfileOfNewsletter($newsletter);
+            foreach ($this->getSendingProfiles($newsletter) as $profile) {
                 if ($profile->getId() !== $sendingProfile->getId()) {
-                    $profile->setIsDefault(true);
-                    $profile->setUpdatedAt($this->now());
-                    $this->em->persist($profile);
+                    $newDefault = $profile;
                     break;
                 }
             }
+            $newDefault->setIsDefault(true);
+            $newDefault->setUpdatedAt($this->now());
+        } else {
+            $newDefault = $this->getCurrentDefaultSendingProfileOfNewsletter($newsletter);
         }
 
+        $this->em->createQueryBuilder()
+            ->update(Issue::class, 'i')
+            ->set('i.sending_profile', ':to')
+            ->where('i.sending_profile = :from')
+            ->andWhere('i.status IN (:statuses)')
+            ->setParameter('to', $newDefault)
+            ->setParameter('from', $sendingProfile)
+            ->setParameter('statuses', [IssueStatus::DRAFT->value, IssueStatus::SCHEDULED->value])
+            ->getQuery()
+            ->execute();
+
+        $this->em->remove($sendingProfile);
         $this->em->flush();
+    }
+
+    /**
+     * @return array<int, SendingProfile>
+     */
+    public function getSendingProfilesOfDomain(Domain $domain): array
+    {
+        return $this->sendingProfileRepository->findBy(['domain' => $domain], ['id' => 'ASC']);
+    }
+
+    /**
+     * Saves the issue's current sending profile on the issue, right before it is sent.
+     * Does not flush.
+     */
+    public function snapshotSenderToIssue(Issue $issue): void
+    {
+        $sender = $this->getSenderOfIssue($issue);
+
+        $issue->setFromEmail($sender->fromEmail);
+        $issue->setFromName($sender->fromName);
+        $issue->setReplyToEmail($sender->replyToEmail);
+        $issue->setBrandName($sender->brandName);
+        $issue->setBrandLogo($sender->brandLogo);
+        $issue->setBrandUrl($sender->brandUrl);
+    }
+
+    /**
+     * The snapshot for sent issues, the live sending profile otherwise.
+     */
+    public function getSenderOfIssue(Issue $issue): Sender
+    {
+        $snapshot = Sender::fromIssueSnapshot($issue);
+        if ($snapshot !== null) {
+            return $snapshot;
+        }
+
+        $sendingProfile = $issue->getSendingProfile()
+            // should not happen: unsent issues are moved to the default profile when theirs is deleted
+            ?? $this->getCurrentDefaultSendingProfileOfNewsletter($issue->getNewsletter());
+
+        return Sender::fromSendingProfile($sendingProfile);
     }
 
     public function setSendingProfileToEmail(Email $email, SendingProfile $sendingProfile): Email
     {
-        $from = $sendingProfile->getFromEmail();
-        $fromName = $sendingProfile->getFromName() ?? $sendingProfile->getNewsletter()->getName();
-        $replyTo = $sendingProfile->getReplyToEmail();
+        return $this->setSenderToEmail($email, Sender::fromSendingProfile($sendingProfile), $sendingProfile->getNewsletter());
+    }
 
-        $email->from(new Address($from, $fromName));
+    public function setSenderToEmail(Email $email, Sender $sender, Newsletter $newsletter): Email
+    {
+        $email->from(new Address($sender->fromEmail, $sender->fromName ?? $newsletter->getName()));
 
-        if ($replyTo) {
-            $email->replyTo($replyTo);
+        if ($sender->replyToEmail) {
+            $email->replyTo($sender->replyToEmail);
         }
 
         return $email;
