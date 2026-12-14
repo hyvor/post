@@ -3,6 +3,7 @@
 namespace App\Api\Console\Controller\Org;
 
 use App\Api\Console\Input\Domain\CreateDomainInput;
+use App\Api\Console\Input\Domain\GetDomainsInput;
 use App\Api\Console\Object\DomainObject;
 use App\Entity\Domain;
 use App\Service\AppConfig;
@@ -16,6 +17,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -43,7 +45,7 @@ class DomainsController extends AbstractController
     #[Route('/domains', methods: 'GET')]
     #[OrgEndpoint]
     #[OA\Get(
-        description: 'Get all sending domains registered by the current organization.',
+        description: 'Get sending domains registered by the current organization, ordered by domain name. Supports searching and pagination.',
         summary: 'Get domains of the current organization',
     )]
     #[OA\Response(
@@ -54,9 +56,17 @@ class DomainsController extends AbstractController
             items: new OA\Items(ref: new Model(type: DomainObject::class)),
         ),
     )]
-    public function list(ConsoleAuthResults $consoleAuth): JsonResponse
-    {
-        $domains = $this->domainService->getDomainsByOrganizationId($consoleAuth->getOrganizationId());
+    public function list(
+        ConsoleAuthResults $consoleAuth,
+        #[MapQueryString(validationFailedStatusCode: 422)] GetDomainsInput $input = new GetDomainsInput(),
+    ): JsonResponse {
+        $domains = $this->domainService->getDomainsOfOrganization(
+            $consoleAuth->getOrganizationId(),
+            $input->search,
+            $input->verified,
+            $input->limit,
+            $input->offset,
+        );
         return $this->json(array_map(fn(Domain $domain) => new DomainObject($domain), $domains));
     }
 
