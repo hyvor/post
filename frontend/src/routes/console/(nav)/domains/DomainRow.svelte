@@ -1,10 +1,12 @@
 <script lang="ts">
 	import {
+		ActionList,
+		ActionListItem,
 		Button,
+		Dropdown,
 		IconButton,
 		Modal,
 		SplitControl,
-		Tag,
 		Tooltip,
 		toast
 	} from '@hyvor/design/components';
@@ -13,21 +15,31 @@
 	import DeleteDomainModal from './DeleteDomainModal.svelte';
 	import DnsRecordsModal from './DnsRecordsModal.svelte';
 	import IconTrash from '@hyvor/icons/IconTrash';
+	import IconThreeDots from '@hyvor/icons/IconThreeDots';
+	import IconGlobe from '@hyvor/icons/IconGlobe';
+	import IconListUl from '@hyvor/icons/IconListUl';
+	import IconArrowClockwise from '@hyvor/icons/IconArrowClockwise';
+	import IconExclamationCircle from '@hyvor/icons/IconExclamationCircle';
 	import DomainStatusTag from './DomainStatusTag.svelte';
 	import RelativeTime from '../../@components/utils/RelativeTime.svelte';
 
-	export let domain: Domain;
-	export let onDelete: () => void;
-
-	let loading = false;
-	let showDnsRecords = false;
-	let showDelete = false;
-	let showVerificationDebug = false;
-	let verificationDebug: null | Record<string, string> = null;
-
-	function getVerificationStatusColor(verified: boolean) {
-		return verified ? 'green' : 'orange';
+	interface Props {
+		domain: Domain;
+		onDelete: () => void;
 	}
+
+	let { domain, onDelete }: Props = $props();
+
+	let loading = $state(false);
+	let menuOpen = $state(false);
+	let showDnsRecords = $state(false);
+	let showDelete = $state(false);
+	let showVerificationDebug = $state(false);
+	let verificationDebug: null | Record<string, string> = $state(null);
+
+	const needsAttention = $derived(
+		domain.relay_status === 'pending' || domain.relay_status === 'warning'
+	);
 
 	function handleDelete() {
 		loading = true;
@@ -67,47 +79,77 @@
 				loading = false;
 			});
 	}
+
+	function openDelete() {
+		menuOpen = false;
+		showDelete = true;
+	}
 </script>
 
 <div class="domain-row">
+
 	<div class="domain-info">
-		<div class="top">
-			<div class="domain-name">{domain.domain}</div>
-			<DomainStatusTag status={domain.relay_status} bind:showVerificationDebug />
-		</div>
-		<div class="domain-meta">
-			<!--            <div class="error">-->
-			{#if domain.relay_status === 'pending' || domain.relay_status === 'warning'}
-				{#if domain.relay_last_checked_at}
-					<div>
-						Last Checked:
-						<RelativeTime unix={domain.relay_last_checked_at} />
-					</div>
-				{/if}
-				{#if domain.relay_error_message}
-					<div>Error: {domain.relay_error_message}</div>
-				{/if}
+		<div class="domain-name">{domain.domain}</div>
+		<div class="meta">
+			<DomainStatusTag
+				status={domain.relay_status}
+				size="small"
+				bind:showVerificationDebug
+			/>
+			{#if needsAttention && domain.relay_last_checked_at}
+				<span class="checked">
+					Checked <RelativeTime unix={domain.relay_last_checked_at} />
+				</span>
 			{/if}
-			<!--            </div>-->
+			{#if needsAttention && domain.relay_error_message}
+				<Tooltip text={domain.relay_error_message} position="bottom">
+					<span class="error">
+						<IconExclamationCircle size={12} />
+						<span class="error-text">{domain.relay_error_message}</span>
+					</span>
+				</Tooltip>
+			{/if}
 		</div>
 	</div>
-	<div class="domain-actions">
-		<Button size="small" color="input" on:click={() => (showDnsRecords = true)} {loading}>
-			View DNS Records
-		</Button>
+
+	<div class="actions">
 		{#if domain.relay_status === 'pending'}
-			<Button size="small" color="input" on:click={handleVerify} {loading}>
-				Verify Domain
+			<Button
+				size="small"
+				color="blue"
+				variant="fill-light"
+				on:click={handleVerify}
+				{loading}
+			>
+				{#snippet start()}
+					<IconArrowClockwise size={12} />
+				{/snippet}
+				Verify
 			</Button>
 		{/if}
-		<IconButton
-			size="small"
-			color="red"
-			variant="fill-light"
-			on:click={() => (showDelete = true)}
-		>
-			<IconTrash size={12} />
-		</IconButton>
+		<Button size="small" color="input" on:click={() => (showDnsRecords = true)}>
+			{#snippet start()}
+				<IconListUl size={12} />
+			{/snippet}
+			DNS Records
+		</Button>
+		<Dropdown bind:show={menuOpen} align="end" width={160}>
+			{#snippet trigger()}
+				<IconButton variant="invisible" size="small" color="input">
+					<IconThreeDots size={16} />
+				</IconButton>
+			{/snippet}
+			{#snippet content()}
+				<ActionList>
+					<ActionListItem type="danger" on:select={openDelete}>
+						{#snippet start()}
+							<IconTrash size={14} />
+						{/snippet}
+						Delete
+					</ActionListItem>
+				</ActionList>
+			{/snippet}
+		</Dropdown>
 	</div>
 </div>
 
@@ -148,35 +190,79 @@
 <style>
 	.domain-row {
 		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
-		padding: 15px 0;
-		border-bottom: 1px solid var(--hds-color-border);
+		align-items: center;
+		gap: 14px;
+		padding: 12px 16px;
+		border-radius: var(--box-radius);
+	}
+
+	.domain-row:hover {
+		background-color: var(--hover);
+	}
+
+	.icon.active {
+		background-color: var(--green-light);
+		color: var(--green-dark);
+	}
+
+	.icon.warning {
+		background-color: var(--orange-light);
+		color: var(--orange-dark);
+	}
+
+	.icon.suspended {
+		background-color: var(--red-light);
+		color: var(--red-dark);
 	}
 
 	.domain-info {
+		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
 	}
 
-	.top {
-		display: flex;
-		gap: 10px;
-	}
-
 	.domain-name {
-		font-weight: 500;
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	.domain-meta {
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 		font-size: 12px;
 		color: var(--text-light);
+		min-width: 0;
 	}
 
-	.domain-actions {
+	.checked {
+		white-space: nowrap;
+	}
+
+	.error {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--orange-dark);
+		min-width: 0;
+		max-width: 360px;
+	}
+
+	.error-text {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.actions {
 		display: flex;
-		gap: 5px;
+		align-items: center;
+		gap: 6px;
+		flex-shrink: 0;
 	}
 
 	pre {

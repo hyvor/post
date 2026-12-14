@@ -21,7 +21,7 @@
 >
 	<div class="verify-note">
 		Add the following TXT record to your DNS settings. We will verify your domain periodically
-		or click the "Verify Domain" button in the domain list.
+		or click the "Verify" button in the domain list.
 	</div>
 
 	<div class="dns-record">

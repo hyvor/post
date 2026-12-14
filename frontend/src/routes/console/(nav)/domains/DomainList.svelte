@@ -142,7 +142,8 @@
 	.domain-list {
 		display: flex;
 		flex-direction: column;
-		padding: 20px 40px;
+		gap: 2px;
+		padding: 14px 24px;
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
