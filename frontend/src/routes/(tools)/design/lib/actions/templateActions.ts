@@ -123,3 +123,27 @@ export function updateTemplate(
 		}
 	});
 }
+
+export interface AiEditResponse {
+	message: string;
+	template: string;
+	theme_variables: Record<string, string | number>;
+}
+
+/** asks the AI to edit the (unsaved) template and theme variables. Nothing is saved. */
+export function aiEditTemplate(
+	message: string,
+	template: string,
+	theme: string,
+	themeVariables: Record<string, string | number>
+) {
+	return consoleApi.post<AiEditResponse>({
+		endpoint: 'templates/ai',
+		data: {
+			message,
+			template,
+			theme,
+			theme_variables: themeVariables
+		}
+	});
+}

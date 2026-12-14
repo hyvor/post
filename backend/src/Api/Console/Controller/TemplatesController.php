@@ -4,11 +4,14 @@ namespace App\Api\Console\Controller;
 
 use Hyvor\Internal\CloudApi\Scope\PostScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
+use App\Api\Console\Input\Template\AiEditTemplateInput;
 use App\Api\Console\Input\Template\UpdateTemplateInput;
 use App\Api\Console\Input\Template\RenderTemplateInput;
 use App\Api\Console\Object\TemplateObject;
 use App\Entity\Newsletter;
 use App\Service\Content\ContentDefaultStyle;
+use App\Service\Template\Ai\AiEditException;
+use App\Service\Template\Ai\AiTemplateEditor;
 use App\Service\Template\Dto\UpdateTemplateDto;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Service\Template\HtmlTemplateRenderer;
@@ -16,6 +19,7 @@ use App\Service\Template\TemplateRenderException;
 use App\Service\Template\TemplateService;
 use App\Service\Template\ThemeService;
 use App\Service\Template\TemplateVariableService;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -33,6 +37,7 @@ class TemplatesController extends AbstractController
         private ContentDefaultStyle $contentDefaultStyle,
         private ThemeService $themeService,
         private EntityManagerInterface $em,
+        private AiTemplateEditor $aiTemplateEditor,
     ) {}
 
     #[Route('/templates', methods: 'GET')]
@@ -162,6 +167,48 @@ class TemplatesController extends AbstractController
                 'variables' => $theme->variables,
                 'template' => $this->themeService->read($theme),
             ], $this->themeService->all()),
+        ]);
+    }
+
+    #[Route('/templates/ai', methods: 'POST')]
+    #[ScopeRequired(PostScope::TEMPLATES_WRITE)]
+    #[OA\Post(
+        description: 'Asks the AI to edit the given template and theme variables. Nothing is saved: ' .
+        'the updated template and theme variables are returned for the client to preview and save.',
+        summary: 'Edit the template with AI',
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Returns the AI message and the updated template and theme variables.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'message', type: 'string'),
+                new OA\Property(property: 'template', type: 'string'),
+                new OA\Property(property: 'theme_variables', type: 'object'),
+            ],
+        ),
+    )]
+    public function ai(#[MapRequestPayload] AiEditTemplateInput $input): JsonResponse
+    {
+        if (!$this->aiTemplateEditor->isConfigured()) {
+            throw new UnprocessableEntityHttpException('The AI editor is not configured on this server.');
+        }
+
+        try {
+            $result = $this->aiTemplateEditor->edit(
+                $input->message,
+                $input->template,
+                $input->theme,
+                $input->theme_variables,
+            );
+        } catch (AiEditException $e) {
+            throw new HttpException(502, $e->getMessage());
+        }
+
+        return $this->json([
+            'message' => $result->message,
+            'template' => $result->template,
+            'theme_variables' => $result->themeVariables ?: new \stdClass(),
         ]);
     }
 

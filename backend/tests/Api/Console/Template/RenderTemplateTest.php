@@ -2,6 +2,8 @@
 
 namespace App\Tests\Api\Console\Template;
 
+use App\Service\Template\Ai\AiEditResult;
+use App\Service\Template\Ai\AiTemplateEditor;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\NewsletterFactory;
 
@@ -133,5 +135,41 @@ class RenderTemplateTest extends WebTestCase
         $this->assertSame('classic', $themes[0]['slug']);
         $this->assertStringContainsString('<html', $themes[0]['template']);
         $this->assertSame('color_accent', $themes[0]['variables'][0]['name']);
+    }
+
+    public function test_ai_edit(): void
+    {
+        $editor = $this->createMock(AiTemplateEditor::class);
+        $editor->method('isConfigured')->willReturn(true);
+        $editor->expects($this->once())->method('edit')
+            ->with('make it red', '<p>x</p>', 'classic', ['color_accent' => '#111111'])
+            ->willReturn(new AiEditResult('Done', '<p>y</p>', ['color_accent' => '#ff0000']));
+        $this->container->set(AiTemplateEditor::class, $editor);
+
+        $response = $this->consoleApi(NewsletterFactory::createOne(), 'POST', '/templates/ai', [
+            'message' => 'make it red',
+            'template' => '<p>x</p>',
+            'theme' => 'classic',
+            'theme_variables' => ['color_accent' => '#111111'],
+        ]);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(
+            ['message' => 'Done', 'template' => '<p>y</p>', 'theme_variables' => ['color_accent' => '#ff0000']],
+            $this->getJson(),
+        );
+    }
+
+    public function test_ai_edit_not_configured(): void
+    {
+        $editor = $this->createMock(AiTemplateEditor::class);
+        $editor->method('isConfigured')->willReturn(false);
+        $this->container->set(AiTemplateEditor::class, $editor);
+
+        $response = $this->consoleApi(NewsletterFactory::createOne(), 'POST', '/templates/ai', [
+            'message' => 'hi', 'template' => '<p>x</p>', 'theme' => 'classic',
+        ]);
+
+        $this->assertSame(422, $response->getStatusCode());
     }
 }

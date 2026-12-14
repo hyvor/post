@@ -1,13 +1,5 @@
 <script lang="ts">
-	import {
-		Button,
-		Callout,
-		Loader,
-		TabNav,
-		TabNavItem,
-		confirm,
-		toast
-	} from '@hyvor/design/components';
+	import { Button, Loader, TabNav, TabNavItem, confirm, toast } from '@hyvor/design/components';
 	import IconPencil from '@hyvor/icons/IconPencil';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -17,6 +9,7 @@
 		updateTemplate
 	} from '../../../../(tools)/design/lib/actions/templateActions';
 	import CodemirrorEditor from '../../../lib/components/CodemirrorEditor/CodemirrorEditor.svelte';
+	import AiEditor, { type AiChatMessage } from './AiEditor.svelte';
 	import Configuration from './Configuration.svelte';
 	import Preview from './Preview.svelte';
 	import ThemePicker from './ThemePicker.svelte';
@@ -27,6 +20,8 @@
 	let loading = $state(true);
 	let editing = $state(false);
 	let saving = $state(false);
+	let aiLoading = $state(false);
+	let aiMessages = $state<AiChatMessage[]>([]);
 	let tab = $state<Tab>('theme');
 
 	let themes = $state<Theme[]>([]);
@@ -69,6 +64,7 @@
 
 	function startEditing() {
 		reset();
+		aiMessages = [];
 		tab = 'theme';
 		resetKey++;
 		editing = true;
@@ -78,6 +74,12 @@
 		template = savedTemplate;
 		theme = savedTheme;
 		values = { ...savedValues };
+		resetKey++;
+	}
+
+	function onAiResult(newTemplate: string, newValues: VariableValues) {
+		template = newTemplate;
+		values = { ...newValues };
 		resetKey++;
 	}
 
@@ -206,7 +208,7 @@
 	{:else}
 		<div class="editor">
 			<div class="left">
-				<div class="left-top">
+				<div class="left-top" class:locked={aiLoading}>
 					<TabNav>
 						<TabNavItem
 							name="theme"
@@ -231,6 +233,9 @@
 						</TabNavItem>
 						<TabNavItem name="ai" active={tab === 'ai'} onclick={() => (tab = 'ai')}>
 							AI Editor
+							{#snippet end()}
+								{#if aiLoading}<Loader size="small" />{/if}
+							{/snippet}
 						</TabNavItem>
 					</TabNav>
 				</div>
@@ -259,21 +264,30 @@
 							</div>
 						{/key}
 					{:else}
-						<Callout type="info">
-							The AI editor is coming soon. For now, pick a theme or edit the template
-							directly.
-						</Callout>
+						<AiEditor
+							{template}
+							{theme}
+							{values}
+							bind:messages={aiMessages}
+							bind:loading={aiLoading}
+							onresult={onAiResult}
+						/>
 					{/if}
 				</div>
 
-				<div class="left-bottom">
+				<div class="left-bottom" class:locked={aiLoading}>
 					<span class="status" class:dirty>
 						{dirty ? 'Unsaved changes' : 'No changes'}
 					</span>
-					<Button color="gray" variant="invisible" on:click={discard} disabled={saving}>
+					<Button
+						color="gray"
+						variant="invisible"
+						on:click={discard}
+						disabled={saving || aiLoading}
+					>
 						{dirty ? 'Discard' : 'Close'}
 					</Button>
-					<Button on:click={save} disabled={!dirty || saving}>
+					<Button on:click={save} disabled={!dirty || saving || aiLoading}>
 						{saving ? 'Saving...' : 'Save'}
 					</Button>
 				</div>
@@ -326,6 +340,10 @@
 		flex-direction: column;
 		border-right: 1px solid var(--border);
 		min-height: 0;
+	}
+	.locked {
+		pointer-events: none;
+		opacity: 0.5;
 	}
 	.left-top {
 		padding: 10px 20px 0;
