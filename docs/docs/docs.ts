@@ -60,6 +60,13 @@ export async function getSections(lang: string): Promise<NavSectionConfig[]> {
                 },
                 {
                     type: "page",
+                    slug: "sending-profiles",
+                    name: s.pages.sendingProfiles,
+                    description: s.descriptions.sendingProfiles,
+                    content: await getComponent("SendingProfiles"),
+                },
+                {
+                    type: "page",
                     slug: "import",
                     name: s.pages.import,
                     description: s.descriptions.import,

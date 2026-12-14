@@ -5,6 +5,8 @@ namespace App\Service\SendingProfile;
 use App\Entity\Newsletter;
 use App\Entity\SendingProfile;
 use App\Entity\Domain;
+use App\Entity\Issue;
+use Doctrine\DBAL\LockMode;
 use App\Repository\SendingProfileRepository;
 use App\Service\AppConfig;
 use App\Service\SendingProfile\Dto\UpdateSendingProfileDto;
@@ -16,6 +18,12 @@ use Symfony\Component\Mime\Email;
 class SendingProfileService
 {
     use ClockAwareTrait;
+
+    /**
+     * Max sending profiles per newsletter (including the system profile).
+     * The list endpoint is not paginated because of this limit.
+     */
+    public const MAX_SENDING_PROFILES = 100;
 
     public function __construct(
         private EntityManagerInterface   $em,
@@ -57,6 +65,45 @@ class SendingProfileService
         ?string    $brandUrl = null,
         bool       $system = false,
         bool       $flush = true,
+    ): SendingProfile
+    {
+        if ($system || !$flush) {
+            // the newsletter is being created, so there is nothing to limit or lock
+            return $this->buildSendingProfile(
+                $newsletter, $customDomain, $fromEmail, $fromName, $replyToEmail,
+                $brandName, $brandLogo, $brandUrl, $system, $flush,
+            );
+        }
+
+        return $this->em->wrapInTransaction(function () use (
+            $newsletter, $customDomain, $fromEmail, $fromName, $replyToEmail,
+            $brandName, $brandLogo, $brandUrl
+        ) {
+            // serialize concurrent creations of the same newsletter so the limit holds
+            $this->em->lock($newsletter, LockMode::PESSIMISTIC_WRITE);
+
+            if ($this->getSendingProfilesCount($newsletter) >= self::MAX_SENDING_PROFILES) {
+                throw new SendingProfileLimitException(self::MAX_SENDING_PROFILES);
+            }
+
+            return $this->buildSendingProfile(
+                $newsletter, $customDomain, $fromEmail, $fromName, $replyToEmail,
+                $brandName, $brandLogo, $brandUrl, false, true,
+            );
+        });
+    }
+
+    private function buildSendingProfile(
+        Newsletter $newsletter,
+        ?Domain    $customDomain,
+        string     $fromEmail,
+        ?string    $fromName,
+        ?string    $replyToEmail,
+        ?string    $brandName,
+        ?string    $brandLogo,
+        ?string    $brandUrl,
+        bool       $system,
+        bool       $flush,
     ): SendingProfile
     {
         $sendingProfile = new SendingProfile();
@@ -175,10 +222,23 @@ class SendingProfileService
 
     public function deleteSendingProfile(SendingProfile $sendingProfile): void
     {
+        $newsletter = $sendingProfile->getNewsletter();
+        $system = $this->getSystemSendingProfileOfNewsletter($newsletter);
+
+        // issues must always have a sending profile; fall back to the system one
+        $this->em->createQueryBuilder()
+            ->update(Issue::class, 'i')
+            ->set('i.sending_profile', ':system')
+            ->where('i.sending_profile = :profile')
+            ->setParameter('system', $system)
+            ->setParameter('profile', $sendingProfile)
+            ->getQuery()
+            ->execute();
+
         $this->em->remove($sendingProfile);
 
         if ($sendingProfile->getIsDefault()) {
-            $profiles = $this->getSendingProfiles($sendingProfile->getNewsletter());
+            $profiles = $this->getSendingProfiles($newsletter);
 
             foreach ($profiles as $profile) {
                 if ($profile->getId() !== $sendingProfile->getId()) {
@@ -191,6 +251,22 @@ class SendingProfileService
         }
 
         $this->em->flush();
+    }
+
+    /**
+     * Deletes all sending profiles that use the given domain.
+     * Called before the domain is deleted.
+     */
+    public function deleteSendingProfilesOfDomain(Domain $domain): void
+    {
+        $profiles = $this->sendingProfileRepository->findBy(['domain' => $domain], ['id' => 'ASC']);
+
+        foreach ($profiles as $profile) {
+            if ($profile->getIsSystem()) {
+                continue;
+            }
+            $this->deleteSendingProfile($profile);
+        }
     }
 
     public function setSendingProfileToEmail(Email $email, SendingProfile $sendingProfile): Email

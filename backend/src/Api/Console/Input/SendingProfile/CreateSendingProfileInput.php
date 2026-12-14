@@ -12,6 +12,12 @@ class CreateSendingProfileInput
     #[Assert\Email]
     public string $from_email;
 
+    /**
+     * ID of the domain of from_email. When not given, it is resolved from the from_email's domain.
+     */
+    #[Assert\Positive]
+    public ?int $domain_id = null;
+
     #[Assert\Length(max: 255)]
     #[Assert\Type('string')]
     public ?string $from_name;
