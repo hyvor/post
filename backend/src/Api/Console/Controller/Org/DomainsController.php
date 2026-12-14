@@ -16,6 +16,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -43,8 +44,14 @@ class DomainsController extends AbstractController
     #[Route('/domains', methods: 'GET')]
     #[OrgEndpoint]
     #[OA\Get(
-        description: 'Get all sending domains registered by the current organization.',
+        description: 'Get sending domains registered by the current organization. Supports searching by name and pagination. Results are ordered by domain name.',
         summary: 'Get domains of the current organization',
+        parameters: [
+            new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string'), description: 'Only domains containing this text'),
+            new OA\Parameter(name: 'verified', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'), description: 'Only domains that can be used to send emails (active)'),
+            new OA\Parameter(name: 'limit', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 25, maximum: 100)),
+            new OA\Parameter(name: 'offset', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 0)),
+        ],
     )]
     #[OA\Response(
         response: 200,
@@ -54,9 +61,19 @@ class DomainsController extends AbstractController
             items: new OA\Items(ref: new Model(type: DomainObject::class)),
         ),
     )]
-    public function list(ConsoleAuthResults $consoleAuth): JsonResponse
+    public function list(ConsoleAuthResults $consoleAuth, Request $request): JsonResponse
     {
-        $domains = $this->domainService->getDomainsByOrganizationId($consoleAuth->getOrganizationId());
+        $limit = min(max($request->query->getInt('limit', 25), 1), 100);
+        $offset = max($request->query->getInt('offset', 0), 0);
+        $search = $request->query->get('search');
+
+        $domains = $this->domainService->searchDomainsOfOrganization(
+            $consoleAuth->getOrganizationId(),
+            is_string($search) ? $search : null,
+            $request->query->getBoolean('verified'),
+            $limit,
+            $offset,
+        );
         return $this->json(array_map(fn(Domain $domain) => new DomainObject($domain), $domains));
     }
 

@@ -8,6 +8,7 @@ use App\Service\Domain\Dto\UpdateDomainDto;
 use App\Service\Integration\Relay\Exception\RelayApiException;
 use App\Service\Integration\Relay\RelayApiClient;
 use App\Service\NotificationMail\NotificationMailService;
+use App\Service\SendingProfile\SendingProfileService;
 use Doctrine\ORM\EntityManagerInterface;
 use Hyvor\Internal\Auth\AuthInterface;
 use Hyvor\Internal\Internationalization\StringsFactory;
@@ -28,7 +29,8 @@ class DomainService
         private readonly Environment    $mailTemplate,
         private readonly StringsFactory $stringsFactory,
         private RelayApiClient          $relayApiClient,
-        private AuthInterface           $auth
+        private AuthInterface           $auth,
+        private SendingProfileService   $sendingProfileService,
     )
     {
     }
@@ -49,6 +51,43 @@ class DomainService
     public function getDomainsByOrganizationId(int $organizationId): array
     {
         return $this->em->getRepository(Domain::class)->findBy(['organization_id' => $organizationId]);
+    }
+
+    /**
+     * @return Domain[]
+     */
+    public function searchDomainsOfOrganization(
+        int     $organizationId,
+        ?string $search = null,
+        bool    $verifiedOnly = false,
+        int     $limit = 25,
+        int     $offset = 0,
+    ): array
+    {
+        $qb = $this->em->getRepository(Domain::class)
+            ->createQueryBuilder('d')
+            ->where('d.organization_id = :organizationId')
+            ->setParameter('organizationId', $organizationId)
+            ->orderBy('d.domain', 'ASC')
+            ->addOrderBy('d.id', 'ASC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($verifiedOnly) {
+            $qb->andWhere('d.relay_status IN (:statuses)')
+                ->setParameter('statuses', [RelayDomainStatus::ACTIVE, RelayDomainStatus::WARNING]);
+        }
+
+        $search = $search !== null ? trim($search) : null;
+        if ($search !== null && $search !== '') {
+            $escaped = addcslashes(mb_strtolower($search), '%_\\');
+            $qb->andWhere('LOWER(d.domain) LIKE :search')
+                ->setParameter('search', '%' . $escaped . '%');
+        }
+
+        /** @var Domain[] $domains */
+        $domains = $qb->getQuery()->getResult();
+        return $domains;
     }
 
     /**
@@ -216,6 +255,8 @@ class DomainService
             throw new DeleteDomainException(previous: $e);
         }
         try {
+            // sending profiles of the domain cannot be used anymore
+            $this->sendingProfileService->deleteSendingProfilesOfDomain($domain);
             $this->em->remove($domain);
             $this->em->flush();
         } catch (\Exception $e) {

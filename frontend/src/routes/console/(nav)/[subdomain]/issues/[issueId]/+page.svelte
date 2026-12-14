@@ -40,25 +40,27 @@
 	});
 </script>
 
-<SingleBox>
-	<div class="wrap">
-		{#if loading}
-			<Loader full />
-		{:else if error}
-			<IconMessage error message={error} />
-		{:else if $currentIssueStore}
-			<div class="content">
-				{#if $currentIssueStore.status === 'draft'}
-					<DraftIssue {onStatusChange} />
-				{:else if $currentIssueStore.status === 'sending'}
-					<IssueSending {onStatusChange} />
-				{:else if $currentIssueStore.status === 'sent' || $currentIssueStore.status === 'failed'}
-					<SentIssue />
-				{/if}
-			</div>
-		{/if}
-	</div>
-</SingleBox>
+{#if !loading && !error && $currentIssueStore?.status === 'draft'}
+	<DraftIssue {onStatusChange} />
+{:else}
+	<SingleBox>
+		<div class="wrap">
+			{#if loading}
+				<Loader full />
+			{:else if error}
+				<IconMessage error message={error} />
+			{:else if $currentIssueStore}
+				<div class="content">
+					{#if $currentIssueStore.status === 'sending'}
+						<IssueSending {onStatusChange} />
+					{:else if $currentIssueStore.status === 'sent' || $currentIssueStore.status === 'failed'}
+						<SentIssue />
+					{/if}
+				</div>
+			{/if}
+		</div>
+	</SingleBox>
+{/if}
 
 <style>
 	.wrap {

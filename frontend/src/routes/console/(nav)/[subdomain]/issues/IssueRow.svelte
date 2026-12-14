@@ -43,7 +43,11 @@
 	}
 
 	/** rates (percentages) are compared with compliance thresholds (fractions) */
-	function level(value: number | null, warning: number, error: number): 'error' | 'warning' | null {
+	function level(
+		value: number | null,
+		warning: number,
+		error: number
+	): 'error' | 'warning' | null {
 		if (value === null) return null;
 		if (value / 100 >= error) return 'error';
 		if (value / 100 >= warning) return 'warning';
@@ -57,7 +61,11 @@
 		{
 			label: 'Bounced',
 			value: issue.bounce_rate,
-			level: level(issue.bounce_rate, compliance.bounce_rate_warning, compliance.bounce_rate_error)
+			level: level(
+				issue.bounce_rate,
+				compliance.bounce_rate_warning,
+				compliance.bounce_rate_error
+			)
 		},
 		{ label: 'Unsub.', value: issue.unsubscribe_rate, level: null },
 		{
@@ -128,7 +136,7 @@
 	<div class="actions">
 		<Dropdown bind:show={menuOpen} align="end" width={180}>
 			{#snippet trigger()}
-				<IconButton variant="invisible" size="small" color="gray">
+				<IconButton variant="invisible" size="small" color="input">
 					<IconThreeDots size={16} />
 				</IconButton>
 			{/snippet}

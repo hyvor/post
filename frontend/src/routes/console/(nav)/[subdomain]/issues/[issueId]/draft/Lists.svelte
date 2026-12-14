@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { Checkbox, Loader, SplitControl, Validation } from '@hyvor/design/components';
-	import { getI18n } from '../../../../../../lib/i18n';
+	import { Checkbox, Loader, Validation } from '@hyvor/design/components';
+	import { getI18n } from '../../../../../lib/i18n';
 	import {
 		draftErrorsStore,
 		draftIssueEditingStore,
 		draftSendableSubscribersCountStore
-	} from '../draftStore';
-	import { debouncedUpdateDraftIssue } from '../draftActions';
-	import { listStore } from '../../../../../../lib/stores/newsletterStore';
+	} from './draftStore';
+	import { debouncedUpdateDraftIssue } from './draftActions';
+	import { listStore } from '../../../../../lib/stores/newsletterStore';
 
 	const I18n = getI18n();
 
@@ -37,7 +37,7 @@
 	}
 </script>
 
-<SplitControl label={I18n.t('console.issues.draft.lists')}>
+<div class="lists">
 	{#each $listStore as list (list.id)}
 		<div class="list">
 			<Checkbox checked={currentLists.includes(list.id)} on:change={() => onChange(list.id)}>
@@ -69,7 +69,7 @@
 			{/if}
 		</div>
 	{/if}
-</SplitControl>
+</div>
 
 <style>
 	.list {

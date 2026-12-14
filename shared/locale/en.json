@@ -115,6 +115,14 @@
                     "message": "You have reached your sending limit of {currentLimit} emails and this issue would exceed the limit by {exceedAmount} emails. Please upgrade your plan to send to more subscribers.",
                     "upgrade": "Upgrade"
                 },
+                "header": {
+                    "back": "Back",
+                    "sendAs": "Send as",
+                    "sendTest": "Send Test",
+                    "sendTestTooltip": "Verify before sending by sending a test issue to yourself",
+                    "readyToSend": "Ready to Send?",
+                    "readyToSendTooltip": "You will be asked to confirm before the issue is sent"
+                },
                 "sendingProfile": {
                     "title": "Sending Profile",
                     "system": "This is the system profile.",
@@ -147,9 +155,19 @@
                 },
                 "subscriptionBeforeSending": "You must have a valid subscription to send issues.",
                 "sendIssue": {
-                    "title": "Send Issue Confirmation",
+                    "title": "Send Issue",
                     "content": "You are about to send this newsletter issue. Are you sure you want to send this? Please double-check everything before sending as you cannot undo this action.",
-                    "confirmText": "Yes, send it",
+                    "confirmText": "Send now",
+                    "summary": {
+                        "title": "Summary",
+                        "subject": "Subject",
+                        "from": "From",
+                        "replyTo": "Reply-to",
+                        "lists": "Lists",
+                        "recipients": "Recipients",
+                        "recipientsValue": "{count} {count, plural, one {subscriber} other {subscribers}}",
+                        "noSubject": "No subject"
+                    },
                     "success": "Newsletter sent successfully",
                     "failed": "Failed to send newsletter",
                     "validate": {

@@ -4,6 +4,10 @@ namespace App\Tests\Api\Console\Domain;
 
 use App\Api\Console\Controller\Org\DomainsController;
 use App\Entity\Domain;
+use App\Entity\Issue;
+use App\Entity\SendingProfile;
+use App\Tests\Factory\IssueFactory;
+use App\Tests\Factory\SendingProfileFactory;
 use App\Service\Domain\DomainService;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\DomainFactory;
@@ -50,6 +54,38 @@ class DeleteDomainTest extends WebTestCase
         $repository = $this->em->getRepository(Domain::class);
         $find = $repository->find($domain_id);
         $this->assertNull($find);
+    }
+
+    public function testDeleteDomainDeletesSendingProfiles(): void
+    {
+        $this->mockDeleteDomainEntity();
+        $newsletter = NewsletterFactory::createOne(['organization_id' => 1]);
+        $domain = DomainFactory::createOne(['domain' => 'hyvor.com', 'organization_id' => 1]);
+
+        $system = SendingProfileFactory::createOne(['newsletter' => $newsletter, 'is_system' => true]);
+        $profile = SendingProfileFactory::createOne([
+            'newsletter' => $newsletter,
+            'domain' => $domain,
+            'is_default' => true,
+        ]);
+        $issue = IssueFactory::createOne(['newsletter' => $newsletter, 'sending_profile' => $profile]);
+        $profileId = $profile->getId();
+
+        $response = $this->consoleApi($newsletter, 'DELETE', '/domains/' . $domain->getId(), useSession: true);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(SendingProfile::class)->find($profileId));
+
+        // the issue falls back to the system profile
+        $issue = $this->em->getRepository(Issue::class)->find($issue->getId());
+        $this->assertNotNull($issue);
+        $this->assertSame($system->getId(), $issue->getSendingProfile()->getId());
+
+        // the system profile becomes the default
+        $systemDb = $this->em->getRepository(SendingProfile::class)->find($system->getId());
+        $this->assertNotNull($systemDb);
+        $this->assertTrue($systemDb->getIsDefault());
     }
 
     public function testDeleteDomainNotFound(): void

@@ -652,6 +652,7 @@ type Response = SendingProfile[]
 ```ts
 type Request = {
     from_email: string;
+    domain_id?: number; // ID of the domain of from_email. Looked up from from_email when not given
     from_name?: string | null;
     reply_to_email?: string | null;
     brand_name?: string | null;
@@ -661,6 +662,8 @@ type Request = {
 type Response = SendingProfile
 ```
 
+The domain of `from_email` must be a verified domain. A newsletter can have at most 100 sending profiles.
+
 <h4 id="update-sending-profile">Update a sending profile</h4>
 
 `PATCH /sending-profiles/{id}`
@@ -668,6 +671,7 @@ type Response = SendingProfile
 ```ts
 type Request = {
     from_email?: string;
+    domain_id?: number;
     from_name?: string | null;
     reply_to_email?: string | null;
     brand_name?: string | null;
@@ -728,9 +732,21 @@ type Response = Template
 
 `POST /templates/render`
 
+Renders sample content by default. Pass `issue_id` to render an issue, and `sending_profile` to preview a sending profile without saving it.
+
 ```ts
 type Request = {
-    template?: string | null;
+    template?: string | null; // defaults to the newsletter's template
+    issue_id?: number | null;
+    sample_content?: 'default_style' | 'simple'; // used when issue_id is not set. default: default_style
+    sending_profile?: {
+        from_email?: string;
+        from_name?: string | null;
+        reply_to_email?: string | null;
+        brand_name?: string | null;
+        brand_logo?: string | null;
+        brand_url?: string | null;
+    } | null;
 }
 type Response = {
     html: string;
@@ -1109,6 +1125,7 @@ interface SubscriberMetadataDefinition {
 interface SendingProfile {
     id: number;
     created_at: number; // unix timestamp
+    domain_id: number | null; // null for the system profile
     from_email: string;
     from_name: string | null;
     reply_to_email: string | null;
