@@ -1,0 +1,52 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
+<style>
+body { margin: 0; padding: 30px 12px; background: {{ color_background }}; color: {{ color_black }}; font-family: {{ font_family | raw }}; font-size: 16px; line-height: 1.6; }
+.canvas { width: 620px; max-width: 100%; margin: auto; }
+table.shapes { width: 100%; border-collapse: collapse; }
+table.shapes td { vertical-align: bottom; padding: 0; }
+.circle { width: 150px; height: 150px; border-radius: 50%; background: {{ color_red }}; }
+.square { width: 96px; height: 96px; background: {{ color_blue }}; margin-left: -26px; }
+.triangle { width: 0; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-bottom: 104px solid {{ color_yellow }}; }
+.bar { height: 14px; background: {{ color_black }}; margin: 0 0 0; }
+.brand { padding: 14px 0 0; font-size: 13px; font-weight: bold; letter-spacing: .3em; text-transform: lowercase; }
+.brand a { color: inherit; text-decoration: none; }
+.brand img { max-height: 22px; width: auto; vertical-align: middle; margin-right: 10px; }
+h1.title { margin: 26px 0 30px; font-size: 3rem; line-height: 1; font-weight: bold; letter-spacing: -.03em; text-transform: {{ title_case }}; }
+h1.title span { color: {{ color_red }}; }
+{% include 'newsletter/themes/_content.css.twig' with {accent: color_blue, accent_text: '#ffffff', heading_weight: 'bold', button_radius: '0', code_radius: '0'} %}
+.content a { color: {{ color_red }}; }
+.content h2:before { content: ''; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: {{ color_red }}; margin-right: 10px; }
+.content h3:before { content: ''; display: inline-block; width: .6em; height: .6em; background: {{ color_blue }}; margin-right: 10px; }
+.content a.button { color: #ffffff; padding: 14px 28px; text-transform: lowercase; letter-spacing: .08em; border-left: 14px solid {{ color_red }}; }
+.content blockquote { border-left: 0; background: {{ color_yellow }}; padding: 20px 24px; font-size: 1.2em; font-weight: bold; }
+.content figure img { border-bottom: 10px solid {{ color_black }}; }
+.content hr { height: 6px; opacity: 1; background: {{ color_black }}; width: 30%; }
+.content div.callout { border-radius: 0; border-left: 8px solid {{ color_blue }}; }
+.content ul { list-style: square; }
+.content li::marker { color: {{ color_red }}; }
+.content :not(pre) code { border-radius: 0; }
+.end table { width: 100%; border-collapse: collapse; margin-top: 26px; }
+.end td { height: 14px; padding: 0; }
+</style>
+</head>
+<body>
+<div class="canvas">
+    <table class="shapes" role="presentation"><tr>
+        <td style="width:150px;"><div class="circle">&nbsp;</div></td>
+        <td style="width:110px;"><div class="square">&nbsp;</div></td>
+        <td style="text-align:right;"><div class="triangle" style="display:inline-block;"></div></td>
+    </tr></table>
+    <div class="bar">&nbsp;</div>
+    <div class="brand"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}{{ name }}</a></div>
+    <h1 class="title">{{ subject }}<span>.</span></h1>
+    <div class="content">{{ content | raw }}</div>
+    <div class="end"><table role="presentation"><tr><td style="background:{{ color_red }}; width:50%;"></td><td style="background:{{ color_yellow }}; width:20%;"></td><td style="background:{{ color_blue }};"></td></tr></table></div>
+    {% include 'newsletter/themes/_footer.html.twig' %}
+</div>
+</body>
+</html>
+{% endapply %}

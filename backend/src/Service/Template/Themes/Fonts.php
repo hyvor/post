@@ -17,5 +17,6 @@ final class Fonts
     public const string GEORGIA = 'Georgia, Times, serif';
     public const string TIMES = "'Times New Roman', Times, serif";
     public const string PALATINO = "Palatino, 'Palatino Linotype', 'Book Antiqua', serif";
+    public const string TREBUCHET = "'Trebuchet MS', Helvetica, sans-serif";
     public const string COURIER = "'Courier New', Courier, monospace";
 }

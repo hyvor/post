@@ -1,0 +1,47 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
+<style>
+body { margin: 0; padding: 0; background: {{ color_paper }}; color: {{ color_ink_b }}; font-family: {{ font_family | raw }}; font-size: 16px; line-height: 1.6; }
+.zine { width: 640px; max-width: 100%; margin: auto; padding: 0 0 10px; }
+.dots { background-color: {{ color_paper }}; background-image: radial-gradient({{ color_ink_a }} 28%, transparent 30%); background-size: 12px 12px; height: 46px; }
+.head { padding: 0 28px; }
+.sticker { display: inline-block; background: {{ color_ink_a }}; color: {{ color_ink_b }}; padding: 8px 16px; font-weight: bold; text-transform: uppercase; letter-spacing: .12em; font-size: 13px; transform: {{ tilt_a }}; margin: -18px 0 0; }
+.sticker a { color: inherit; text-decoration: none; }
+.sticker img { max-height: 22px; width: auto; vertical-align: middle; margin-right: 8px; }
+.issue { float: right; margin-top: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; border: 2px solid {{ color_ink_b }}; border-radius: 50%; width: 62px; height: 62px; text-align: center; line-height: 1.15; padding-top: 14px; box-sizing: border-box; transform: {{ tilt_b }}; }
+h1.title { margin: 30px 0 10px; font-size: 3rem; line-height: .98; text-transform: uppercase; font-weight: 900; letter-spacing: -.02em; color: {{ color_ink_b }}; text-shadow: {{ misregister }} {{ misregister }} 0 {{ color_ink_a }}; }
+.underline { height: 8px; width: 120px; background: {{ color_ink_a }}; margin: 18px 0 30px; }
+.content { padding: 0 28px; }
+{% include 'newsletter/themes/_content.css.twig' with {accent: color_ink_b, accent_text: color_ink_b, heading_weight: '900', button_radius: '0', code_radius: '0'} %}
+.content h1, .content h2, .content h3 { text-transform: uppercase; text-shadow: 2px 2px 0 {{ color_ink_a }}; }
+.content a { text-decoration-color: {{ color_ink_a }}; text-decoration-thickness: 3px; }
+.content a.button { background: {{ color_ink_a }}; color: {{ color_ink_b }}; box-shadow: {{ misregister }} {{ misregister }} 0 {{ color_ink_b }}; text-transform: uppercase; letter-spacing: .1em; font-weight: 900; padding: 12px 24px; }
+.content blockquote { border-left: 0; background: {{ color_ink_a }}; color: {{ color_ink_b }}; font-weight: bold; font-size: 1.2em; padding: 18px 22px; transform: {{ tilt_b }}; margin: 10px 6px 26px; }
+.content figure img { border: 3px solid {{ color_ink_b }}; box-shadow: {{ misregister }} {{ misregister }} 0 {{ color_ink_a }}; }
+.content hr { height: 4px; background: {{ color_ink_a }}; opacity: 1; }
+.content :not(pre) code { background: {{ color_ink_a }}; color: {{ color_ink_b }}; border-radius: 0; }
+.content pre code { background: none; border: 2px dashed {{ color_ink_b }}; color: {{ color_ink_b }}; }
+.content div.callout { border-radius: 0; border: 2px solid {{ color_ink_b }}; }
+.content ul { list-style: square; }
+.content li::marker { color: {{ color_ink_a }}; }
+.foot { margin-top: 34px; }
+</style>
+</head>
+<body>
+<div class="zine">
+    <div class="dots">&nbsp;</div>
+    <div class="head">
+        <div class="issue">No.<br><strong>{{ 'now' | date('n') }}</strong></div>
+        <div class="sticker"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}{{ name }}</a></div>
+        <h1 class="title">{{ subject }}</h1>
+        <div class="underline">&nbsp;</div>
+    </div>
+    <div class="content">{{ content | raw }}</div>
+    <div class="foot"><div class="dots" style="height:18px;">&nbsp;</div>{% include 'newsletter/themes/_footer.html.twig' %}</div>
+</div>
+</body>
+</html>
+{% endapply %}

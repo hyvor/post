@@ -35,6 +35,11 @@ class ThemeService
             new Themes\BrutalistTheme(),
             new Themes\SwissTheme(),
             new Themes\ReceiptTheme(),
+            new Themes\RisoTheme(),
+            new Themes\BlueprintTheme(),
+            new Themes\SynthwaveTheme(),
+            new Themes\BauhausTheme(),
+            new Themes\JournalTheme(),
         ];
     }
 
