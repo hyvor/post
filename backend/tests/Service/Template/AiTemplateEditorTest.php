@@ -62,16 +62,16 @@ class AiTemplateEditorTest extends KernelTestCase
     {
         $editor = $this->editor(json_encode([
             'message' => 'Done',
-            'line_edits' => [['start_line' => 1, 'end_line' => 1, 'new_text' => '<h1 style="color:{{ color_accent }}">{{ subject }}</h1>']],
-            'variables' => ['color_accent' => '#ff0000', 'box_radius' => 5, 'font_size' => 999, 'color_box' => '#000000', 'font_weight' => null],
+            'line_edits' => [['start_line' => 1, 'end_line' => 1, 'new_text' => '<h1 style="color:{{ color_moon }}">{{ subject }}</h1>']],
+            'variables' => ['color_moon' => '#ff0000', 'glow' => 5, 'content_width' => 999, 'color_box' => '#000000', 'font_body' => null],
         ], JSON_THROW_ON_ERROR));
 
-        $result = $editor->edit('make it red', "<h1>{{ subject }}</h1>\n{{ content | raw }}", 'midnight', ['font_weight' => 'bold']);
+        $result = $editor->edit('make it red', "<h1>{{ subject }}</h1>\n{{ content | raw }}", 'midnight', ['font_body' => 'Arial']);
 
         $this->assertSame('Done', $result->message);
-        $this->assertSame("<h1 style=\"color:{{ color_accent }}\">{{ subject }}</h1>\n{{ content | raw }}", $result->template);
-        // font_size 999 (out of range) and color_box (not a midnight variable) are ignored, font_weight is reset
-        $this->assertSame(['color_accent' => '#ff0000', 'box_radius' => 5], $result->themeVariables);
+        $this->assertSame("<h1 style=\"color:{{ color_moon }}\">{{ subject }}</h1>\n{{ content | raw }}", $result->template);
+        // content_width 999 (out of range) and color_box (not a midnight variable) are ignored, font_body is reset
+        $this->assertSame(['color_moon' => '#ff0000', 'glow' => 5], $result->themeVariables);
     }
 
     public function test_retries_when_template_does_not_render(): void

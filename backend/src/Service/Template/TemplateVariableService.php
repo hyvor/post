@@ -8,7 +8,6 @@ use App\Entity\Send;
 use App\Entity\SendingProfile;
 use App\Service\Content\ContentService;
 use App\Service\Content\CustomHtmlTwigProcessor;
-use App\Service\Newsletter\NewsletterDefaults;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\SendingProfile\SendingProfileService;
 use Hyvor\Internal\Util\Crypt\Encryption;
@@ -25,17 +24,14 @@ class TemplateVariableService
     }
 
     /**
-     * Only the design variables of the newsletter's theme (no sending profile lookups)
+     * Colors and fonts of the newsletter's theme, for the public archive (see Theme::palette)
+     *
+     * @return array<string, string>
      */
-    public function designVariablesFromNewsletter(Newsletter $newsletter): TemplateVariables
+    public function paletteFromNewsletter(Newsletter $newsletter): array
     {
-        $variables = new TemplateVariables();
-        $this->applyTheme(
-            $variables,
-            $this->themeService->getOrDefault($newsletter->getTheme()),
-            $newsletter->getThemeVariables()
-        );
-        return $variables;
+        $theme = $this->themeService->getOrDefault($newsletter->getTheme());
+        return $theme->palette($this->themeService->resolve($theme, $newsletter->getThemeVariables()));
     }
 
     public function variablesFromNewsletter(Newsletter $newsletter): TemplateVariables
@@ -73,17 +69,14 @@ class TemplateVariableService
     }
 
     /**
-     * Applies the values of a theme's variables (stored values over the theme's defaults).
+     * Sets the values of a theme's variables (stored values over the theme's defaults).
+     * Values of any previously applied theme are replaced.
      *
      * @param array<string, mixed> $stored
      */
     public function applyTheme(TemplateVariables $variables, Theme $theme, array $stored): void
     {
-        foreach ($this->themeService->resolve($theme, $stored) as $name => $value) {
-            if (property_exists($variables, $name)) {
-                $variables->{$name} = $value;
-            }
-        }
+        $variables->setThemeValues($this->themeService->resolve($theme, $stored));
     }
 
     public function variablesFromIssue(Issue $issue): TemplateVariables

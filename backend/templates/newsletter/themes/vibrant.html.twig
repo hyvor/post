@@ -4,14 +4,14 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
 <style>
-body { margin: 0; padding: 0; font-family: {{ font_family | raw }}; font-weight: {{ font_weight }}; line-height: {{ font_line_height }}; font-size: {{ font_size }}; background: {{ color_background }}; color: {{ color_background_text }}; }
-.hero { background: {{ color_accent }}; color: {{ color_accent_text }}; padding: 36px 20px 80px; text-align: center; }
+body { margin: 0; padding: 0; font-family: {{ font_family | raw }}; line-height: 1.6; font-size: {{ font_size }}; background: {{ color_background }}; color: {{ color_text }}; }
+.hero { background: {{ color_hero }}; color: {{ color_hero_text }}; padding: 36px 20px 80px; text-align: center; }
 .hero a { color: inherit; text-decoration: none; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
 .hero img { max-height: 34px; width: auto; }
 .hero h1 { margin: 22px auto 0; max-width: 520px; font-size: 2.3rem; line-height: 1.15; font-weight: 800; }
-.sheet { width: 600px; max-width: calc(100% - 24px); margin: -48px auto 0; background: {{ color_box }}; color: {{ color_box_text }}; border-radius: {{ box_radius }}; box-shadow: {{ box_shadow }}; border: {{ box_border }}; }
+.sheet { width: 600px; max-width: calc(100% - 24px); margin: -48px auto 0; background: {{ color_sheet }}; color: {{ color_text }}; border-radius: {{ sheet_radius }}; box-shadow: {{ sheet_shadow }}; }
 .sheet .content { padding: 32px 35px 14px; }
-{% include 'newsletter/themes/_content.css.twig' with {button_radius: '999px', code_radius: '14px'} %}
+{% include 'newsletter/themes/_content.css.twig' with {accent: color_hero, accent_text: color_hero_text, heading_weight: '800', button_radius: '999px', code_radius: '14px'} %}
 .content blockquote { background: rgba(135,131,120,.12); border-radius: 12px; border-left-width: 6px; }
 .content div.callout { border-radius: 14px; }
 .content a.button { box-shadow: 0 4px 0 rgba(0,0,0,.2); }

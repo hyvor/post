@@ -2,31 +2,43 @@
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ direction }}">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="dark"><title>{{ subject }}</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<title>{{ subject }}</title>
 <style>
-body { margin: 0; padding: 32px 8px; font-family: {{ font_family | raw }}; font-weight: {{ font_weight }}; line-height: {{ font_line_height }}; font-size: {{ font_size }}; background: #0b0d12; color: #9aa3b2; }
-.card { width: 620px; max-width: 100%; margin: auto; background: #151922; color: #e6e9ef; border: 1px solid #262c3a; border-radius: {{ box_radius }}; }
-.top { padding: 26px 35px 0; }
-.top a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.top img { max-height: 26px; width: auto; }
-.accent-bar { height: 3px; width: 56px; background: {{ color_accent }}; margin: 18px 35px 0; border-radius: 2px; }
-.inner { padding: 20px 35px 14px; }
-.inner h1.title { font-size: 1.9rem; margin: 0 0 22px; color: #fff; font-weight: {{ font_weight_heading }}; }
-{% include 'newsletter/themes/_content.css.twig' with {code_radius: '8px', button_radius: '999px'} %}
-.content a { color: {{ color_accent }}; filter: brightness(1.4); }
-.content a.button { filter: none; }
-.content :not(pre) code { background: #232938; color: #ffb4a2; }
-.content pre code { background: #0b0d12; color: #d6deeb; border: 1px solid #262c3a; }
-.content div.callout { background: #1d2230; }
+body { margin: 0; padding: 0; background: {{ color_sky }}; color: {{ color_text }}; font-family: {{ font_body | raw }}; font-size: 16px; line-height: 1.75; }
+.sky { background: {{ color_sky }}; padding: 56px 20px 24px; }
+.column { max-width: {{ content_width }}; margin: 0 auto; }
+.stars { text-align: center; color: {{ color_text }}; opacity: .45; font-size: 11px; letter-spacing: 1.4em; margin: 0 0 30px; }
+.moon { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: {{ color_moon }}; box-shadow: 0 0 {{ glow }} {{ color_moon }}; text-align: center; }
+.moon img { width: 56px; height: 56px; border-radius: 50%; display: block; }
+.name { text-align: center; margin: 22px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .35em; }
+.name a { color: {{ color_text }}; text-decoration: none; }
+h1.title { text-align: center; margin: 26px 0 0; font-family: {{ font_title | raw }}; font-weight: normal; font-size: 2.6rem; line-height: 1.15; color: {{ color_title }}; text-shadow: 0 0 {{ glow }} {{ color_moon }}; }
+.divider { text-align: center; color: {{ color_moon }}; font-size: 20px; letter-spacing: .8em; margin: 34px 0 30px; }
+{% include 'newsletter/themes/_content.css.twig' with {accent: color_moon, accent_text: color_sky, heading_weight: 'normal', heading_font: font_title, button_radius: '999px', code_radius: '10px'} %}
+.content h1, .content h2, .content h3, .content h4, .content h5, .content h6 { color: {{ color_title }}; }
+.content a.button { background: transparent; color: {{ color_moon }}; border: 1px solid {{ color_moon }}; padding: 10px 28px; letter-spacing: .06em; }
+.content blockquote { border-left: 0; text-align: center; font-family: {{ font_title | raw }}; font-style: italic; font-size: 1.25em; color: {{ color_title }}; padding: 4px 20px; }
+.content :not(pre) code { background: rgba(255,255,255,.08); color: {{ color_title }}; }
+.content pre code { background: rgba(0,0,0,.35); color: {{ color_title }}; border: 1px solid rgba(255,255,255,.08); }
+.content div.callout { background: rgba(255,255,255,.06); }
+.content hr { background-color: {{ color_moon }}; opacity: .4; }
+.ground { max-width: {{ content_width }}; margin: 30px auto 0; border-top: 1px solid rgba(255,255,255,.12); color: {{ color_text }}; }
 </style>
 </head>
 <body>
-<div class="card">
-    <div class="top"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}<span>{{ name }}</span></a></div>
-    <div class="accent-bar"></div>
-    <div class="inner"><h1 class="title">{{ subject }}</h1><div class="content">{{ content | raw }}</div></div>
+<div class="sky">
+    <div class="column">
+        <div class="stars">&#10022; &middot; &#10023; &middot; &#10022;</div>
+        <a href="{{ brand_url }}" target="_blank" style="text-decoration:none;"><div class="moon">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}</div></a>
+        <div class="name"><a href="{{ brand_url }}" target="_blank">{{ name }}</a></div>
+        <h1 class="title">{{ subject }}</h1>
+        <div class="divider">&middot;&middot;&middot;</div>
+        <div class="content">{{ content | raw }}</div>
+    </div>
+    <div class="ground">{% include 'newsletter/themes/_footer.html.twig' %}</div>
 </div>
-<div style="color:#9aa3b2; width:620px; max-width:100%; margin:auto;">{% include 'newsletter/themes/_footer.html.twig' %}</div>
 </body>
 </html>
 {% endapply %}

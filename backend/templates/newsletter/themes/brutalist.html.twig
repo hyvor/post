@@ -1,0 +1,41 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
+<style>
+body { margin: 0; padding: 30px 12px 20px; background: {{ color_background }}; color: {{ color_ink }}; font-family: {{ font_family | raw }}; font-size: 16px; line-height: 1.6; }
+.wrap { width: 620px; max-width: 100%; margin: auto; }
+.label { display: inline-block; background: {{ color_ink }}; color: {{ color_card }}; padding: 6px 12px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; }
+.label a { color: inherit; text-decoration: none; }
+.label img { max-height: 18px; width: auto; vertical-align: middle; margin-right: 8px; background: {{ color_card }}; }
+.card { background: {{ color_card }}; border: {{ border }}; box-shadow: {{ shadow }}; margin: 0 0 30px; }
+.head { padding: 26px 30px 22px; border-bottom: {{ border }}; }
+h1.title { margin: 0; font-size: 2.5rem; line-height: 1.05; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+h1.title span { background: {{ color_highlight }}; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.content { padding: 26px 30px 10px; }
+{% include 'newsletter/themes/_content.css.twig' with {accent: color_highlight, accent_text: color_ink, heading_weight: '900', button_radius: '0', code_radius: '0'} %}
+.content h2, .content h3 { text-transform: uppercase; }
+.content a { color: {{ color_ink }}; text-decoration-color: {{ color_highlight }}; text-decoration-thickness: 3px; }
+.content a.button { border: {{ border }}; box-shadow: 4px 4px 0 {{ color_ink }}; text-transform: uppercase; font-weight: 900; letter-spacing: .06em; padding: 12px 24px; }
+.content blockquote { border: {{ border }}; background: {{ color_background }}; font-weight: bold; font-size: 1.1em; padding: 16px 20px; }
+.content :not(pre) code { background: {{ color_ink }}; color: {{ color_card }}; border-radius: 0; }
+.content pre code { background: {{ color_ink }}; color: {{ color_card }}; }
+.content div.callout { border: {{ border }}; border-radius: 0; background: {{ color_card }}; }
+.content hr { height: {{ border_width }}; background: {{ color_ink }}; opacity: 1; }
+.content figure img { border: {{ border }}; }
+.foot { border: {{ border }}; background: {{ color_card }}; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="label"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}{{ name }}</a></div>
+    <div class="card">
+        <div class="head"><h1 class="title"><span>{{ subject }}</span></h1></div>
+        <div class="content">{{ content | raw }}</div>
+    </div>
+    <div class="foot">{% include 'newsletter/themes/_footer.html.twig' %}</div>
+</div>
+</body>
+</html>
+{% endapply %}

@@ -5,6 +5,7 @@ namespace App\Service\Template\Ai;
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\TemplateRenderException;
 use App\Service\Template\TemplateVariables;
+use App\Service\Template\Theme;
 use App\Service\Template\ThemeService;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
@@ -44,7 +45,7 @@ class AiTemplateEditor
         $theme = $this->themeService->getOrDefault($themeSlug);
         $values = $this->themeService->sanitize($theme, $values);
 
-        $messages = new MessageBag(Message::forSystem($this->systemPrompt($theme->name, json_encode($theme->variables, JSON_THROW_ON_ERROR))));
+        $messages = new MessageBag(Message::forSystem($this->systemPrompt($theme)));
 
         $workingTemplate = $template;
         $workingValues = $values;
@@ -62,7 +63,6 @@ class AiTemplateEditor
             try {
                 $text = $this->platform->invoke($this->model ?: 'gpt-4.1', $messages)->asText();
             } catch (\Throwable $e) {
-                dd($e);
                 throw new AiEditException('The AI request failed: ' . $e->getMessage(), previous: $e);
             }
             $messages->add(Message::ofAssistant($text));
@@ -78,7 +78,9 @@ class AiTemplateEditor
             }
 
             try {
-                $this->renderer->render($candidate, new TemplateVariables());
+                $check = new TemplateVariables();
+                $check->setThemeValues($this->themeService->resolve($theme, $values));
+                $this->renderer->render($candidate, $check);
             } catch (TemplateRenderException $e) {
                 $workingTemplate = $candidate;
                 $error = $e->getMessage();
@@ -160,8 +162,11 @@ class AiTemplateEditor
         ];
     }
 
-    private function systemPrompt(string $themeName, string $variablesJson): string
+    private function systemPrompt(Theme $theme): string
     {
+        $themeName = $theme->name;
+        $variablesJson = json_encode($theme->variables, JSON_THROW_ON_ERROR);
+        $exampleVariable = $theme->variables[0]->name ?? 'variable_name';
         $twigVariables = implode(', ', array_keys(get_object_vars(new TemplateVariables())));
 
         return <<<PROMPT
@@ -172,7 +177,8 @@ You edit the HTML email template (Twig) of a newsletter and the values of its th
 - It is a Twig template that renders a full HTML email.
 - Available Twig variables: $twigVariables.
   `content` is the newsletter body HTML (use `{{ content | raw }}`). Keep `{{ content | raw }}`, the unsubscribe link, and the footer.
-- Theme variables (listed below) are also Twig variables with the same name, for example `{{ color_accent }}`.
+- Theme variables (listed below) are also Twig variables with the same name, for example `{{ $exampleVariable }}`.
+  Each theme defines its own variables: only the ones listed below exist.
   Prefer using them over hard-coded values, so the user can still tweak the design from the settings.
 - Email clients are limited: use table-safe, inline-friendly CSS. No JavaScript, no external CSS, no CSS variables.
 - The template may be wrapped in `{% apply inline_css %}...{% endapply %}`. Keep that if present.
@@ -186,7 +192,7 @@ Respond with ONLY a JSON object (no markdown, no code fence):
 {
   "message": "a short, friendly explanation of what you did (or an answer, if the user only asked a question)",
   "line_edits": [{"start_line": 1, "end_line": 1, "new_text": "replacement text"}],
-  "variables": {"color_accent": "#ff0000"}
+  "variables": {"$exampleVariable": "new value"}
 }
 
 Rules for line_edits:

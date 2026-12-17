@@ -45,7 +45,7 @@ class HtmlTemplateRenderer
     {
         try {
             $twigTemplate = $this->twig->createTemplate($template);
-            return $twigTemplate->render((array)$variables);
+            return $twigTemplate->render($variables->toTwigContext());
         } catch (TwigError $e) {
             throw new TemplateRenderException($e->getRawMessage());
         }

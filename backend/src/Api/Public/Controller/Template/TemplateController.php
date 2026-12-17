@@ -8,6 +8,7 @@ use App\Service\Content\ContentService;
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\TemplateService;
 use App\Service\Template\TemplateVariables;
+use App\Service\Template\ThemeService;
 use Hyvor\Internal\Http\Exceptions\HttpException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,7 +20,8 @@ class TemplateController extends AbstractController
     public function __construct(
         private HtmlTemplateRenderer $renderer,
         private TemplateService $templateService,
-        private ContentService $contentService
+        private ContentService $contentService,
+        private ThemeService $themeService,
     ) {
     }
 
@@ -35,11 +37,16 @@ class TemplateController extends AbstractController
             throw new HttpException('Invalid template variables');
         }
 
+        // known template variables are set directly, the rest are theme variables
+        $themeValues = [];
         foreach ($variablesInput as $key => $value) {
-            if (property_exists($variables, $key)) {
+            if (property_exists($variables, (string)$key)) {
                 $variables->$key = $value;
+            } elseif (is_scalar($value)) {
+                $themeValues[(string)$key] = (string)$value;
             }
         }
+        $variables->setThemeValues($themeValues);
 
         $html = $this->renderer->render($input->template, $variables);
 
@@ -51,10 +58,11 @@ class TemplateController extends AbstractController
     {
         $rawTemplate = $this->templateService->readDefaultTemplate();
         $defaults = new TemplateVariables();
+        $theme = $this->themeService->getOrDefault(ThemeService::DEFAULT_THEME);
 
         return new JsonResponse([
             'template' => $rawTemplate,
-            'variables' => $defaults,
+            'variables' => [...get_object_vars($defaults), ...$this->themeService->resolve($theme, [])],
         ]);
     }
 

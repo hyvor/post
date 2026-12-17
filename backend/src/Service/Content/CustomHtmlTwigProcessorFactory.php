@@ -16,7 +16,7 @@ class CustomHtmlTwigProcessorFactory
     {
         return new CustomHtmlTwigProcessor(
             $this->twig,
-            $variables ? (array)$variables : []
+            $variables ? $variables->toTwigContext() : []
         );
     }
 

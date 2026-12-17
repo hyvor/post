@@ -48,7 +48,7 @@ class ArchiveController extends AbstractController
         return new JsonResponse([
             'newsletter' => new NewsletterObject($newsletter),
             'issues' => $this->getIssueListObjects($newsletter),
-            'palette' => new TemplatePaletteObject($this->templateVariableService->designVariablesFromNewsletter($newsletter))
+            'palette' => new TemplatePaletteObject($this->templateVariableService->paletteFromNewsletter($newsletter))
         ]);
     }
 

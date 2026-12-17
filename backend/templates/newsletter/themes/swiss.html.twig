@@ -1,0 +1,48 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
+<style>
+body { margin: 0; padding: 0; background: {{ color_background }}; color: {{ color_text }}; font-family: {{ font_family | raw }}; font-size: 16px; line-height: 1.55; }
+.rule { height: {{ rule_thickness }}; background: {{ color_accent }}; font-size: 0; line-height: 0; }
+.page { width: 680px; max-width: 100%; margin: auto; padding: 36px 20px 10px; box-sizing: border-box; }
+table.grid { width: 100%; border-collapse: collapse; }
+td.side { width: 130px; vertical-align: top; padding: 6px 20px 0 0; font-size: 12px; line-height: 1.45; color: {{ color_muted }}; }
+td.main { vertical-align: top; border-left: 1px solid {{ color_text }}; padding: 0 0 0 20px; }
+.mark { width: 22px; height: 22px; background: {{ color_accent }}; margin: 0 0 14px; }
+.side a { color: {{ color_text }}; text-decoration: none; font-weight: bold; }
+.side img { max-width: 60px; height: auto; display: block; margin: 0 0 10px; }
+.side .k { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; margin-top: 14px; }
+h1.title { margin: 0 0 30px; font-size: 2.7rem; line-height: 1.02; font-weight: bold; letter-spacing: -.03em; }
+{% include 'newsletter/themes/_content.css.twig' with {accent: color_accent, accent_text: color_accent_text, heading_weight: 'bold', button_radius: '0', code_radius: '0'} %}
+.content h2, .content h3 { letter-spacing: -.01em; }
+.content a { text-decoration-thickness: 2px; }
+.content a.button { padding: 12px 22px; }
+.content blockquote { border-left: 0; border-top: 2px solid {{ color_accent }}; padding: 12px 0 0; font-size: 1.3em; font-weight: bold; line-height: 1.3; letter-spacing: -.01em; }
+.content hr { opacity: 1; background: {{ color_text }}; }
+.content div.callout { border-radius: 0; }
+[dir="rtl"] td.side { padding: 6px 0 0 20px; }
+[dir="rtl"] td.main { border-left: 0; border-right: 1px solid {{ color_text }}; padding: 0 20px 0 0; }
+</style>
+</head>
+<body>
+<div class="rule">&nbsp;</div>
+<div class="page">
+    <table class="grid" role="presentation"><tr>
+        <td class="side">
+            <div class="mark">&nbsp;</div>
+            <a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}{{ name }}</a>
+            <div class="k">Date</div>
+            <div>{{ 'now' | date('d.m.Y') }}</div>
+        </td>
+        <td class="main">
+            <h1 class="title">{{ subject }}</h1>
+            <div class="content">{{ content | raw }}</div>
+        </td>
+    </tr></table>
+    <div style="color:{{ color_muted }}; text-align:left;">{% include 'newsletter/themes/_footer.html.twig' %}</div>
+</div>
+</body>
+</html>
+{% endapply %}

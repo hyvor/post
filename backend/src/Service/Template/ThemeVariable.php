@@ -21,6 +21,9 @@ final readonly class ThemeVariable implements \JsonSerializable
     public const string TYPE_TEXT = 'text';
     public const string TYPE_ENUM = 'enum';
 
+    /** options for font weight enums */
+    public const array FONT_WEIGHTS = ['normal', 'bold', '300', '400', '500', '600', '700', '800', '900'];
+
     /**
      * @param list<string> $options enum values
      */
@@ -75,22 +78,6 @@ final readonly class ThemeVariable implements \JsonSerializable
     public static function enum(string $name, string $label, string $description, string $default, array $options): self
     {
         return new self($name, self::TYPE_ENUM, $label, $description, $default, options: $options);
-    }
-
-    public function withDefault(string|int|float $default): self
-    {
-        return new self(
-            $this->name, $this->type, $this->label, $this->description, $default, $this->min, $this->max,
-            $this->step, $this->display, $this->unit, $this->textType, $this->options,
-        );
-    }
-
-    public function withDescription(string $description): self
-    {
-        return new self(
-            $this->name, $this->type, $this->label, $description, $this->default, $this->min, $this->max,
-            $this->step, $this->display, $this->unit, $this->textType, $this->options,
-        );
     }
 
     /**

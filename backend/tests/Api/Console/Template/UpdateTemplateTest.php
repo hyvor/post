@@ -127,13 +127,13 @@ class UpdateTemplateTest extends WebTestCase
 
         $response = $this->consoleApi($newsletter, 'PATCH', '/templates', [
             'theme' => 'midnight',
-            'theme_variables' => ['color_accent' => '#ff0000', 'box_radius' => 10],
+            'theme_variables' => ['color_moon' => '#ff0000', 'glow' => 10],
         ]);
 
         $this->assertSame(200, $response->getStatusCode());
         $json = $this->getJson();
         $this->assertSame('midnight', $json['theme']);
-        $this->assertSame(['color_accent' => '#ff0000', 'box_radius' => 10], $json['theme_variables']);
+        $this->assertSame(['color_moon' => '#ff0000', 'glow' => 10], $json['theme_variables']);
     }
 
     public function test_update_theme_variables_invalid(): void
