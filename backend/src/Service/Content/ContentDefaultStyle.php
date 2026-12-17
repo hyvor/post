@@ -7,6 +7,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 class ContentDefaultStyle
 {
 
+    /** subject of the sample newsletter in content-styles.html, for previews */
+    public const string SUBJECT = 'The day the tide went out too far';
+
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,

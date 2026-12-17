@@ -231,7 +231,7 @@ class TemplatesController extends AbstractController
         Newsletter $newsletter,
         #[MapRequestPayload] RenderTemplateInput $input,
     ): JsonResponse {
-        $subject = 'Hyvor Post Default Email';
+        $subject = ContentDefaultStyle::SUBJECT;
         $defaultContentHtml = $this->contentDefaultStyle->html();
 
         $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);

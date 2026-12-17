@@ -131,7 +131,7 @@ class RenderTemplateTest extends WebTestCase
         $themes = $this->getJson()['themes'];
         $this->assertIsArray($themes);
         /** @var list<array{slug: string, template: string, variables: list<array{name: string}>}> $themes */
-        $this->assertCount(15, $themes);
+        $this->assertCount(16, $themes);
         $this->assertSame('classic', $themes[0]['slug']);
         $this->assertStringContainsString('<html', $themes[0]['template']);
         $this->assertSame('color_accent', $themes[0]['variables'][0]['name']);

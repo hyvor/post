@@ -5,6 +5,7 @@ namespace App\Api\Local;
 use App\Entity\Issue;
 use App\Entity\Newsletter;
 use App\Entity\Type\SubscriberStatus;
+use App\Service\Content\ContentDefaultStyle;
 use App\Service\Content\ContentService;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\Template\HtmlTemplateRenderer;
@@ -110,7 +111,7 @@ class TemplateController extends AbstractController
 
         $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
         $this->templateVariableService->applyTheme($variables, $theme, []);
-        $variables->subject = 'Introducing Hyvor Post';
+        $variables->subject = ContentDefaultStyle::SUBJECT;
         $variables->unsubscribe_url = $this->newsletterService->getArchiveUrl($newsletter) . '/unsubscribe?token=preview';
         $variables->content = $this->contentService->getHtmlFromJson(
             $this->contentService->getJsonFromHtml(
@@ -131,7 +132,7 @@ class TemplateController extends AbstractController
         $meta->address = '10 Rue de Penthievre, 75008 Paris, France';
         //$meta->unsubscribe_text = 'Unsubscribe.';
 
-        $subject = 'Introducing Hyvor Post';
+        $subject = ContentDefaultStyle::SUBJECT;
         $content = (string)file_get_contents($this->projectDir . '/templates/newsletter/content-styles.html');
 
         $json = $this->contentService->getJsonFromHtml($content);

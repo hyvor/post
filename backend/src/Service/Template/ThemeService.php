@@ -40,6 +40,7 @@ class ThemeService
             new Themes\SynthwaveTheme(),
             new Themes\BauhausTheme(),
             new Themes\JournalTheme(),
+            new Themes\BlankTheme(),
         ];
     }
 
