@@ -191,7 +191,7 @@
 	title={profile
 		? I.t('console.common.updateField', { field: sendingProfile })
 		: I.t('console.common.createField', { field: sendingProfile })}
-	width="1100px"
+	width="1300px"
 	footer={{
 		cancel: {
 			text: I.t('console.common.cancel')
