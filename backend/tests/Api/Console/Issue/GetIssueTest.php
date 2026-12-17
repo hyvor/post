@@ -36,7 +36,7 @@ class GetIssueTest extends WebTestCase
         $this->assertSame($issue->getUuid(), $json['uuid']);
         $this->assertSame($issue->getCreatedAt()->getTimestamp(), $json['created_at']);
         $this->assertSame($issue->getSubject(), $json['subject']);
-        $this->assertSame($issue->getSendingProfile()->getId(), $json['sending_profile_id']);
+        $this->assertSame($issue->getSendingProfile()?->getId(), $json['sending_profile_id']);
         $this->assertSame($issue->getContent(), $json['content']);
         $this->assertSame($issue->getStatus()->value, $json['status']);
         $this->assertSame($issue->getListids(), $json['lists']);

@@ -30,7 +30,7 @@ class SendingProfilesController extends AbstractController
 
     private function getDomainFromEmail(string $email): Domain
     {
-        $domainName = explode("@", $email)[1];
+        $domainName = strtolower(explode("@", $email)[1] ?? '');
         $domain = $this->domainService->getDomainByDomainName($domainName);
         if (!$domain) {
             throw new BadRequestHttpException("Domain not found");
@@ -79,6 +79,13 @@ class SendingProfilesController extends AbstractController
         #[MapRequestPayload] CreateSendingProfileInput $input,
         Newsletter $newsletter,
     ): JsonResponse {
+
+        if ($this->sendingProfileService->getSendingProfilesCount($newsletter) >= SendingProfileService::MAX_SENDING_PROFILES) {
+            throw new BadRequestHttpException(
+                'You can have at most ' . SendingProfileService::MAX_SENDING_PROFILES . ' sending profiles.'
+            );
+        }
+
         $domain = $this->getDomainFromEmail($input->from_email);
         $sendingProfile = $this->sendingProfileService->createSendingProfile(
             $newsletter,
@@ -111,8 +118,7 @@ class SendingProfilesController extends AbstractController
     ): JsonResponse {
         $updates = new UpdateSendingProfileDto();
         if ($input->has('from_email')) {
-            $domain = $this->getDomainFromEmail($input->from_email);
-            $updates->customDomain = $domain;
+            $updates->customDomain = $this->getDomainFromEmail($input->from_email);
             $updates->fromEmail = $input->from_email;
         }
 

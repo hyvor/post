@@ -8,6 +8,8 @@ use App\Api\Console\Input\Template\UpdateTemplateInput;
 use App\Api\Console\Input\Template\RenderTemplateInput;
 use App\Api\Console\Object\TemplateObject;
 use App\Entity\Newsletter;
+use App\Service\Issue\IssueService;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use App\Service\Content\ContentDefaultStyle;
 use App\Service\Template\Dto\UpdateTemplateDto;
 use App\Service\Template\HtmlTemplateRenderer;
@@ -24,24 +26,31 @@ use OpenApi\Attributes as OA;
 
 class TemplatesController extends AbstractController
 {
+    private const SAMPLE_SUBJECT = 'Hyvor Post Default Email';
+
+    private const SIMPLE_SAMPLE_CONTENT =
+        '<p>This is an example email. It shows how your issues will look with this sending profile.</p>' .
+        '<p>Your real issues use the same template, colors, and branding, so you can check them before sending.</p>';
+
     public function __construct(
         private TemplateService $templateService,
         private TemplateVariableService $templateVariableService,
         private HtmlTemplateRenderer $htmlTemplateRenderer,
         private ContentDefaultStyle $contentDefaultStyle,
+        private IssueService $issueService,
     ) {}
 
     #[Route('/templates', methods: 'GET')]
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Get(
         description: 'Get the email template of the newsletter. If the newsletter has not customized its template ' .
-        'yet, returns the default template string instead of a template object.',
+            'yet, returns the default template string instead of a template object.',
         summary: 'Get the newsletter template',
     )]
     #[OA\Response(
         response: 200,
         description: 'Returns the template object. If the newsletter has not customized its template, only the ' .
-        '`template` property (the default template string) is present.',
+            '`template` property (the default template string) is present.',
         content: new Model(type: TemplateObject::class),
     )]
     public function get(Newsletter $newsletter): JsonResponse
@@ -90,7 +99,7 @@ class TemplatesController extends AbstractController
     #[Route('/templates/render', methods: 'POST')]
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Post(
-        description: 'Renders the given (or the newsletter\'s current) email template to HTML, using sample content.',
+        description: 'Renders the given (or the newsletter\'s current) email template to HTML, using sample content or the given issue. A sending profile can be passed to preview it without saving.',
         summary: 'Render a template preview',
     )]
     #[OA\Response(
@@ -106,12 +115,21 @@ class TemplatesController extends AbstractController
         Newsletter $newsletter,
         #[MapRequestPayload] RenderTemplateInput $input,
     ): JsonResponse {
-        $subject = 'Hyvor Post Default Email';
-        $defaultContentHtml = $this->contentDefaultStyle->html();
+        $sendingProfile = $input->sending_profile?->toEntity($newsletter);
 
-        $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
-        $variables->subject = $subject;
-        $variables->content = $defaultContentHtml;
+        if ($input->issue_id !== null) {
+            $issue = $this->issueService->getIssueByNewsletterAndId($newsletter, $input->issue_id);
+            if ($issue === null) {
+                throw new NotFoundHttpException('Issue not found');
+            }
+            $variables = $this->templateVariableService->variablesFromIssue($issue, $sendingProfile);
+        } else {
+            $variables = $this->templateVariableService->variablesFromNewsletter($newsletter, $sendingProfile);
+            $variables->subject = self::SAMPLE_SUBJECT;
+            $variables->content = $input->sample_content === 'simple'
+                ? self::SIMPLE_SAMPLE_CONTENT
+                : $this->contentDefaultStyle->html();
+        }
 
         $template = $input->template ?? $this->templateService->getTemplateStringFromNewsletter($newsletter);
 

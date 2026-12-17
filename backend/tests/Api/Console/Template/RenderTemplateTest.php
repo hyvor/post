@@ -4,6 +4,8 @@ namespace App\Tests\Api\Console\Template;
 
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\NewsletterFactory;
+use App\Tests\Factory\IssueFactory;
+use App\Tests\Factory\SendingProfileFactory;
 
 class RenderTemplateTest extends WebTestCase
 {
@@ -99,4 +101,53 @@ class RenderTemplateTest extends WebTestCase
         $this->assertStringContainsString('<html lang="en">', $json['html']);
     }
 
+    public function test_render_sample_with_unsaved_profile(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'POST', '/templates/render', [
+            'sample_content' => 'simple',
+            'sending_profile' => [
+                'from_email' => 'a@hyvor.com',
+                'brand_name' => 'Acme Brand',
+                'brand_url' => 'https://acme.test',
+            ],
+        ]);
+        $this->assertSame(200, $response->getStatusCode());
+        $html = $this->getJson()['html'];
+        $this->assertIsString($html);
+        $this->assertStringContainsString('Acme Brand', $html);
+        $this->assertStringContainsString('This is an example email.', $html);
+    }
+
+    public function test_render_issue(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $profile = SendingProfileFactory::createOne(['newsletter' => $newsletter, 'is_system' => true]);
+        $issue = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'sending_profile' => $profile,
+            'subject' => 'Hello subject',
+        ]);
+
+        $this->consoleApi($newsletter, 'POST', '/templates/render', [
+            'issue_id' => $issue->getId(),
+            'sending_profile' => ['brand_name' => 'Preview Brand'],
+        ]);
+        $html = $this->getJson()['html'];
+        $this->assertIsString($html);
+        $this->assertStringContainsString('Preview Brand', $html);
+        $this->assertStringContainsString('Hello subject', $html);
+    }
+
+    public function test_render_issue_of_another_newsletter_is_404(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $other = NewsletterFactory::createOne();
+        $profile = SendingProfileFactory::createOne(['newsletter' => $other, 'is_system' => true]);
+        $issue = IssueFactory::createOne(['newsletter' => $other, 'sending_profile' => $profile]);
+
+        $response = $this->consoleApi($newsletter, 'POST', '/templates/render', ['issue_id' => $issue->getId()]);
+        $this->assertSame(404, $response->getStatusCode());
+    }
 }

@@ -7,6 +7,7 @@ use App\Entity\Type\RelayDomainStatus;
 use App\Service\Domain\Dto\UpdateDomainDto;
 use App\Service\Integration\Relay\Exception\RelayApiException;
 use App\Service\Integration\Relay\RelayApiClient;
+use App\Service\SendingProfile\SendingProfileService;
 use App\Service\NotificationMail\NotificationMailService;
 use Doctrine\ORM\EntityManagerInterface;
 use Hyvor\Internal\Auth\AuthInterface;
@@ -29,6 +30,7 @@ class DomainService
         private readonly StringsFactory $stringsFactory,
         private RelayApiClient          $relayApiClient,
         private AuthInterface           $auth,
+        private SendingProfileService   $sendingProfileService,
     ) {}
 
     public function getDomainByDomainName(string $domain): ?Domain
@@ -245,6 +247,11 @@ class DomainService
             throw new DeleteDomainException(previous: $e);
         }
         try {
+            // deleted one by one, so that defaults and unsent issues are handled
+            // (sent issues keep their snapshot of the profile)
+            foreach ($this->sendingProfileService->getSendingProfilesOfDomain($domain) as $sendingProfile) {
+                $this->sendingProfileService->deleteSendingProfile($sendingProfile);
+            }
             $this->em->remove($domain);
             $this->em->flush();
         } catch (\Exception $e) {
