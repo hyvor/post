@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Loader } from '@hyvor/design/components';
+	import DeviceToggle, { type Device } from '../../../@components/utils/DeviceToggle.svelte';
 	import { renderTemplate } from '../../../../(tools)/design/lib/actions/templateActions';
 	import type { VariableValues } from './design';
 
@@ -17,7 +18,7 @@
 	let html = $state('');
 	let loading = $state(true);
 	let error = $state<string | null>(null);
-	let width = $state<'desktop' | 'mobile'>('desktop');
+	let device = $state<Device>('desktop');
 
 	let requestId = 0;
 
@@ -52,14 +53,7 @@
 <div class="wrap">
 	<div class="bar">
 		<span class="title">Preview</span>
-		<div class="sizes">
-			<button class:active={width === 'desktop'} onclick={() => (width = 'desktop')}>
-				Desktop
-			</button>
-			<button class:active={width === 'mobile'} onclick={() => (width = 'mobile')}>
-				Mobile
-			</button>
-		</div>
+		<DeviceToggle bind:device />
 	</div>
 	<div class="frame-wrap">
 		{#if error}
@@ -69,7 +63,7 @@
 			title="Email preview"
 			srcdoc={html}
 			sandbox="allow-same-origin"
-			class:mobile={width === 'mobile'}
+			class:mobile={device === 'mobile'}
 			class:stale={loading}
 		></iframe>
 		{#if loading && !html}
@@ -93,21 +87,6 @@
 		border-bottom: 1px solid var(--border);
 	}
 	.title {
-		font-weight: 600;
-	}
-	.sizes {
-		display: flex;
-		gap: 4px;
-	}
-	.sizes button {
-		padding: 4px 12px;
-		border-radius: 20px;
-		font-size: 14px;
-		cursor: pointer;
-	}
-	.sizes button.active {
-		background: var(--accent-light);
-		color: var(--accent);
 		font-weight: 600;
 	}
 	.frame-wrap {
