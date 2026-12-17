@@ -385,16 +385,16 @@ class NewsletterService
 
     public function updateNewsletterMeta(Newsletter $newsletter, UpdateNewsletterMetaDto $updates): Newsletter
     {
-        $currentMeta = $newsletter->getMeta();
+        $meta = clone $newsletter->getMeta();
 
         foreach (get_object_vars($updates) as $property => $value) {
             if ($updates->isSet($property) === false) {
                 continue;
             }
-            $currentMeta->{$property} = $value;
+            $meta->{$property} = $value;
         }
 
-        $newsletter->setMeta(clone $currentMeta);
+        $newsletter->setMeta($meta);
         $newsletter->setUpdatedAt($this->now());
 
         $this->em->persist($newsletter);

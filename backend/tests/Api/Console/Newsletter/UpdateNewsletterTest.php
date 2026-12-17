@@ -63,6 +63,7 @@ class UpdateNewsletterTest extends WebTestCase
         $this->assertSame('10px', $json['template_box_radius']);
         $this->assertNull($json['unsubscribe_text']);
 
+        $this->em->clear();
         $repository = $this->em->getRepository(Newsletter::class);
         $newsletter = $repository->find($json['id']);
 
