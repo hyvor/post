@@ -2,6 +2,8 @@
 
 namespace App\Tests\Api\Console\Template;
 
+use App\Service\Template\Ai\AiEditResult;
+use App\Service\Template\Ai\AiTemplateEditor;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\NewsletterFactory;
 
@@ -99,4 +101,75 @@ class RenderTemplateTest extends WebTestCase
         $this->assertStringContainsString('<html lang="en">', $json['html']);
     }
 
+    public function test_render_with_unsaved_theme_variables(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'POST', '/templates/render', [
+            'template' => '--accent: {{ color_accent }}; {{ font_size }}; {{ box_border }}',
+            'theme' => 'classic',
+            'theme_variables' => [
+                'color_accent' => '#123456',
+                'font_size' => 18,
+                'box_border_width' => 2,
+                'box_border_color' => 'not-a-color',
+                'unknown' => 'x',
+            ],
+        ]);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('--accent: #123456; 18px; 2px solid #e9ecef', $this->getJson()['html']);
+    }
+
+    public function test_themes(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'GET', '/templates/themes');
+
+        $this->assertSame(200, $response->getStatusCode());
+        $themes = $this->getJson()['themes'];
+        $this->assertIsArray($themes);
+        /** @var list<array{slug: string, template: string, variables: list<array{name: string}>}> $themes */
+        $this->assertCount(5, $themes);
+        $this->assertSame('classic', $themes[0]['slug']);
+        $this->assertStringContainsString('<html', $themes[0]['template']);
+        $this->assertSame('color_accent', $themes[0]['variables'][0]['name']);
+    }
+
+    public function test_ai_edit(): void
+    {
+        $editor = $this->createMock(AiTemplateEditor::class);
+        $editor->method('isConfigured')->willReturn(true);
+        $editor->expects($this->once())->method('edit')
+            ->with('make it red', '<p>x</p>', 'classic', ['color_accent' => '#111111'])
+            ->willReturn(new AiEditResult('Done', '<p>y</p>', ['color_accent' => '#ff0000']));
+        $this->container->set(AiTemplateEditor::class, $editor);
+
+        $response = $this->consoleApi(NewsletterFactory::createOne(), 'POST', '/templates/ai', [
+            'message' => 'make it red',
+            'template' => '<p>x</p>',
+            'theme' => 'classic',
+            'theme_variables' => ['color_accent' => '#111111'],
+        ]);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(
+            ['message' => 'Done', 'template' => '<p>y</p>', 'theme_variables' => ['color_accent' => '#ff0000']],
+            $this->getJson(),
+        );
+    }
+
+    public function test_ai_edit_not_configured(): void
+    {
+        $editor = $this->createMock(AiTemplateEditor::class);
+        $editor->method('isConfigured')->willReturn(false);
+        $this->container->set(AiTemplateEditor::class, $editor);
+
+        $response = $this->consoleApi(NewsletterFactory::createOne(), 'POST', '/templates/ai', [
+            'message' => 'hi', 'template' => '<p>x</p>', 'theme' => 'classic',
+        ]);
+
+        $this->assertSame(422, $response->getStatusCode());
+    }
 }

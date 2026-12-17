@@ -46,7 +46,9 @@
         "symfony/dom-crawler": "8.2.*",
         "zenstruck/messenger-monitor-bundle": "^0.8.0",
         "sentry/sentry-symfony": "^5.9",
-        "nelmio/api-doc-bundle": "^5.10"
+        "nelmio/api-doc-bundle": "^5.10",
+        "symfony/ai-bundle": "^0.15.0",
+        "symfony/ai-open-responses-platform": "^0.15.0"
     },
     "bump-after-update": true,
     "sort-packages": true,

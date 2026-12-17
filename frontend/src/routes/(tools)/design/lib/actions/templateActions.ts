@@ -59,22 +59,91 @@ export function getTemplate() {
 }
 
 export function renderTemplate(
-	// null to get project's template
-	template: string | null = null
+	// null to use the saved template
+	template: string | null = null,
+	// null to use the saved theme and variables
+	theme: string | null = null,
+	themeVariables: Record<string, unknown> | null = null
 ) {
 	return consoleApi.post<PreviewResponse>({
 		endpoint: 'templates/render',
 		data: {
-			template
+			template,
+			theme,
+			theme_variables: themeVariables
 		}
 	});
 }
 
-export function updateTemplate(template: string | null) {
+export type ThemeVariableType = 'color' | 'box_shadow' | 'number' | 'text' | 'enum';
+
+export interface ThemeVariableResponse {
+	name: string;
+	type: ThemeVariableType;
+	label: string;
+	description: string;
+	default: string | number;
+	// number
+	min?: number;
+	max?: number;
+	step?: number;
+	display?: 'slider' | 'input';
+	unit?: string | null;
+	// text
+	text_type?: 'text' | 'font';
+	// enum
+	options?: string[];
+}
+
+export interface ThemeResponse {
+	slug: string;
+	name: string;
+	description: string;
+	variables: ThemeVariableResponse[];
+	template: string;
+}
+
+export function getThemes() {
+	return consoleApi.get<{ themes: ThemeResponse[] }>({
+		endpoint: 'templates/themes'
+	});
+}
+
+export function updateTemplate(
+	template: string | null,
+	theme?: string,
+	themeVariables?: Record<string, string | number>
+) {
 	return consoleApi.patch<TemplateResponse>({
 		endpoint: 'templates',
 		data: {
-			template
+			template,
+			theme,
+			theme_variables: themeVariables
+		}
+	});
+}
+
+export interface AiEditResponse {
+	message: string;
+	template: string;
+	theme_variables: Record<string, string | number>;
+}
+
+/** asks the AI to edit the (unsaved) template and theme variables. Nothing is saved. */
+export function aiEditTemplate(
+	message: string,
+	template: string,
+	theme: string,
+	themeVariables: Record<string, string | number>
+) {
+	return consoleApi.post<AiEditResponse>({
+		endpoint: 'templates/ai',
+		data: {
+			message,
+			template,
+			theme,
+			theme_variables: themeVariables
 		}
 	});
 }
