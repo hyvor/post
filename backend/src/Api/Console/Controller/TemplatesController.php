@@ -44,13 +44,13 @@ class TemplatesController extends AbstractController
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Get(
         description: 'Get the email template of the newsletter. If the newsletter has not customized its template ' .
-        'yet, returns the default template string instead of a template object.',
+            'yet, returns the default template string instead of a template object.',
         summary: 'Get the newsletter template',
     )]
     #[OA\Response(
         response: 200,
         description: 'Returns the template object. If the newsletter has not customized its template, only the ' .
-        '`template` property (the default template string) is present.',
+            '`template` property (the default template string) is present.',
         content: new Model(type: TemplateObject::class),
     )]
     public function get(Newsletter $newsletter): JsonResponse
@@ -136,7 +136,7 @@ class TemplatesController extends AbstractController
     #[ScopeRequired(PostScope::TEMPLATES_READ)]
     #[OA\Get(
         description: 'Lists the built-in email themes with their template source. Applying a theme replaces ' .
-        'the whole template. `variables` defines the settings the theme supports.',
+            'the whole template. `variables` defines the settings the theme supports.',
         summary: 'List email themes',
     )]
     #[OA\Response(
@@ -174,7 +174,7 @@ class TemplatesController extends AbstractController
     #[ScopeRequired(PostScope::TEMPLATES_WRITE)]
     #[OA\Post(
         description: 'Asks the AI to edit the given template and theme variables. Nothing is saved: ' .
-        'the updated template and theme variables are returned for the client to preview and save.',
+            'the updated template and theme variables are returned for the client to preview and save.',
         summary: 'Edit the template with AI',
     )]
     #[OA\Response(
@@ -193,6 +193,8 @@ class TemplatesController extends AbstractController
         if (!$this->aiTemplateEditor->isConfigured()) {
             throw new UnprocessableEntityHttpException('The AI editor is not configured on this server.');
         }
+
+        set_time_limit(0);
 
         try {
             $result = $this->aiTemplateEditor->edit(
