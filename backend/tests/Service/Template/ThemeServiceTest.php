@@ -7,7 +7,7 @@ use App\Service\Template\TemplateVariables;
 use App\Service\Template\Theme;
 use App\Service\Template\ThemeService;
 use App\Service\Template\ThemeVariable;
-use App\Service\Template\Themes\HyvorPostTheme;
+use App\Service\Template\Themes\HyvorishTheme;
 use App\Tests\Case\KernelTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -92,7 +92,7 @@ class ThemeServiceTest extends KernelTestCase
     {
         $themes = $this->themes();
         $theme = $themes->getOrDefault(null);
-        $this->assertInstanceOf(HyvorPostTheme::class, $theme);
+        $this->assertInstanceOf(HyvorishTheme::class, $theme);
 
         $values = $themes->resolve($theme, ['box_border_width' => 2, 'font_size' => 999, 'color_accent' => '#123456']);
 

@@ -7,13 +7,13 @@ use App\Service\Template\Theme;
 use App\Service\Template\ThemeService;
 use App\Service\Template\ThemeVariable as V;
 
-final readonly class HyvorPostTheme extends Theme
+final readonly class HyvorishTheme extends Theme
 {
     public function __construct()
     {
         parent::__construct(
             ThemeService::DEFAULT_THEME,
-            'Hyvor Post',
+            'HYVOR-ish',
             'Rounded card on a soft background. The default.',
             'default.html.twig',
             [

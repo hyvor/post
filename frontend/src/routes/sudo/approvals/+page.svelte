@@ -203,7 +203,7 @@
 			{#snippet content()}
 				<ActionList>
 					{#each Object.entries(APPROVAL_STATUS_FILTERS) as [key, value]}
-						<ActionListItem on:select={() => onStatusClick(key)}>
+						<ActionListItem onselect={() => onStatusClick(key)}>
 							{value}
 						</ActionListItem>
 					{/each}

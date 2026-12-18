@@ -107,7 +107,7 @@ class RenderTemplateTest extends WebTestCase
 
         $response = $this->consoleApi($newsletter, 'POST', '/templates/render', [
             'template' => '--accent: {{ color_accent }}; {{ font_size }}; {{ box_border }}',
-            'theme' => 'classic',
+            'theme' => 'hyvor-ish',
             'theme_variables' => [
                 'color_accent' => '#123456',
                 'font_size' => 18,
@@ -132,7 +132,7 @@ class RenderTemplateTest extends WebTestCase
         $this->assertIsArray($themes);
         /** @var list<array{slug: string, template: string, variables: list<array{name: string}>}> $themes */
         $this->assertCount(16, $themes);
-        $this->assertSame('classic', $themes[0]['slug']);
+        $this->assertSame('hyvor-ish', $themes[0]['slug']);
         $this->assertStringContainsString('<html', $themes[0]['template']);
         $this->assertSame('color_accent', $themes[0]['variables'][0]['name']);
     }
@@ -142,14 +142,14 @@ class RenderTemplateTest extends WebTestCase
         $editor = $this->createMock(AiTemplateEditor::class);
         $editor->method('isConfigured')->willReturn(true);
         $editor->expects($this->once())->method('edit')
-            ->with('make it red', '<p>x</p>', 'classic', ['color_accent' => '#111111'])
+            ->with('make it red', '<p>x</p>', 'hyvor-ish', ['color_accent' => '#111111'])
             ->willReturn(new AiEditResult('Done', '<p>y</p>', ['color_accent' => '#ff0000']));
         $this->container->set(AiTemplateEditor::class, $editor);
 
         $response = $this->consoleApi(NewsletterFactory::createOne(), 'POST', '/templates/ai', [
             'message' => 'make it red',
             'template' => '<p>x</p>',
-            'theme' => 'classic',
+            'theme' => 'hyvor-ish',
             'theme_variables' => ['color_accent' => '#111111'],
         ]);
 
@@ -167,7 +167,7 @@ class RenderTemplateTest extends WebTestCase
         $this->container->set(AiTemplateEditor::class, $editor);
 
         $response = $this->consoleApi(NewsletterFactory::createOne(), 'POST', '/templates/ai', [
-            'message' => 'hi', 'template' => '<p>x</p>', 'theme' => 'classic',
+            'message' => 'hi', 'template' => '<p>x</p>', 'theme' => 'hyvor-ish',
         ]);
 
         $this->assertSame(422, $response->getStatusCode());

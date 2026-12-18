@@ -4,6 +4,7 @@ namespace App\Service\Template\Ai;
 
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\TemplateRenderException;
+use App\Service\Template\TemplateTwig;
 use App\Service\Template\TemplateVariables;
 use App\Service\Template\Theme;
 use App\Service\Template\ThemeService;
@@ -168,6 +169,9 @@ class AiTemplateEditor
         $variablesJson = json_encode($theme->variables, JSON_THROW_ON_ERROR);
         $exampleVariable = $theme->variables[0]->name ?? 'variable_name';
         $twigVariables = implode(', ', array_keys(get_object_vars(new TemplateVariables())));
+        $twigTags = implode(', ', TemplateTwig::TAGS);
+        $twigFilters = implode(', ', TemplateTwig::FILTERS);
+        $twigFunctions = implode(', ', TemplateTwig::FUNCTIONS);
 
         return <<<PROMPT
 You are an email design assistant inside Hyvor Post, a newsletter platform.
@@ -182,6 +186,8 @@ You edit the HTML email template (Twig) of a newsletter and the values of its th
   Prefer using them over hard-coded values, so the user can still tweak the design from the settings.
 - Email clients are limited: use table-safe, inline-friendly CSS. No JavaScript, no external CSS, no CSS variables.
 - The template may be wrapped in `{% apply inline_css %}...{% endapply %}`. Keep that if present.
+- It runs in a Twig sandbox and must be self-contained: nothing can be included, imported, or extended.
+  Allowed tags: $twigTags. Filters: $twigFilters. Functions: $twigFunctions.
 
 # Theme variables (theme: $themeName)
 Each has a name, type, description, default, and constraints. Only these can be changed:

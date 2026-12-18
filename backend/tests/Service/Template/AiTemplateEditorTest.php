@@ -84,7 +84,7 @@ class AiTemplateEditorTest extends KernelTestCase
                 : json_encode(['message' => 'Fixed', 'line_edits' => [['start_line' => 1, 'end_line' => 1, 'new_text' => '<p>ok</p>']]]));
         });
 
-        $result = $editor->edit('change', '<p>x</p>', 'classic', []);
+        $result = $editor->edit('change', '<p>x</p>', 'hyvor-ish', []);
 
         $this->assertSame(2, $calls);
         $this->assertSame('Fixed', $result->message);
@@ -95,7 +95,7 @@ class AiTemplateEditorTest extends KernelTestCase
     {
         $editor = $this->editor(json_encode(['message' => 'x', 'line_edits' => [['start_line' => 1, 'end_line' => 1, 'new_text' => '{% if %}']]], JSON_THROW_ON_ERROR));
 
-        $result = $editor->edit('change', '<p>x</p>', 'classic', []);
+        $result = $editor->edit('change', '<p>x</p>', 'hyvor-ish', []);
 
         $this->assertSame('<p>x</p>', $result->template);
         $this->assertStringContainsString('not modified', $result->message);
@@ -105,12 +105,12 @@ class AiTemplateEditorTest extends KernelTestCase
     {
         $editor = $this->editor("```json\n" . json_encode(['message' => 'Hi', 'line_edits' => [], 'variables' => []]) . "\n```");
 
-        $this->assertSame('Hi', $editor->edit('hello', '<p>x</p>', 'classic', [])->message);
+        $this->assertSame('Hi', $editor->edit('hello', '<p>x</p>', 'hyvor-ish', [])->message);
     }
 
     public function test_invalid_json(): void
     {
         $this->expectException(AiEditException::class);
-        $this->editor('not json')->edit('hello', '<p>x</p>', 'classic', []);
+        $this->editor('not json')->edit('hello', '<p>x</p>', 'hyvor-ish', []);
     }
 }

@@ -16,7 +16,7 @@ final class Version20261213100000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("ALTER TABLE newsletters ADD COLUMN theme VARCHAR(50) NOT NULL DEFAULT 'classic', ADD COLUMN theme_variables JSONB NOT NULL DEFAULT '{}'");
+        $this->addSql("ALTER TABLE newsletters ADD COLUMN theme VARCHAR(50) NOT NULL DEFAULT 'hyvor-ish', ADD COLUMN theme_variables JSONB NOT NULL DEFAULT '{}'");
     }
 
     public function down(Schema $schema): void

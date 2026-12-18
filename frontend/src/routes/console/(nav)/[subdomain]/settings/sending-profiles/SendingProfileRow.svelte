@@ -153,7 +153,7 @@
 				<ActionList>
 					{#if !profile.is_default}
 						<ActionListItem
-							on:select={() => {
+							onselect={() => {
 								showDropdown = false;
 								handleSetAsDefault();
 							}}
@@ -162,7 +162,7 @@
 						</ActionListItem>
 					{/if}
 					<ActionListItem
-						on:select={() => {
+						onselect={() => {
 							showDropdown = false;
 							editing = true;
 						}}
@@ -171,7 +171,7 @@
 					</ActionListItem>
 					{#if !profile.is_system}
 						<ActionListItem
-							on:select={() => {
+							onselect={() => {
 								showDropdown = false;
 								handleDelete();
 							}}

@@ -205,7 +205,7 @@
 				<ActionList>
 					{#each Object.entries(SORT_OPTIONS) as [key, value]}
 						<ActionListItem
-							on:select={() => {
+							onselect={() => {
 								sortBy = key;
 								sortDropdownShow = false;
 								load();

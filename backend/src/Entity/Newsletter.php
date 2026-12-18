@@ -52,8 +52,8 @@ class Newsletter
     /**
      * Slug of the active email theme (see ThemeService)
      */
-    #[ORM\Column(length: 50, options: ['default' => 'classic'])]
-    private string $theme = 'classic';
+    #[ORM\Column(length: 50, options: ['default' => 'hyvor-ish'])]
+    private string $theme = 'hyvor-ish';
 
     /**
      * Values of the active theme's variables, keyed by variable name

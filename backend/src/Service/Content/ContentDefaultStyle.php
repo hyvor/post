@@ -10,6 +10,9 @@ class ContentDefaultStyle
     /** subject of the sample newsletter in content-styles.html, for previews */
     public const string SUBJECT = 'The day the tide went out too far';
 
+    /** memoized result of html(): the sample content never changes at runtime */
+    private ?string $html = null;
+
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,
@@ -27,9 +30,10 @@ class ContentDefaultStyle
     {
         return $this->contentService->getJsonFromHtml($this->read());
     }
+
     public function html(): string
     {
-        return $this->contentService->getHtmlFromJson($this->json());
+        return $this->html ??= $this->contentService->getHtmlFromJson($this->json());
     }
 
 }

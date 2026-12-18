@@ -1,9 +1,0 @@
-<div class="mail-footer" style="padding: 25px 35px; font-size: 13px; text-align: center; opacity: .8;">
-    {{ address }}
-    {% if unsubscribe_url %}<div><a href="{{ unsubscribe_url }}" target="_blank" style="color: inherit;">{{ unsubscribe_text }}</a></div>{% endif %}
-</div>
-{% if branding %}
-<div style="text-align:center; padding-bottom: 10px;">
-    <a target="_blank" style="font-size:13px; opacity:.6; color:inherit; text-decoration:none;" href="https://hyvor.com/post?source=mail-branding&newsletter={{ subdomain }}">[<span style="vertical-align:middle">Sent privately via</span> <strong style="vertical-align:middle">Hyvor Post</strong>]</a>
-</div>
-{% endif %}

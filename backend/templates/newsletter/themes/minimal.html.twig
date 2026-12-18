@@ -1,26 +1,251 @@
 {% apply inline_css %}
+
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ direction }}">
+
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
-<style>
-body { margin: 0; padding: 40px 16px; font-family: {{ font_family | raw }}; line-height: {{ line_height }}; font-size: {{ font_size }}; background: {{ color_background }}; color: {{ color_text }}; }
-.wrap { max-width: {{ content_width }}; margin: auto; }
-.brand { padding-bottom: 28px; font-size: 14px; letter-spacing: .02em; }
-.brand a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-.brand img { max-height: 22px; width: auto; }
-.title { font-size: 2rem; line-height: 1.2; margin: 0 0 28px; font-weight: {{ heading_weight }}; }
-{% include 'newsletter/themes/_content.css.twig' with {accent: color_link, accent_text: color_button_text, heading_weight: heading_weight, button_radius: '0', code_radius: '0'} %}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 16px;
+            font-family: {{ font_family | raw }};
+            line-height: {{ line_height }};
+            font-size: {{ font_size }};
+            background: {{ color_background }};
+            color: {{ color_text }};
+        }
+
+        .wrap {
+            max-width: {{ content_width }};
+            margin: auto;
+        }
+
+        .brand {
+            padding-bottom: 28px;
+            font-size: 14px;
+            letter-spacing: .02em;
+        }
+
+        .brand a {
+            color: inherit;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand img {
+            max-height: 22px;
+            width: auto;
+        }
+
+        .title {
+            font-size: 2rem;
+            line-height: 1.2;
+            margin: 0 0 28px;
+            font-weight: {{ heading_weight }};
+        }
+
+        .content p {
+            margin: 0 0 20px;
+        }
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            margin: 0 0 18px;
+            font-weight: {{ heading_weight }};
+            line-height: 1.25;
+        }
+
+        .content h1 {
+            font-size: 1.8rem;
+        }
+
+        .content h2 {
+            font-size: 1.5rem;
+        }
+
+        .content h3 {
+            font-size: 1.3rem;
+        }
+
+        .content h4 {
+            font-size: 1.15rem;
+        }
+
+        .content h5 {
+            font-size: 1.05rem;
+        }
+
+        .content h6 {
+            font-size: 1rem;
+        }
+
+        .content a {
+            color: {{ color_link }};
+        }
+
+        .content .button-wrap {
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .content a.button {
+            display: inline-block;
+            padding: 10px 22px;
+            background-color: {{ color_link }};
+            color: {{ color_button_text }};
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 0;
+        }
+
+        .content :not(pre) code {
+            background: rgba(135,131,120,.18);
+            border-radius: 3px;
+            font-size: .85em;
+            padding: .2em .4em;
+            font-family: monospace;
+        }
+
+        .content pre code {
+            display: block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            background: rgba(135,131,120,.14);
+            border-radius: 0;
+            padding: 14px 18px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 14px 0;
+        }
+
+        .content blockquote {
+            border-left: 4px solid {{ color_link }};
+            margin: 0 0 20px;
+            padding: 10px 16px;
+        }
+
+        .content blockquote > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .content figure {
+            margin: 0 0 20px;
+        }
+
+        .content figure img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: auto;
+        }
+
+        .content figcaption {
+            padding: 7px;
+            font-size: 14px;
+            text-align: center;
+            opacity: .75;
+        }
+
+        .content hr {
+            margin: 0 0 20px;
+            height: 1px;
+            border: 0;
+            background-color: currentColor;
+            opacity: .3;
+        }
+
+        .content div.callout {
+            border-radius: 5px;
+            margin: 0 0 20px;
+            background: rgba(135,131,120,.14);
+        }
+
+        .content div.callout > span {
+            float: left;
+            padding: 10px 12px;
+        }
+
+        .content div.callout > div {
+            padding: 10px 10px 10px 0;
+            overflow: hidden;
+        }
+
+        .content ul,
+        .content ol {
+            margin: 0 0 20px;
+        }
+
+        .content li > * {
+            margin: 5px 0;
+        }
+
+        [dir="rtl"] .content blockquote {
+            border-left: none;
+            border-right: 4px solid {{ color_link }};
+        }
+
+        [dir="rtl"] .content div.callout > span {
+            float: right;
+        }
+
+        [dir="rtl"] .content div.callout > div {
+            padding: 10px 0 10px 10px;
+        }
+    </style>
 </head>
+
 <body>
+
 <div class="wrap">
-    <div class="brand"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}<span>{{ name }}</span></a></div>
+    <div class="brand">
+        <a href="{{ brand_url }}" target="_blank">
+            {% if brand_logo %}
+                <img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">
+            {% endif %}
+            <span>{{ name }}</span>
+        </a>
+    </div>
+
     <h1 class="title">{{ subject }}</h1>
-    <div class="content">{{ content | raw }}</div>
-    <hr style="border:0;border-top:1px solid currentColor;opacity:.2;margin:40px 0 0;">
-    {% include 'newsletter/themes/_footer.html.twig' %}
+
+    <div class="content">
+        {{ content | raw }}
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid currentColor; opacity: .2; margin: 40px 0 0;">
+
+    <div class="mail-footer" style="padding: 25px 35px; font-size: 13px; text-align: center; opacity: .8;">
+        {{ address }}
+
+        {% if unsubscribe_url %}
+            <div>
+                <a href="{{ unsubscribe_url }}" target="_blank" style="color: inherit;">{{ unsubscribe_text }}</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if branding %}
+        <div style="text-align: center; padding-bottom: 10px;">
+            <a target="_blank"
+               style="font-size: 13px; opacity: .6; color: inherit; text-decoration: none;"
+               href="https://hyvor.com/post?source=mail-branding&newsletter={{ subdomain }}">[<span style="vertical-align: middle">Sent privately via</span> <strong style="vertical-align: middle">Hyvor Post</strong>]</a>
+        </div>
+    {% endif %}
 </div>
+
 </body>
+
 </html>
+
 {% endapply %}

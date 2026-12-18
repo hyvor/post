@@ -13,14 +13,14 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * One-off: moves the old global template settings (newsletter meta template_*) to the
- * theme_variables column. All existing newsletters use the default (classic) theme.
+ * theme_variables column. All existing newsletters use the default (HYVOR-ish) theme.
  * The meta values are left untouched, so the command is safe to re-run.
  *
  * @codeCoverageIgnore
  */
 #[AsCommand(
     name: 'theme:migrate-variables',
-    description: 'Migrates template_* settings of newsletter meta to the theme_variables column (classic theme).'
+    description: 'Migrates template_* settings of newsletter meta to the theme_variables column (HYVOR-ish theme).'
 )]
 class MigrateThemeVariablesCommand extends Command
 {

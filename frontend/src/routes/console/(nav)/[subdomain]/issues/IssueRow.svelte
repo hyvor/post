@@ -137,7 +137,7 @@
 					<ActionListItem
 						type="danger"
 						disabled={issue.status !== 'draft'}
-						on:select={handleDelete}
+						onselect={handleDelete}
 					>
 						{#snippet start()}
 							<IconTrash size={14} />

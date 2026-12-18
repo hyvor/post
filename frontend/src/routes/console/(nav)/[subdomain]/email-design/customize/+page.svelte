@@ -15,24 +15,25 @@
 	import ThemePicker from '../ThemePicker.svelte';
 	import { carryOver, sameValues, type Theme, type VariableValues } from '../design';
 
-	type Tab = 'theme' | 'configuration' | 'template' | 'ai';
+	type Tab = 'theme' | 'configuration' | 'template';
 
 	let loading = $state(true);
 	let saving = $state(false);
 	let aiLoading = $state(false);
 	let aiMessages = $state<AiChatMessage[]>([]);
+	let aiExpanded = $state(false);
 	let tab = $state<Tab>('theme');
 
 	let themes = $state<Theme[]>([]);
 
 	// saved state
 	let savedTemplate = $state('');
-	let savedTheme = $state('classic');
+	let savedTheme = $state('hyvor-ish');
 	let savedValues = $state<VariableValues>({});
 
 	// draft (kept in memory until saved)
 	let template = $state('');
-	let theme = $state('classic');
+	let theme = $state('hyvor-ish');
 	let values = $state<VariableValues>({});
 
 	// bump to recreate inputs that only read their initial value (editor, sliders)
@@ -44,12 +45,31 @@
 	);
 	const customized = $derived(!!activeTheme && activeTheme.template !== template);
 
+	// unsaved changes per section, marked on the tabs
+	const changed = $derived({
+		theme: theme !== savedTheme,
+		configuration: !sameValues(values, savedValues),
+		// switching the theme replaces the template: only mark edits beyond that
+		template: theme === savedTheme ? template !== savedTemplate : customized
+	});
+
+	const tabs: { name: Tab; label: string }[] = [
+		{ name: 'theme', label: 'Theme' },
+		{ name: 'configuration', label: 'Configuration' },
+		{ name: 'template', label: 'Template' }
+	];
+
+	function openTab(name: Tab) {
+		tab = name;
+		aiExpanded = false;
+	}
+
 	onMount(async () => {
 		try {
 			const [tpl, th] = await Promise.all([getTemplate(), getThemes()]);
 			savedTemplate = tpl.template;
 			template = tpl.template;
-			savedTheme = theme = tpl.theme ?? 'classic';
+			savedTheme = theme = tpl.theme ?? 'hyvor-ish';
 			savedValues = { ...(tpl.theme_variables ?? {}) };
 			values = { ...savedValues };
 			themes = th.themes;
@@ -189,37 +209,24 @@
 			<div class="left">
 				<div class="left-top" class:locked={aiLoading}>
 					<TabNav>
-						<TabNavItem
-							name="theme"
-							active={tab === 'theme'}
-							onclick={() => (tab = 'theme')}
-						>
-							Theme
-						</TabNavItem>
-						<TabNavItem
-							name="configuration"
-							active={tab === 'configuration'}
-							onclick={() => (tab = 'configuration')}
-						>
-							Configuration
-						</TabNavItem>
-						<TabNavItem
-							name="template"
-							active={tab === 'template'}
-							onclick={() => (tab = 'template')}
-						>
-							Template
-						</TabNavItem>
-						<TabNavItem name="ai" active={tab === 'ai'} onclick={() => (tab = 'ai')}>
-							AI Editor
-							{#snippet end()}
-								{#if aiLoading}<Loader size="small" />{/if}
-							{/snippet}
-						</TabNavItem>
+						{#each tabs as t (t.name)}
+							<TabNavItem
+								name={t.name}
+								active={tab === t.name && !aiExpanded}
+								onclick={() => openTab(t.name)}
+							>
+								{t.label}
+								{#snippet end()}
+									{#if changed[t.name]}
+										<span class="changed" title="Unsaved changes"></span>
+									{/if}
+								{/snippet}
+							</TabNavItem>
+						{/each}
 					</TabNav>
 				</div>
 
-				<div class="left-body">
+				<div class="left-body" class:hidden={aiExpanded} class:locked={aiLoading}>
 					{#if tab === 'theme'}
 						<ThemePicker
 							{themes}
@@ -242,17 +249,18 @@
 								/>
 							</div>
 						{/key}
-					{:else}
-						<AiEditor
-							{template}
-							{theme}
-							{values}
-							bind:messages={aiMessages}
-							bind:loading={aiLoading}
-							onresult={onAiResult}
-						/>
 					{/if}
 				</div>
+
+				<AiEditor
+					{template}
+					{theme}
+					{values}
+					bind:messages={aiMessages}
+					bind:loading={aiLoading}
+					bind:expanded={aiExpanded}
+					onresult={onAiResult}
+				/>
 
 				<div class="left-bottom" class:locked={aiLoading}>
 					<span class="status" class:dirty>
@@ -313,6 +321,16 @@
 		overflow: auto;
 		padding: 20px;
 		min-height: 0;
+	}
+	.left-body.hidden {
+		display: none;
+	}
+	.changed {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--orange, #d97706);
 	}
 	.code {
 		height: 100%;

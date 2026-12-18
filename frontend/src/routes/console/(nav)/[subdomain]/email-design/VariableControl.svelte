@@ -26,7 +26,14 @@
 	let dropdown = $state(false);
 
 	function set(v: string | number) {
+		if (typeof v === 'number') v = roundToStep(v);
 		onchange(v === variable.default ? null : v);
+	}
+
+	/** steps like 0.1 produce floating point noise (1.4000000000000001) */
+	function roundToStep(n: number) {
+		const decimals = (String(variable.step ?? 1).split('.')[1] ?? '').length;
+		return Number(n.toFixed(decimals));
 	}
 
 	const fontLabel = $derived(emailSafeFonts.find((f) => f.value === current)?.label ?? 'Custom');
@@ -56,7 +63,7 @@
 			max={variable.max ?? 100}
 			step={variable.step ?? 1}
 			value={Number(current)}
-			valueFormat={(v: number) => v + (variable.unit ?? '')}
+			valueFormat={(v: number) => roundToStep(v) + (variable.unit ?? '')}
 			onchange={(v: number) => set(v)}
 		/>
 	{/if}
@@ -74,7 +81,7 @@
 			<ActionList selection="single" selectionAlign="end">
 				{#each variable.options ?? [] as option}
 					<ActionListItem
-						on:click={() => {
+						onselect={() => {
 							set(option);
 							dropdown = false;
 						}}
@@ -100,7 +107,7 @@
 			<ActionList selection="single" selectionAlign="end">
 				{#each emailSafeFonts as font}
 					<ActionListItem
-						on:click={() => {
+						onselect={() => {
 							set(font.value);
 							dropdown = false;
 						}}

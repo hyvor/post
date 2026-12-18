@@ -1,48 +1,340 @@
 {% apply inline_css %}
+
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ direction }}">
+
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
-<title>{{ subject }}</title>
-<style>
-body { margin: 0; padding: 0; background: {{ color_night }}; color: {{ color_text }}; font-family: {{ font_family | raw }}; font-size: 15px; line-height: 1.7; }
-.horizon { background-color: {{ color_night }}; background-image: linear-gradient(180deg, {{ color_night }} 0%, {{ color_night }} 35%, {{ color_pink }} 160%); padding: 34px 20px 0; text-align: center; }
-.brand { font-size: 12px; letter-spacing: .5em; text-transform: uppercase; color: {{ color_cyan }}; text-shadow: 0 0 {{ glow }} {{ color_cyan }}; }
-.brand a { color: inherit; text-decoration: none; }
-.brand img { max-height: 24px; width: auto; vertical-align: middle; margin-right: 10px; }
-.sun { width: 170px; height: 85px; margin: 26px auto 0; border-radius: 170px 170px 0 0; background-color: {{ color_sun }};
-    background-image: linear-gradient(180deg, {{ color_sun }} 0%, {{ color_pink }} 100%);
-    box-shadow: 0 0 {{ glow }} {{ color_sun }}; }
-.stripes { width: 170px; margin: 0 auto; }
-.stripes div { background: {{ color_pink }}; margin-top: 4px; border-radius: 0 0 2px 2px; }
-.floor { height: 60px; background-color: {{ color_night }};
-    background-image: linear-gradient({{ color_pink }} 1px, transparent 1px), linear-gradient(90deg, {{ color_pink }} 1px, transparent 1px);
-    background-size: 40px 15px; border-top: 2px solid {{ color_pink }}; box-shadow: 0 -4px {{ glow }} {{ color_pink }}; }
-h1.title { margin: 28px auto 0; max-width: 560px; font-size: 2.4rem; line-height: 1.1; font-style: italic; text-transform: uppercase; font-weight: 900; letter-spacing: .02em; color: #ffffff;
-    text-shadow: 0 0 {{ glow }} {{ color_pink }}, 2px 2px 0 {{ color_pink }}; }
-.panel { width: 600px; max-width: calc(100% - 24px); margin: 30px auto 0; border: 1px solid {{ color_cyan }}; border-radius: 6px; box-shadow: 0 0 {{ glow }} {{ color_cyan }}; background: rgba(255,255,255,.03); padding: 28px 30px 8px; box-sizing: border-box; }
-{% include 'newsletter/themes/_content.css.twig' with {accent: color_pink, accent_text: '#ffffff', heading_weight: '900', button_radius: '4px', code_radius: '4px'} %}
-.content h1, .content h2, .content h3, .content h4, .content h5, .content h6 { color: {{ color_cyan }}; text-transform: uppercase; font-style: italic; letter-spacing: .04em; }
-.content a { color: {{ color_cyan }}; }
-.content a.button { text-transform: uppercase; letter-spacing: .14em; box-shadow: 0 0 {{ glow }} {{ color_pink }}; color: #ffffff; }
-.content blockquote { border-left: 3px solid {{ color_pink }}; color: #ffffff; font-style: italic; text-shadow: 0 0 6px {{ color_pink }}; }
-.content :not(pre) code { background: rgba(5,217,232,.12); color: {{ color_cyan }}; }
-.content pre code { background: rgba(0,0,0,.4); color: {{ color_cyan }}; border: 1px solid {{ color_pink }}; }
-.content hr { background: {{ color_pink }}; opacity: .8; box-shadow: 0 0 6px {{ color_pink }}; }
-.content figure img { border: 1px solid {{ color_pink }}; box-shadow: 0 0 {{ glow }} {{ color_pink }}; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <title>{{ subject }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: {{ color_night }};
+            color: {{ color_text }};
+            font-family: {{ font_family | raw }};
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .horizon {
+            background-color: {{ color_night }};
+            background-image: linear-gradient(180deg, {{ color_night }} 0%, {{ color_night }} 35%, {{ color_pink }} 160%);
+            padding: 34px 20px 0;
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 12px;
+            letter-spacing: .5em;
+            text-transform: uppercase;
+            color: {{ color_cyan }};
+            text-shadow: 0 0 {{ glow }} {{ color_cyan }};
+        }
+
+        .brand a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .brand img {
+            max-height: 24px;
+            width: auto;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .sun {
+            width: 170px;
+            height: 85px;
+            margin: 26px auto 0;
+            border-radius: 170px 170px 0 0;
+            background-color: {{ color_sun }};
+            background-image: linear-gradient(180deg, {{ color_sun }} 0%, {{ color_pink }} 100%);
+            box-shadow: 0 0 {{ glow }} {{ color_sun }};
+        }
+
+        .stripes {
+            width: 170px;
+            margin: 0 auto;
+        }
+
+        .stripes div {
+            background: {{ color_pink }};
+            margin-top: 4px;
+            border-radius: 0 0 2px 2px;
+        }
+
+        .floor {
+            height: 60px;
+            background-color: {{ color_night }};
+            background-image: linear-gradient({{ color_pink }} 1px, transparent 1px), linear-gradient(90deg, {{ color_pink }} 1px, transparent 1px);
+            background-size: 40px 15px;
+            border-top: 2px solid {{ color_pink }};
+            box-shadow: 0 -4px {{ glow }} {{ color_pink }};
+        }
+
+        h1.title {
+            margin: 28px auto 0;
+            max-width: 560px;
+            font-size: 2.4rem;
+            line-height: 1.1;
+            font-style: italic;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: .02em;
+            color: #ffffff;
+            text-shadow: 0 0 {{ glow }} {{ color_pink }}, 2px 2px 0 {{ color_pink }};
+        }
+
+        .panel {
+            width: 600px;
+            max-width: calc(100% - 24px);
+            margin: 30px auto 0;
+            border: 1px solid {{ color_cyan }};
+            border-radius: 6px;
+            box-shadow: 0 0 {{ glow }} {{ color_cyan }};
+            background: rgba(255,255,255,.03);
+            padding: 28px 30px 8px;
+            box-sizing: border-box;
+        }
+
+        .content p {
+            margin: 0 0 20px;
+        }
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            margin: 0 0 18px;
+            font-weight: 900;
+            line-height: 1.25;
+            color: {{ color_cyan }};
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .content h1 {
+            font-size: 1.8rem;
+        }
+
+        .content h2 {
+            font-size: 1.5rem;
+        }
+
+        .content h3 {
+            font-size: 1.3rem;
+        }
+
+        .content h4 {
+            font-size: 1.15rem;
+        }
+
+        .content h5 {
+            font-size: 1.05rem;
+        }
+
+        .content h6 {
+            font-size: 1rem;
+        }
+
+        .content .button-wrap {
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .content a.button {
+            display: inline-block;
+            padding: 10px 22px;
+            background-color: {{ color_pink }};
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            box-shadow: 0 0 {{ glow }} {{ color_pink }};
+            color: #ffffff;
+        }
+
+        .content :not(pre) code {
+            border-radius: 3px;
+            font-size: .85em;
+            padding: .2em .4em;
+            font-family: monospace;
+            background: rgba(5,217,232,.12);
+            color: {{ color_cyan }};
+        }
+
+        .content pre code {
+            display: block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            border-radius: 4px;
+            padding: 14px 18px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 14px 0;
+            background: rgba(0,0,0,.4);
+            color: {{ color_cyan }};
+            border: 1px solid {{ color_pink }};
+        }
+
+        .content blockquote {
+            margin: 0 0 20px;
+            padding: 10px 16px;
+            border-left: 3px solid {{ color_pink }};
+            color: #ffffff;
+            font-style: italic;
+            text-shadow: 0 0 6px {{ color_pink }};
+        }
+
+        .content blockquote > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .content figure {
+            margin: 0 0 20px;
+        }
+
+        .content figure img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: auto;
+            border: 1px solid {{ color_pink }};
+            box-shadow: 0 0 {{ glow }} {{ color_pink }};
+        }
+
+        .content figcaption {
+            padding: 7px;
+            font-size: 14px;
+            text-align: center;
+            opacity: .75;
+        }
+
+        .content hr {
+            margin: 0 0 20px;
+            height: 1px;
+            border: 0;
+            background: {{ color_pink }};
+            opacity: .8;
+            box-shadow: 0 0 6px {{ color_pink }};
+        }
+
+        .content div.callout {
+            border-radius: 5px;
+            margin: 0 0 20px;
+            background: rgba(135,131,120,.14);
+        }
+
+        .content div.callout > span {
+            float: left;
+            padding: 10px 12px;
+        }
+
+        .content div.callout > div {
+            padding: 10px 10px 10px 0;
+            overflow: hidden;
+        }
+
+        .content ul,
+        .content ol {
+            margin: 0 0 20px;
+        }
+
+        .content li > * {
+            margin: 5px 0;
+        }
+
+        [dir="rtl"] .content blockquote {
+            border-left: none;
+            border-right: 4px solid {{ color_pink }};
+        }
+
+        [dir="rtl"] .content div.callout > span {
+            float: right;
+        }
+
+        [dir="rtl"] .content div.callout > div {
+            padding: 10px 0 10px 10px;
+        }
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            font-style: italic;
+        }
+
+        .content a {
+            color: {{ color_cyan }};
+        }
+    </style>
 </head>
+
 <body>
+
 <div class="horizon">
-    <div class="brand"><a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}{{ name }}</a></div>
+    <div class="brand">
+        <a href="{{ brand_url }}" target="_blank">
+            {% if brand_logo %}
+                <img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">
+            {% endif %}
+            {{ name }}
+        </a>
+    </div>
+
     <h1 class="title">{{ subject }}</h1>
+
     <div class="sun">&nbsp;</div>
-    <div class="stripes"><div style="height:3px"></div><div style="height:5px; width:94%; margin-left:3%"></div><div style="height:7px; width:86%; margin-left:7%"></div></div>
+
+    <div class="stripes">
+        <div style="height: 3px"></div>
+        <div style="height: 5px; width: 94%; margin-left: 3%"></div>
+        <div style="height: 7px; width: 86%; margin-left: 7%"></div>
+    </div>
 </div>
+
 <div class="floor">&nbsp;</div>
-<div class="panel"><div class="content">{{ content | raw }}</div></div>
-<div style="width:600px; max-width:100%; margin:auto;">{% include 'newsletter/themes/_footer.html.twig' %}</div>
+
+<div class="panel">
+    <div class="content">
+        {{ content | raw }}
+    </div>
+</div>
+
+<div style="width: 600px; max-width: 100%; margin: auto;">
+    <div class="mail-footer" style="padding: 25px 35px; font-size: 13px; text-align: center; opacity: .8;">
+        {{ address }}
+
+        {% if unsubscribe_url %}
+            <div>
+                <a href="{{ unsubscribe_url }}" target="_blank" style="color: inherit;">{{ unsubscribe_text }}</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if branding %}
+        <div style="text-align: center; padding-bottom: 10px;">
+            <a target="_blank"
+               style="font-size: 13px; opacity: .6; color: inherit; text-decoration: none;"
+               href="https://hyvor.com/post?source=mail-branding&newsletter={{ subdomain }}">[<span style="vertical-align: middle">Sent privately via</span> <strong style="vertical-align: middle">Hyvor Post</strong>]</a>
+        </div>
+    {% endif %}
+</div>
+
 </body>
+
 </html>
+
 {% endapply %}

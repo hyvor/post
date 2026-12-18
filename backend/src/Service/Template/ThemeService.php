@@ -7,8 +7,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class ThemeService
 {
-    /** slug of the "Hyvor Post" theme (kept as "classic" as it is stored per newsletter) */
-    public const string DEFAULT_THEME = 'classic';
+    /** slug of the default theme (HYVOR-ish) */
+    public const string DEFAULT_THEME = 'hyvor-ish';
 
     /** @var list<Theme>|null */
     private ?array $themes = null;
@@ -25,7 +25,7 @@ class ThemeService
     public function all(): array
     {
         return $this->themes ??= [
-            new Themes\HyvorPostTheme(),
+            new Themes\HyvorishTheme(),
             new Themes\MinimalTheme(),
             new Themes\EditorialTheme(),
             new Themes\VibrantTheme(),

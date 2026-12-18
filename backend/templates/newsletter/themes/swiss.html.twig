@@ -1,48 +1,321 @@
 {% apply inline_css %}
+
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ direction }}">
+
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ subject }}</title>
-<style>
-body { margin: 0; padding: 0; background: {{ color_background }}; color: {{ color_text }}; font-family: {{ font_family | raw }}; font-size: 16px; line-height: 1.55; }
-.rule { height: {{ rule_thickness }}; background: {{ color_accent }}; font-size: 0; line-height: 0; }
-.page { width: 680px; max-width: 100%; margin: auto; padding: 36px 20px 10px; box-sizing: border-box; }
-table.grid { width: 100%; border-collapse: collapse; }
-td.side { width: 130px; vertical-align: top; padding: 6px 20px 0 0; font-size: 12px; line-height: 1.45; color: {{ color_muted }}; }
-td.main { vertical-align: top; border-left: 1px solid {{ color_text }}; padding: 0 0 0 20px; }
-.mark { width: 22px; height: 22px; background: {{ color_accent }}; margin: 0 0 14px; }
-.side a { color: {{ color_text }}; text-decoration: none; font-weight: bold; }
-.side img { max-width: 60px; height: auto; display: block; margin: 0 0 10px; }
-.side .k { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; margin-top: 14px; }
-h1.title { margin: 0 0 30px; font-size: 2.7rem; line-height: 1.02; font-weight: bold; letter-spacing: -.03em; }
-{% include 'newsletter/themes/_content.css.twig' with {accent: color_accent, accent_text: color_accent_text, heading_weight: 'bold', button_radius: '0', code_radius: '0'} %}
-.content h2, .content h3 { letter-spacing: -.01em; }
-.content a { text-decoration-thickness: 2px; }
-.content a.button { padding: 12px 22px; }
-.content blockquote { border-left: 0; border-top: 2px solid {{ color_accent }}; padding: 12px 0 0; font-size: 1.3em; font-weight: bold; line-height: 1.3; letter-spacing: -.01em; }
-.content hr { opacity: 1; background: {{ color_text }}; }
-.content div.callout { border-radius: 0; }
-[dir="rtl"] td.side { padding: 6px 0 0 20px; }
-[dir="rtl"] td.main { border-left: 0; border-right: 1px solid {{ color_text }}; padding: 0 20px 0 0; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: {{ color_background }};
+            color: {{ color_text }};
+            font-family: {{ font_family | raw }};
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        .rule {
+            height: {{ rule_thickness }};
+            background: {{ color_accent }};
+            font-size: 0;
+            line-height: 0;
+        }
+
+        .page {
+            width: 680px;
+            max-width: 100%;
+            margin: auto;
+            padding: 36px 20px 10px;
+            box-sizing: border-box;
+        }
+
+        table.grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td.side {
+            width: 130px;
+            vertical-align: top;
+            padding: 6px 20px 0 0;
+            font-size: 12px;
+            line-height: 1.45;
+            color: {{ color_muted }};
+        }
+
+        td.main {
+            vertical-align: top;
+            border-left: 1px solid {{ color_text }};
+            padding: 0 0 0 20px;
+        }
+
+        .mark {
+            width: 22px;
+            height: 22px;
+            background: {{ color_accent }};
+            margin: 0 0 14px;
+        }
+
+        .side a {
+            color: {{ color_text }};
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .side img {
+            max-width: 60px;
+            height: auto;
+            display: block;
+            margin: 0 0 10px;
+        }
+
+        .side .k {
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            font-size: 10px;
+            margin-top: 14px;
+        }
+
+        h1.title {
+            margin: 0 0 30px;
+            font-size: 2.7rem;
+            line-height: 1.02;
+            font-weight: bold;
+            letter-spacing: -.03em;
+        }
+
+        .content p {
+            margin: 0 0 20px;
+        }
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            margin: 0 0 18px;
+            font-weight: bold;
+            line-height: 1.25;
+        }
+
+        .content h1 {
+            font-size: 1.8rem;
+        }
+
+        .content h2 {
+            font-size: 1.5rem;
+        }
+
+        .content h3 {
+            font-size: 1.3rem;
+        }
+
+        .content h4 {
+            font-size: 1.15rem;
+        }
+
+        .content h5 {
+            font-size: 1.05rem;
+        }
+
+        .content h6 {
+            font-size: 1rem;
+        }
+
+        .content a {
+            color: {{ color_accent }};
+            text-decoration-thickness: 2px;
+        }
+
+        .content .button-wrap {
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .content a.button {
+            display: inline-block;
+            background-color: {{ color_accent }};
+            color: {{ color_accent_text }};
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 0;
+            padding: 12px 22px;
+        }
+
+        .content :not(pre) code {
+            background: rgba(135,131,120,.18);
+            border-radius: 3px;
+            font-size: .85em;
+            padding: .2em .4em;
+            font-family: monospace;
+        }
+
+        .content pre code {
+            display: block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            background: rgba(135,131,120,.14);
+            border-radius: 0;
+            padding: 14px 18px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 14px 0;
+        }
+
+        .content blockquote {
+            margin: 0 0 20px;
+            border-left: 0;
+            border-top: 2px solid {{ color_accent }};
+            padding: 12px 0 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            line-height: 1.3;
+            letter-spacing: -.01em;
+        }
+
+        .content blockquote > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .content figure {
+            margin: 0 0 20px;
+        }
+
+        .content figure img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: auto;
+        }
+
+        .content figcaption {
+            padding: 7px;
+            font-size: 14px;
+            text-align: center;
+            opacity: .75;
+        }
+
+        .content hr {
+            margin: 0 0 20px;
+            height: 1px;
+            border: 0;
+            opacity: 1;
+            background: {{ color_text }};
+        }
+
+        .content div.callout {
+            margin: 0 0 20px;
+            background: rgba(135,131,120,.14);
+            border-radius: 0;
+        }
+
+        .content div.callout > span {
+            float: left;
+            padding: 10px 12px;
+        }
+
+        .content div.callout > div {
+            padding: 10px 10px 10px 0;
+            overflow: hidden;
+        }
+
+        .content ul,
+        .content ol {
+            margin: 0 0 20px;
+        }
+
+        .content li > * {
+            margin: 5px 0;
+        }
+
+        [dir="rtl"] .content blockquote {
+            border-left: none;
+            border-right: 4px solid {{ color_accent }};
+        }
+
+        [dir="rtl"] .content div.callout > span {
+            float: right;
+        }
+
+        [dir="rtl"] .content div.callout > div {
+            padding: 10px 0 10px 10px;
+        }
+
+        .content h2,
+        .content h3 {
+            letter-spacing: -.01em;
+        }
+
+        [dir="rtl"] td.side {
+            padding: 6px 0 0 20px;
+        }
+
+        [dir="rtl"] td.main {
+            border-left: 0;
+            border-right: 1px solid {{ color_text }};
+            padding: 0 20px 0 0;
+        }
+    </style>
 </head>
+
 <body>
+
 <div class="rule">&nbsp;</div>
+
 <div class="page">
-    <table class="grid" role="presentation"><tr>
-        <td class="side">
-            <div class="mark">&nbsp;</div>
-            <a href="{{ brand_url }}" target="_blank">{% if brand_logo %}<img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">{% endif %}{{ name }}</a>
-            <div class="k">Date</div>
-            <div>{{ 'now' | date('d.m.Y') }}</div>
-        </td>
-        <td class="main">
-            <h1 class="title">{{ subject }}</h1>
-            <div class="content">{{ content | raw }}</div>
-        </td>
-    </tr></table>
-    <div style="color:{{ color_muted }}; text-align:left;">{% include 'newsletter/themes/_footer.html.twig' %}</div>
+    <table class="grid" role="presentation">
+        <tr>
+            <td class="side">
+                <div class="mark">&nbsp;</div>
+                <a href="{{ brand_url }}" target="_blank">
+                    {% if brand_logo %}
+                        <img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">
+                    {% endif %}
+                    {{ name }}
+                </a>
+                <div class="k">Date</div>
+                <div>{{ 'now' | date('d.m.Y') }}</div>
+            </td>
+            <td class="main">
+                <h1 class="title">{{ subject }}</h1>
+
+                <div class="content">
+                    {{ content | raw }}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div style="color: {{ color_muted }}; text-align: left;">
+        <div class="mail-footer" style="padding: 25px 35px; font-size: 13px; text-align: center; opacity: .8;">
+            {{ address }}
+
+            {% if unsubscribe_url %}
+                <div>
+                    <a href="{{ unsubscribe_url }}" target="_blank" style="color: inherit;">{{ unsubscribe_text }}</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if branding %}
+            <div style="text-align: center; padding-bottom: 10px;">
+                <a target="_blank"
+                   style="font-size: 13px; opacity: .6; color: inherit; text-decoration: none;"
+                   href="https://hyvor.com/post?source=mail-branding&newsletter={{ subdomain }}">[<span style="vertical-align: middle">Sent privately via</span> <strong style="vertical-align: middle">Hyvor Post</strong>]</a>
+            </div>
+        {% endif %}
+    </div>
 </div>
+
 </body>
+
 </html>
+
 {% endapply %}
