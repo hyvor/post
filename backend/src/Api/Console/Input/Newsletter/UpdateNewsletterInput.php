@@ -2,14 +2,14 @@
 
 namespace App\Api\Console\Input\Newsletter;
 
-use App\Api\Console\Object\NewsletterObject;
+use App\Entity\Meta\NewsletterMeta;
 use App\Service\Newsletter\Constraint\Subdomain;
 use App\Util\OptionalPropertyTrait;
 use Nelmio\ApiDocBundle\Attribute\Ignore;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(required: ['name'])]
-class UpdateNewsletterInput extends NewsletterObject
+class UpdateNewsletterInput extends NewsletterMeta
 {
     use OptionalPropertyTrait;
 
@@ -17,6 +17,10 @@ class UpdateNewsletterInput extends NewsletterObject
 
     #[Subdomain]
     public string $subdomain;
+
+    public ?string $language_code;
+
+    public bool $is_rtl;
 
     /**
      * @var string[]
