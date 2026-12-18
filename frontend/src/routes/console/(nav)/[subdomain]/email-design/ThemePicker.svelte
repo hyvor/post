@@ -25,12 +25,10 @@
 		current: string;
 		/** slug of the theme chosen in the draft */
 		selected: string;
-		/** the draft template differs from the selected theme's template */
-		customized: boolean;
 		onselect: (theme: Theme) => void;
 	}
 
-	let { themes, current, selected, customized, onselect }: Props = $props();
+	let { themes, current, selected, onselect }: Props = $props();
 
 	// icons are a frontend concern only: unknown themes fall back to a generic one
 	const icons: Record<string, Component> = {
@@ -51,15 +49,9 @@
 		journal: IconJournalText,
 		blank: IconFileEarmarkCode
 	};
-
-	const selectedTheme = $derived(themes.find((t) => t.slug === selected));
 </script>
 
-<div class="note">
-	<IconInfoCircle size={13} />
-	Choosing a theme replaces your whole template, including custom code. Nothing is saved until you click
-	Save.
-</div>
+<div class="title">Theme</div>
 
 <div class="themes">
 	{#each themes as theme (theme.slug)}
@@ -70,7 +62,7 @@
 			title={theme.description}
 			onclick={() => onselect(theme)}
 		>
-			<span class="icon"><Icon size={18} /></span>
+			<span class="icon"><Icon size={16} /></span>
 			<span class="name">{theme.name}</span>
 			{#if current === theme.slug}
 				<span class="current" title="Current theme"></span>
@@ -79,57 +71,48 @@
 	{/each}
 </div>
 
-{#if selectedTheme}
-	<div class="about">
-		<div class="about-name">
-			{selectedTheme.name}
-			{#if current === selectedTheme.slug}
-				<span class="badge">Current</span>
-			{:else}
-				<span class="badge new">Selected</span>
-			{/if}
-			{#if customized}
-				<span class="badge custom">Customized</span>
-			{/if}
-		</div>
-		<div class="about-desc">{selectedTheme.description}</div>
+{#if selected !== current}
+	<div class="note">
+		<IconInfoCircle size={13} />
+		Changing the theme replaces your whole template, including any changes you've made.
 	</div>
 {/if}
 
 <style>
-	.note {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		font-size: 13px;
+	.title {
+		font-size: 12px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 		color: var(--text-light);
+		margin-bottom: 10px;
 	}
 	.themes {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 		gap: 8px;
-		margin-top: 14px;
 	}
 	.theme {
 		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 10px 12px;
-		border: 1px solid var(--border);
+		padding: 8px 22px 8px 16px;
+		border: none;
+		background: var(--input);
 		border-radius: var(--box-radius);
 		cursor: pointer;
 		text-align: left;
 		font-size: 14px;
 		min-width: 0;
+		transition: background 0.2s ease-in-out;
 	}
 	.theme:hover {
 		background: var(--hover);
 	}
 	.theme.active {
-		border-color: var(--accent);
-		background: var(--accent-lightest);
-		box-shadow: 0 0 0 1px var(--accent);
+		background: var(--accent-light);
+		color: var(--accent);
 	}
 	.icon {
 		display: inline-flex;
@@ -147,44 +130,20 @@
 	}
 	.current {
 		position: absolute;
-		top: 6px;
-		right: 6px;
+		top: 50%;
+		right: 10px;
+		transform: translateY(-50%);
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
 		background: var(--green, #16a34a);
 	}
-	.about {
-		margin-top: 16px;
-		padding: 12px 14px;
-		border-radius: var(--box-radius);
-		background: var(--hover);
-	}
-	.about-name {
-		font-weight: 600;
+	.note {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-	}
-	.about-desc {
-		font-size: 14px;
-		color: var(--text-light);
-		margin-top: 2px;
-	}
-	.badge {
-		font-size: 12px;
-		font-weight: 500;
-		padding: 1px 8px;
-		border-radius: 20px;
-		background: var(--accent-light);
-		color: var(--accent);
-	}
-	.badge.new {
-		background: var(--green-light, #d1fae5);
-		color: var(--green, #047857);
-	}
-	.badge.custom {
-		background: var(--orange-light, #ffedd5);
+		gap: 6px;
+		margin-top: 12px;
+		font-size: 13px;
 		color: var(--orange, #c2410c);
 	}
 </style>

@@ -15,7 +15,7 @@
 	import ThemePicker from '../ThemePicker.svelte';
 	import { carryOver, sameValues, type Theme, type VariableValues } from '../design';
 
-	type Tab = 'theme' | 'configuration' | 'template';
+	type Tab = 'theme' | 'template';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -47,15 +47,13 @@
 
 	// unsaved changes per section, marked on the tabs
 	const changed = $derived({
-		theme: theme !== savedTheme,
-		configuration: !sameValues(values, savedValues),
+		theme: theme !== savedTheme || !sameValues(values, savedValues),
 		// switching the theme replaces the template: only mark edits beyond that
 		template: theme === savedTheme ? template !== savedTemplate : customized
 	});
 
 	const tabs: { name: Tab; label: string }[] = [
 		{ name: 'theme', label: 'Theme' },
-		{ name: 'configuration', label: 'Configuration' },
 		{ name: 'template', label: 'Template' }
 	];
 
@@ -232,12 +230,16 @@
 							{themes}
 							current={savedTheme}
 							selected={theme}
-							{customized}
 							onselect={selectTheme}
 						/>
-					{:else if tab === 'configuration'}
+						<hr class="divider" />
 						{#key resetKey}
-							<Configuration theme={activeTheme} {values} onchange={changeValue} />
+							<Configuration
+								theme={activeTheme}
+								{values}
+								{customized}
+								onchange={changeValue}
+							/>
 						{/key}
 					{:else if tab === 'template'}
 						{#key resetKey}
@@ -321,6 +323,11 @@
 		overflow: auto;
 		padding: 20px;
 		min-height: 0;
+	}
+	.divider {
+		border: none;
+		border-top: 1px solid var(--border);
+		margin: 24px 0 20px;
 	}
 	.left-body.hidden {
 		display: none;
