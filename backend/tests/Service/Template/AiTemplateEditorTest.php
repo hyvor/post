@@ -8,6 +8,8 @@ use App\Service\Template\Ai\LineEditor;
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\ThemeService;
 use App\Tests\Case\KernelTestCase;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\AI\Platform\Test\MockPlatformFactory;
 
@@ -15,6 +17,8 @@ use Symfony\AI\Platform\Test\MockPlatformFactory;
 #[CoversClass(LineEditor::class)]
 class AiTemplateEditorTest extends KernelTestCase
 {
+    private TestHandler $logs;
+
     /**
      * @param string|\Closure $response
      */
@@ -24,7 +28,16 @@ class AiTemplateEditorTest extends KernelTestCase
         $themes = $this->container->get(ThemeService::class);
         assert($renderer instanceof HtmlTemplateRenderer && $themes instanceof ThemeService);
 
-        return new AiTemplateEditor(MockPlatformFactory::createPlatform($response), 'gpt-test', 'key', $themes, $renderer);
+        $this->logs = new TestHandler();
+
+        return new AiTemplateEditor(
+            MockPlatformFactory::createPlatform($response),
+            'gpt-test',
+            'key',
+            $themes,
+            $renderer,
+            new Logger('test', [$this->logs]),
+        );
     }
 
     public function test_line_editor(): void
@@ -99,6 +112,10 @@ class AiTemplateEditorTest extends KernelTestCase
 
         $this->assertSame('<p>x</p>', $result->template);
         $this->assertStringContainsString('not modified', $result->message);
+
+        // each failed attempt and the final failure are logged for developers
+        $this->assertTrue($this->logs->hasWarningThatContains('edited template does not render'));
+        $this->assertTrue($this->logs->hasErrorThatContains('gave up'));
     }
 
     public function test_code_fenced_json_is_accepted(): void
@@ -110,7 +127,25 @@ class AiTemplateEditorTest extends KernelTestCase
 
     public function test_invalid_json(): void
     {
-        $this->expectException(AiEditException::class);
-        $this->editor('not json')->edit('hello', '<p>x</p>', 'hyvor-ish', []);
+        $editor = $this->editor('not json');
+
+        try {
+            $editor->edit('hello', '<p>x</p>', 'hyvor-ish', []);
+            $this->fail('Expected an AiEditException');
+        } catch (AiEditException) {
+        }
+
+        $this->assertTrue($this->logs->hasErrorThatContains('invalid AI response'));
+        $record = $this->logs->getRecords()[0];
+        $this->assertSame('not json', $record->context['response']);
+        $this->assertSame('hello', $record->context['request']);
+    }
+
+    public function test_success_is_logged(): void
+    {
+        $editor = $this->editor(json_encode(['message' => 'Hi', 'line_edits' => [], 'variables' => []], JSON_THROW_ON_ERROR));
+        $editor->edit('hello', '<p>x</p>', 'hyvor-ish', []);
+
+        $this->assertTrue($this->logs->hasInfoThatContains('AI template edit: done'));
     }
 }

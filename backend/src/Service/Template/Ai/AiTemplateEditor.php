@@ -10,6 +10,7 @@ use App\Service\Template\Theme;
 use App\Service\Template\ThemeService;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
+use Psr\Log\LoggerInterface;
 use Symfony\AI\Platform\PlatformInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -30,7 +31,11 @@ class AiTemplateEditor
         private string $apiKey,
         private ThemeService $themeService,
         private HtmlTemplateRenderer $renderer,
+        private LoggerInterface $logger,
     ) {}
+
+    /** raw model responses are cut to this length in logs */
+    private const int LOG_RESPONSE_LENGTH = 4000;
 
     public function isConfigured(): bool
     {
@@ -52,6 +57,12 @@ class AiTemplateEditor
         $workingValues = $values;
         $lastMessage = '';
         $error = null;
+        $startedAt = microtime(true);
+        $log = [
+            'theme' => $theme->slug,
+            'model' => $this->model,
+            'request' => $request,
+        ];
 
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
             $messages->add(Message::ofUser(
@@ -64,17 +75,39 @@ class AiTemplateEditor
             try {
                 $text = $this->platform->invoke($this->model ?: 'gpt-4.1', $messages)->asText();
             } catch (\Throwable $e) {
+                $this->logger->error('AI template edit: request to the AI failed', [
+                    ...$log,
+                    'attempt' => $attempt,
+                    'error' => $e->getMessage(),
+                    'exception' => $e,
+                ]);
                 throw new AiEditException('The AI request failed: ' . $e->getMessage(), previous: $e);
             }
             $messages->add(Message::ofAssistant($text));
 
-            $response = $this->parse($text);
+            try {
+                $response = $this->parse($text);
+            } catch (AiEditException $e) {
+                $this->logger->error('AI template edit: invalid AI response', [
+                    ...$log,
+                    'attempt' => $attempt,
+                    'error' => $e->getMessage(),
+                    'response' => $this->truncate($text),
+                ]);
+                throw $e;
+            }
             $lastMessage = $response['message'];
 
             try {
                 $candidate = LineEditor::apply($workingTemplate, $response['line_edits']);
             } catch (AiEditException $e) {
                 $error = $e->getMessage();
+                $this->logger->warning('AI template edit: line edits could not be applied', [
+                    ...$log,
+                    'attempt' => $attempt,
+                    'error' => $error,
+                    'response' => $this->truncate($text),
+                ]);
                 continue;
             }
 
@@ -85,8 +118,22 @@ class AiTemplateEditor
             } catch (TemplateRenderException $e) {
                 $workingTemplate = $candidate;
                 $error = $e->getMessage();
+                $this->logger->warning('AI template edit: edited template does not render', [
+                    ...$log,
+                    'attempt' => $attempt,
+                    'error' => $error,
+                    'response' => $this->truncate($text),
+                ]);
                 continue;
             }
+
+            $this->logger->info('AI template edit: done', [
+                ...$log,
+                'attempts' => $attempt,
+                'line_edits' => count($response['line_edits']),
+                'variables' => array_keys($response['variables']),
+                'seconds' => round(microtime(true) - $startedAt, 2),
+            ]);
 
             return new AiEditResult(
                 $lastMessage,
@@ -96,6 +143,13 @@ class AiTemplateEditor
         }
 
         // could not produce a valid template: keep everything as it was
+        $this->logger->error('AI template edit: gave up, the template was not modified', [
+            ...$log,
+            'attempts' => self::MAX_ATTEMPTS,
+            'error' => $error,
+            'seconds' => round(microtime(true) - $startedAt, 2),
+        ]);
+
         return new AiEditResult(
             "I couldn't apply that change safely ($error). Your template was not modified.",
             $template,
@@ -227,5 +281,12 @@ PROMPT;
         return "Current values of theme variables (missing ones use their defaults):\n$valuesJson\n\n" .
             "Current template:\n" . LineEditor::numbered($template) . "\n\n" .
             "User request:\n$request";
+    }
+
+    private function truncate(string $text): string
+    {
+        return mb_strlen($text) > self::LOG_RESPONSE_LENGTH
+            ? mb_substr($text, 0, self::LOG_RESPONSE_LENGTH) . '…'
+            : $text;
     }
 }

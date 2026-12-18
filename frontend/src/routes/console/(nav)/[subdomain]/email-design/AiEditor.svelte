@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { IconButton, Loader, TextInput, toast } from '@hyvor/design/components';
 	import IconArrowUp from '@hyvor/icons/IconArrowUp';
-	import IconArrowsAngleContract from '@hyvor/icons/IconArrowsAngleContract';
-	import IconArrowsAngleExpand from '@hyvor/icons/IconArrowsAngleExpand';
 	import IconChevronDown from '@hyvor/icons/IconChevronDown';
 	import IconChevronUp from '@hyvor/icons/IconChevronUp';
 	import IconStars from '@hyvor/icons/IconStars';
@@ -22,8 +20,6 @@
 		values: VariableValues;
 		messages: AiChatMessage[];
 		loading: boolean;
-		/** fills the editing section instead of sitting as a compact bar above the footer */
-		expanded: boolean;
 		/** called with the AI's updated draft. Nothing is saved. */
 		onresult: (template: string, values: VariableValues) => void;
 	}
@@ -34,7 +30,6 @@
 		values,
 		messages = $bindable(),
 		loading = $bindable(),
-		expanded = $bindable(),
 		onresult
 	}: Props = $props();
 
@@ -46,14 +41,7 @@
 	let showConversation = $state(true);
 
 	const hasConversation = $derived(messages.length > 0 || loading);
-	const conversationVisible = $derived(expanded || (hasConversation && showConversation));
-
-	const examples = [
-		'Make the design more minimal',
-		'Use a darker color palette',
-		'Add a bold header with the newsletter name',
-		'Increase the text size and line height'
-	];
+	const conversationVisible = $derived(hasConversation && showConversation);
 
 	async function scrollDown() {
 		await tick();
@@ -62,7 +50,7 @@
 
 	$effect(() => {
 		// keep the latest message in view when the conversation opens or the layout changes
-		if (conversationVisible || expanded) scrollDown();
+		if (conversationVisible) scrollDown();
 	});
 
 	async function send(text = input) {
@@ -95,59 +83,37 @@
 			e.preventDefault();
 			send();
 		}
-		if (e.key === 'Escape' && expanded) {
-			expanded = false;
-		}
 	}
 </script>
 
-<div class="ai" class:expanded>
-	{#if expanded || hasConversation}
+<div class="ai">
+	{#if hasConversation}
 		<div class="head">
 			<span class="label">
 				<IconStars size={14} />
 				AI Editor
-				{#if !expanded && messages.length > 0}
+				{#if messages.length > 0}
 					<span class="count">{messages.length}</span>
 				{/if}
 			</span>
 			<span class="actions">
-				{#if !expanded}
-					<IconButton
-						size="small"
-						color="gray"
-						variant="invisible"
-						aria-label={showConversation ? 'Hide conversation' : 'Show conversation'}
-						onclick={() => (showConversation = !showConversation)}
-					>
-						{#if showConversation}<IconChevronDown size={12} />{:else}<IconChevronUp
-								size={12}
-							/>{/if}
-					</IconButton>
-				{/if}
+				<IconButton
+					size="small"
+					color="gray"
+					variant="invisible"
+					aria-label={showConversation ? 'Hide conversation' : 'Show conversation'}
+					onclick={() => (showConversation = !showConversation)}
+				>
+					{#if showConversation}<IconChevronDown size={12} />{:else}<IconChevronUp
+							size={12}
+						/>{/if}
+				</IconButton>
 			</span>
 		</div>
 	{/if}
 
 	{#if conversationVisible}
 		<div class="messages" bind:this={list}>
-			{#if messages.length === 0 && !loading}
-				<div class="intro">
-					<p>
-						Describe how you want your email to look. The AI can edit the template code
-						and the theme settings. Changes only show in the preview until you click
-						Save.
-					</p>
-					<div class="examples">
-						{#each examples as example}
-							<button onclick={() => send(example)} disabled={loading}>
-								{example}
-							</button>
-						{/each}
-					</div>
-				</div>
-			{/if}
-
 			{#each messages as message}
 				<div class="message {message.role}" class:error={message.error}>
 					{message.text}
@@ -184,19 +150,6 @@
 		<IconButton aria-label="Send" onclick={() => send()} disabled={loading || !input.trim()}>
 			<IconArrowUp size={14} />
 		</IconButton>
-		<IconButton
-			color="gray"
-			variant="outline"
-			aria-label={expanded ? 'Collapse AI editor' : 'Expand AI editor'}
-			title={expanded ? 'Collapse' : 'Expand'}
-			onclick={() => (expanded = !expanded)}
-		>
-			{#if expanded}
-				<IconArrowsAngleContract size={13} />
-			{:else}
-				<IconArrowsAngleExpand size={13} />
-			{/if}
-		</IconButton>
 	</div>
 </div>
 
@@ -208,10 +161,6 @@
 		background: var(--box-background, #fff);
 		min-height: 0;
 	}
-	.ai.expanded {
-		flex: 1;
-		border-top: none;
-	}
 	.head {
 		display: flex;
 		align-items: center;
@@ -220,9 +169,6 @@
 		font-size: 13px;
 		font-weight: 600;
 		color: var(--text-light);
-	}
-	.expanded .head {
-		padding-top: 14px;
 	}
 	.label {
 		display: inline-flex;
@@ -242,37 +188,9 @@
 		flex-direction: column;
 		gap: 8px;
 		padding: 10px 20px 4px;
-		max-height: 220px;
+		/* the conversation never takes over the editing section */
+		max-height: min(220px, 30vh);
 		min-height: 0;
-	}
-	.expanded .messages {
-		flex: 1;
-		max-height: none;
-		padding-top: 14px;
-	}
-	.intro {
-		color: var(--text-light);
-		font-size: 14px;
-	}
-	.intro p {
-		margin: 0;
-	}
-	.examples {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		margin-top: 15px;
-	}
-	.examples button {
-		text-align: left;
-		padding: 8px 14px;
-		border: 1px solid var(--border);
-		border-radius: var(--box-radius);
-		cursor: pointer;
-		color: var(--text);
-	}
-	.examples button:hover:not(:disabled) {
-		background: var(--hover);
 	}
 	.message {
 		padding: 8px 12px;

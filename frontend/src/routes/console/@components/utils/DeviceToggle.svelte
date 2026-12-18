@@ -38,10 +38,9 @@
 	.toggle {
 		display: inline-flex;
 		gap: 2px;
-		padding: 2px;
-		border: 1px solid var(--border);
+		padding: 3px;
 		border-radius: 20px;
-		background: var(--box-background);
+		background: var(--hover);
 	}
 
 	button {
@@ -62,7 +61,7 @@
 	}
 
 	button.active {
-		background: var(--accent);
-		color: var(--accent-text, #fff);
+		background: var(--accent-light);
+		color: var(--accent);
 	}
 </style>

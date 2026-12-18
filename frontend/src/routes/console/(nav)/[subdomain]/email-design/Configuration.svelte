@@ -14,12 +14,14 @@
 	let { theme, values, customized, onchange }: Props = $props();
 </script>
 
+<div class="title">Configuration</div>
+
 {#if !theme}
 	<Callout type="warning">The selected theme is not available. Choose another theme.</Callout>
 {:else}
 	<div class="details">
-		<div class="name">{theme.name}</div>
-		<div class="desc">{theme.description}</div>
+		<span class="name">{theme.name}</span>
+		<span class="desc">{theme.description}</span>
 		{#if customized}
 			<div class="custom">The template code of this theme has been customized.</div>
 		{/if}
@@ -41,27 +43,33 @@
 {/if}
 
 <style>
-	.details {
-		/* aligned with the SplitControl labels below */
-		padding: 0 15px;
+	/* same as the THEME title in ThemePicker */
+	.title {
+		font-size: 12px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--text-light);
 		margin-bottom: 10px;
+	}
+	/* deliberately quieter than the settings below */
+	.details {
+		font-size: 13px;
+		color: var(--text-light);
+		margin-bottom: 6px;
 	}
 	.name {
 		font-weight: 600;
-		font-size: 16px;
 	}
-	.desc {
-		font-size: 14px;
-		color: var(--text-light);
-		margin-top: 2px;
+	.name::after {
+		content: ' · ';
+		font-weight: normal;
 	}
 	.custom {
-		font-size: 13px;
 		color: var(--orange, #c2410c);
-		margin-top: 6px;
+		margin-top: 4px;
 	}
 	.empty {
-		padding: 0 15px;
 		font-size: 14px;
 		color: var(--text-light);
 		margin: 15px 0 0;

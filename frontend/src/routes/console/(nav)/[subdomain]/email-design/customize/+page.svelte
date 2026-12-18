@@ -21,7 +21,6 @@
 	let saving = $state(false);
 	let aiLoading = $state(false);
 	let aiMessages = $state<AiChatMessage[]>([]);
-	let aiExpanded = $state(false);
 	let tab = $state<Tab>('theme');
 
 	let themes = $state<Theme[]>([]);
@@ -59,7 +58,6 @@
 
 	function openTab(name: Tab) {
 		tab = name;
-		aiExpanded = false;
 	}
 
 	onMount(async () => {
@@ -210,7 +208,7 @@
 						{#each tabs as t (t.name)}
 							<TabNavItem
 								name={t.name}
-								active={tab === t.name && !aiExpanded}
+								active={tab === t.name}
 								onclick={() => openTab(t.name)}
 							>
 								{t.label}
@@ -224,7 +222,7 @@
 					</TabNav>
 				</div>
 
-				<div class="left-body" class:hidden={aiExpanded} class:locked={aiLoading}>
+				<div class="left-body" class:locked={aiLoading}>
 					{#if tab === 'theme'}
 						<ThemePicker
 							{themes}
@@ -260,7 +258,6 @@
 					{values}
 					bind:messages={aiMessages}
 					bind:loading={aiLoading}
-					bind:expanded={aiExpanded}
 					onresult={onAiResult}
 				/>
 
@@ -328,9 +325,6 @@
 		border: none;
 		border-top: 1px solid var(--border);
 		margin: 24px 0 20px;
-	}
-	.left-body.hidden {
-		display: none;
 	}
 	.changed {
 		display: inline-block;
