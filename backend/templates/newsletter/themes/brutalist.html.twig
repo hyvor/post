@@ -1,0 +1,309 @@
+{% apply inline_css %}
+
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 12px 20px;
+            background: {{ color_background }};
+            color: {{ color_ink }};
+            font-family: {{ font_family | raw }};
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .wrap {
+            width: 620px;
+            max-width: 100%;
+            margin: auto;
+        }
+
+        .label {
+            display: inline-block;
+            background: {{ color_ink }};
+            color: {{ color_card }};
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+        }
+
+        .label a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .label img {
+            max-height: 18px;
+            width: auto;
+            vertical-align: middle;
+            margin-right: 8px;
+            background: {{ color_card }};
+        }
+
+        .card {
+            background: {{ color_card }};
+            border: {{ border }};
+            box-shadow: {{ shadow }};
+            margin: 0 0 30px;
+        }
+
+        .head {
+            padding: 26px 30px 22px;
+            border-bottom: {{ border }};
+        }
+
+        h1.title {
+            margin: 0;
+            font-size: 2.5rem;
+            line-height: 1.05;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -.01em;
+        }
+
+        h1.title span {
+            background: {{ color_highlight }};
+            padding: 0 6px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+
+        .content {
+            padding: 26px 30px 10px;
+        }
+
+        .content p {
+            margin: 0 0 20px;
+        }
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            margin: 0 0 18px;
+            font-weight: 900;
+            line-height: 1.25;
+        }
+
+        .content h1 {
+            font-size: 1.8rem;
+        }
+
+        .content h2 {
+            font-size: 1.5rem;
+        }
+
+        .content h3 {
+            font-size: 1.3rem;
+        }
+
+        .content h4 {
+            font-size: 1.15rem;
+        }
+
+        .content h5 {
+            font-size: 1.05rem;
+        }
+
+        .content h6 {
+            font-size: 1rem;
+        }
+
+        .content .button-wrap {
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .content a.button {
+            display: inline-block;
+            background-color: {{ color_highlight }};
+            color: {{ color_ink }};
+            text-decoration: none;
+            border-radius: 0;
+            border: {{ border }};
+            box-shadow: 4px 4px 0 {{ color_ink }};
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: .06em;
+            padding: 12px 24px;
+        }
+
+        .content :not(pre) code {
+            font-size: .85em;
+            padding: .2em .4em;
+            font-family: monospace;
+            background: {{ color_ink }};
+            color: {{ color_card }};
+            border-radius: 0;
+        }
+
+        .content pre code {
+            display: block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            border-radius: 0;
+            padding: 14px 18px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 14px 0;
+            background: {{ color_ink }};
+            color: {{ color_card }};
+        }
+
+        .content blockquote {
+            margin: 0 0 20px;
+            border: {{ border }};
+            background: {{ color_background }};
+            font-weight: bold;
+            font-size: 1.1em;
+            padding: 16px 20px;
+        }
+
+        .content blockquote > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .content figure {
+            margin: 0 0 20px;
+        }
+
+        .content figure img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: auto;
+            border: {{ border }};
+        }
+
+        .content figcaption {
+            padding: 7px;
+            font-size: 14px;
+            text-align: center;
+            opacity: .75;
+        }
+
+        .content hr {
+            margin: 0 0 20px;
+            border: 0;
+            height: {{ border_width }};
+            background: {{ color_ink }};
+            opacity: 1;
+        }
+
+        .content div.callout {
+            margin: 0 0 20px;
+            border: {{ border }};
+            border-radius: 0;
+            background: {{ color_card }};
+        }
+
+        .content div.callout > span {
+            float: left;
+            padding: 10px 12px;
+        }
+
+        .content div.callout > div {
+            padding: 10px 10px 10px 0;
+            overflow: hidden;
+        }
+
+        .content ul,
+        .content ol {
+            margin: 0 0 20px;
+        }
+
+        .content li > * {
+            margin: 5px 0;
+        }
+
+        [dir="rtl"] .content blockquote {
+            border-left: none;
+            border-right: 4px solid {{ color_highlight }};
+        }
+
+        [dir="rtl"] .content div.callout > span {
+            float: right;
+        }
+
+        [dir="rtl"] .content div.callout > div {
+            padding: 10px 0 10px 10px;
+        }
+
+        .content h2,
+        .content h3 {
+            text-transform: uppercase;
+        }
+
+        .content a {
+            color: {{ color_ink }};
+            text-decoration-color: {{ color_highlight }};
+            text-decoration-thickness: 3px;
+        }
+
+        .foot {
+            border: {{ border }};
+            background: {{ color_card }};
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrap">
+    <div class="label">
+        <a href="{{ brand_url }}" target="_blank">
+            {% if brand_logo %}
+                <img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">
+            {% endif %}
+            {{ name }}
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="head">
+            <h1 class="title"><span>{{ subject }}</span></h1>
+        </div>
+
+        <div class="content">
+            {{ content | raw }}
+        </div>
+    </div>
+
+    <div class="foot">
+        <div class="mail-footer" style="padding: 25px 35px; font-size: 13px; text-align: center; opacity: .8;">
+            {{ address }}
+
+            {% if unsubscribe_url %}
+                <div>
+                    <a href="{{ unsubscribe_url }}" target="_blank" style="color: inherit;">{{ unsubscribe_text }}</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if branding %}
+            <div style="text-align: center; padding-bottom: 10px;">
+                <a target="_blank"
+                   style="font-size: 13px; opacity: .6; color: inherit; text-decoration: none;"
+                   href="https://hyvor.com/post?source=mail-branding&newsletter={{ subdomain }}">[<span style="vertical-align: middle">Sent privately via</span> <strong style="vertical-align: middle">Hyvor Post</strong>]</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+
+</html>
+
+{% endapply %}

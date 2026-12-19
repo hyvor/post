@@ -140,7 +140,7 @@
 				<ActionList>
 					<div class="action-list">
 						{#each filteredFields as filteredColumn}
-							<ActionListItem on:click={() => handleSelect('email', filteredColumn)}>
+							<ActionListItem onselect={() => handleSelect('email', filteredColumn)}>
 								{filteredColumn}
 							</ActionListItem>
 						{/each}
@@ -184,7 +184,7 @@
 				<ActionList>
 					<div class="action-list">
 						{#each filteredFields as filteredColumn}
-							<ActionListItem on:click={() => handleSelect('lists', filteredColumn)}>
+							<ActionListItem onselect={() => handleSelect('lists', filteredColumn)}>
 								{filteredColumn}
 							</ActionListItem>
 						{/each}
@@ -228,7 +228,7 @@
 				<ActionList>
 					<div class="action-list">
 						{#each filteredFields as filteredColumn}
-							<ActionListItem on:click={() => handleSelect('subscribed_at', filteredColumn)}>
+							<ActionListItem onselect={() => handleSelect('subscribed_at', filteredColumn)}>
 								{filteredColumn}
 							</ActionListItem>
 						{/each}
@@ -272,7 +272,7 @@
 				<ActionList>
 					<div class="action-list">
 						{#each filteredFields as filteredColumn}
-							<ActionListItem on:click={() => handleSelect('subscribe_ip', filteredColumn)}>
+							<ActionListItem onselect={() => handleSelect('subscribe_ip', filteredColumn)}>
 								{filteredColumn}
 							</ActionListItem>
 						{/each}
@@ -318,7 +318,7 @@
 						<div class="action-list">
 							{#each filteredFields as filteredColumn}
 								<ActionListItem
-									on:click={() => handleSelect(`metadata_${column.key}`, filteredColumn)}
+									onselect={() => handleSelect(`metadata_${column.key}`, filteredColumn)}
 								>
 									{filteredColumn}
 								</ActionListItem>

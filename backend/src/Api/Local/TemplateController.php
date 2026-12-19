@@ -5,10 +5,12 @@ namespace App\Api\Local;
 use App\Entity\Issue;
 use App\Entity\Newsletter;
 use App\Entity\Type\SubscriberStatus;
+use App\Service\Content\ContentDefaultStyle;
 use App\Service\Content\ContentService;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\Template\HtmlTemplateRenderer;
 use App\Service\Template\TemplateService;
+use App\Service\Template\ThemeService;
 use App\Service\Template\TemplateVariableService;
 use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\SendFactory;
@@ -47,8 +49,78 @@ class TemplateController extends AbstractController
         private InstanceUrlResolver     $instanceUrlResolver,
         private InternalConfig          $internalConfig,
         private NewsletterService       $newsletterService,
+        private ThemeService            $themeService,
     )
     {
+    }
+
+    /**
+     * Theme debugger: /api/local/themes?theme=minimal
+     */
+    #[Route('/themes', methods: 'GET')]
+    public function themes(\Symfony\Component\HttpFoundation\Request $request): Response
+    {
+        $themes = $this->themeService->all();
+        $current = $this->themeService->get((string)$request->query->get('theme', '')) ?? $themes[0];
+        $dark = $request->query->get('bg') === 'dark';
+        $width = (int)$request->query->get('width', 700);
+
+        $links = '';
+        foreach ($themes as $t) {
+            $active = $t->slug === $current->slug ? 'background:#111;color:#fff;' : '';
+            $links .= sprintf(
+                '<a href="?theme=%s&width=%d" style="%s">%s</a>',
+                $t->slug, $width, $active, htmlspecialchars($t->name)
+            );
+        }
+        $widths = '';
+        foreach ([375 => 'Mobile', 700 => 'Desktop'] as $w => $label) {
+            $widths .= sprintf('<a href="?theme=%s&width=%d" style="%s">%s</a>', $current->slug, $w, $w === $width ? 'background:#111;color:#fff;' : '', $label);
+        }
+        $unused = implode(', ', array_map(fn($v) => $v->name, $current->variables));
+
+        $html = sprintf(
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Themes</title><style>
+            body{margin:0;font-family:system-ui,sans-serif;background:#e5e7eb;color:#111}
+            header{background:#fff;padding:12px 20px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #d1d5db}
+            nav{display:flex;gap:6px} nav a{padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;text-decoration:none;color:#111;font-size:14px}
+            .info{font-size:13px;color:#4b5563} main{display:flex;justify-content:center;padding:20px}
+            iframe{border:0;background:#fff;height:calc(100vh - 140px);width:%dpx;max-width:100%%;box-shadow:0 2px 12px #0002}
+            </style></head><body><header><nav>%s</nav><nav>%s</nav>
+            <div class="info"><strong>%s</strong>: %s<br>Variables: %s</div></header>
+            <main><iframe src="/api/local/themes/%s/render"></iframe></main></body></html>',
+            $width, $links, $widths,
+            htmlspecialchars($current->name), htmlspecialchars($current->description),
+            htmlspecialchars($unused), $current->slug
+        );
+
+        return new Response($html);
+    }
+
+    #[Route('/themes/{slug}/render', methods: 'GET')]
+    public function themeRender(string $slug): Response
+    {
+        $theme = $this->themeService->get($slug);
+        if ($theme === null) {
+            return new Response('Unknown theme', 404);
+        }
+
+        $newsletter = $this->em->getRepository(Newsletter::class)->find(1);
+        assert($newsletter !== null);
+        $newsletter->getMeta()->address = '10 Rue de Penthievre, 75008 Paris, France';
+
+        $variables = $this->templateVariableService->variablesFromNewsletter($newsletter);
+        $this->templateVariableService->applyTheme($variables, $theme, []);
+        $variables->subject = ContentDefaultStyle::SUBJECT;
+        $variables->unsubscribe_url = $this->newsletterService->getArchiveUrl($newsletter) . '/unsubscribe?token=preview';
+        $variables->content = $this->contentService->getHtmlFromJson(
+            $this->contentService->getJsonFromHtml(
+                (string)file_get_contents($this->projectDir . '/templates/newsletter/content-styles.html')
+            ),
+            $variables
+        );
+
+        return new Response($this->renderer->render($this->themeService->read($theme), $variables));
     }
 
     #[Route('/template/basic', methods: 'GET')]
@@ -60,7 +132,7 @@ class TemplateController extends AbstractController
         $meta->address = '10 Rue de Penthievre, 75008 Paris, France';
         //$meta->unsubscribe_text = 'Unsubscribe.';
 
-        $subject = 'Introducing Hyvor Post';
+        $subject = ContentDefaultStyle::SUBJECT;
         $content = (string)file_get_contents($this->projectDir . '/templates/newsletter/content-styles.html');
 
         $json = $this->contentService->getJsonFromHtml($content);

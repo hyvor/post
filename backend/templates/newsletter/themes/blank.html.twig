@@ -1,0 +1,18 @@
+{% apply inline_css %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+    <style>
+        /* Styles here are inlined into the HTML when the email is sent. */
+    </style>
+</head>
+<body>
+
+{{ content | raw }}
+
+</body>
+</html>
+{% endapply %}

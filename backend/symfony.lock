@@ -131,6 +131,18 @@
             "config/packages/sentry.yaml"
         ]
     },
+    "symfony/ai-bundle": {
+        "version": "0.15",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "0.1",
+            "ref": "abb8f2c86de009cbc24a3408a3ca7aedc6aaa7c8"
+        },
+        "files": [
+            "config/packages/ai.yaml"
+        ]
+    },
     "symfony/console": {
         "version": "7.2",
         "recipe": {

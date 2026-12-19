@@ -2,14 +2,14 @@
 
 namespace App\Service\Content;
 
+use App\Service\Template\TemplateTwig;
 use App\Service\Template\TemplateVariables;
-use Twig\Environment;
 
 class CustomHtmlTwigProcessor
 {
 
     public function __construct(
-        private Environment $twig,
+        private TemplateTwig $twig,
         /**
          * @var array<mixed>
          */

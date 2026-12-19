@@ -1,0 +1,350 @@
+{% apply inline_css %}
+
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 14px;
+            background: {{ color_paper }};
+            color: {{ color_ink }};
+            font-family: {{ font_family | raw }};
+            font-size: {{ font_size }};
+            line-height: 1.55;
+        }
+
+        .page {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        table.running {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            font-style: italic;
+            border-bottom: 1px solid {{ color_ink }};
+        }
+
+        table.running td {
+            padding: 0 0 5px;
+        }
+
+        table.running a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        table.running img {
+            max-height: 16px;
+            width: auto;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        h1.title {
+            text-align: center;
+            font-size: 1.75rem;
+            line-height: 1.25;
+            font-weight: bold;
+            margin: 38px 0 16px;
+        }
+
+        .author {
+            text-align: center;
+            font-variant: small-caps;
+            letter-spacing: .06em;
+            font-size: 1.05em;
+        }
+
+        .affil {
+            text-align: center;
+            font-size: 12px;
+            font-style: italic;
+            margin: 4px 0 30px;
+            opacity: .8;
+        }
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            font-weight: bold;
+            line-height: 1.25;
+            font-size: 1.05em;
+            text-align: left;
+        }
+
+        .content a {
+            color: {{ color_link }};
+        }
+
+        .content .button-wrap {
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .content a.button {
+            display: inline-block;
+            padding: 10px 22px;
+            text-decoration: none;
+            border-radius: 0;
+            border: 1px solid {{ color_link }};
+            background: transparent;
+            color: {{ color_link }};
+            font-weight: normal;
+            font-variant: small-caps;
+            letter-spacing: .08em;
+        }
+
+        .content :not(pre) code {
+            border-radius: 3px;
+            font-family: monospace;
+            background: none;
+            padding: 0;
+            font-size: .9em;
+        }
+
+        .content pre code {
+            display: block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            padding: 14px 18px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 14px 0;
+            background: none;
+            border-top: 1px solid {{ color_ink }};
+            border-bottom: 1px solid {{ color_ink }};
+            border-radius: 0;
+            text-align: left;
+        }
+
+        .content blockquote > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .content figure {
+            margin: 0 0 20px;
+        }
+
+        .content figure img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: auto;
+        }
+
+        .content figcaption {
+            padding: 7px;
+            font-size: .85em;
+            opacity: 1;
+            text-align: center;
+            font-style: normal;
+        }
+
+        .content hr {
+            height: 1px;
+            border: 0;
+            width: 30%;
+            opacity: 1;
+            background: {{ color_ink }};
+        }
+
+        .content div.callout {
+            margin: 0 0 20px;
+            background: rgba(135,131,120,.14);
+            border-radius: 0;
+            text-align: left;
+            hyphens: manual;
+        }
+
+        .content div.callout > span {
+            float: left;
+            padding: 10px 12px;
+        }
+
+        .content div.callout > div {
+            padding: 10px 10px 10px 0;
+            overflow: hidden;
+        }
+
+        .content ul,
+        .content ol {
+            margin: 0 0 20px;
+        }
+
+        .content li > * {
+            margin: 5px 0;
+        }
+
+        [dir="rtl"] .content blockquote {
+            border-left: none;
+            border-right: 4px solid {{ color_link }};
+        }
+
+        [dir="rtl"] .content div.callout > span {
+            float: right;
+        }
+
+        [dir="rtl"] .content div.callout > div {
+            padding: 10px 0 10px 10px;
+        }
+
+        .content {
+            {% if justify == 'on' %}
+                text-align: justify;
+                hyphens: auto;
+            {% endif %}
+            {% if numbering == 'on' %}
+                counter-reset: section figure;
+            {% endif %}
+        }
+
+        .content p {
+            margin: 0 0 12px;
+        }
+
+        {% if abstract == 'on' %}
+            .content > p:first-of-type {
+                margin: 0 34px 30px;
+                font-size: .9em;
+            }
+
+            .content > p:first-of-type:before {
+                content: 'Abstract. ';
+                font-weight: bold;
+            }
+        {% endif %}
+
+        .content h1,
+        .content h2,
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            margin: 26px 0 10px;
+        }
+
+        .content h3,
+        .content h4,
+        .content h5,
+        .content h6 {
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        {% if numbering == 'on' %}
+            .content h2 {
+                counter-increment: section;
+            }
+
+            .content h2:before {
+                content: counter(section) '\2003';
+            }
+
+            .content figure {
+                counter-increment: figure;
+            }
+
+            .content figcaption:before {
+                content: 'Figure ' counter(figure) ': ';
+                font-weight: bold;
+            }
+        {% endif %}
+
+        .content blockquote {
+            border-left: 0;
+            margin: 0 34px 14px;
+            padding: 0;
+            font-size: .92em;
+        }
+
+        .content hr {
+            margin: 24px auto;
+        }
+
+        .notes {
+            margin-top: 34px;
+        }
+
+        .notes .rule {
+            width: 34%;
+            border-top: 1px solid {{ color_ink }};
+            height: 0;
+        }
+
+        .pageno {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+    <table class="running" role="presentation">
+        <tr>
+            <td>
+                <a href="{{ brand_url }}" target="_blank">
+                    {% if brand_logo %}
+                        <img src="{{ brand_logo }}" alt="{{ brand_logo_alt }}">
+                    {% endif %}
+                    {{ journal }} {{ name }}
+                </a>
+            </td>
+            <td style="text-align: right;">
+                Vol. {{ 'now' | date('Y') }}, No. {{ 'now' | date('n') }}
+            </td>
+        </tr>
+    </table>
+
+    <h1 class="title">{{ subject }}</h1>
+
+    <div class="author">{{ name }}<sup>1</sup></div>
+    <div class="affil"><sup>1</sup>{{ subdomain }} &middot; {{ 'now' | date('F j, Y') }}</div>
+
+    <div class="content">
+        {{ content | raw }}
+    </div>
+
+    <div class="notes">
+        <div class="rule"></div>
+        <div class="mail-footer" style="padding: 25px 35px; font-size: 13px; text-align: center; opacity: .8;">
+            {{ address }}
+
+            {% if unsubscribe_url %}
+                <div>
+                    <a href="{{ unsubscribe_url }}" target="_blank" style="color: inherit;">{{ unsubscribe_text }}</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if branding %}
+            <div style="text-align: center; padding-bottom: 10px;">
+                <a target="_blank"
+                   style="font-size: 13px; opacity: .6; color: inherit; text-decoration: none;"
+                   href="https://hyvor.com/post?source=mail-branding&newsletter={{ subdomain }}">[<span style="vertical-align: middle">Sent privately via</span> <strong style="vertical-align: middle">Hyvor Post</strong>]</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="pageno">&mdash; 1 &mdash;</div>
+</div>
+
+</body>
+
+</html>
+
+{% endapply %}

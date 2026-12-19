@@ -1,0 +1,8 @@
+ai:
+  # OpenAI (Responses API). OPENAI_BASE_URL allows OpenAI-compatible endpoints and proxies.
+  # see https://symfony.com/doc/current/ai/components/platform.html
+  platform:
+    openresponses:
+      openai:
+        base_url: "%env(OPENAI_BASE_URL)%"
+        api_key: "%env(OPENAI_API_KEY)%"

@@ -120,4 +120,32 @@ class UpdateTemplateTest extends WebTestCase
         $this->assertNotNull($template);
         $this->assertStringContainsString('<title>{{ subject }}</title>', $template->getTemplate());
     }
+
+    public function test_update_theme_and_variables(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'PATCH', '/templates', [
+            'theme' => 'midnight',
+            'theme_variables' => ['color_moon' => '#ff0000', 'glow' => 10],
+        ]);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $json = $this->getJson();
+        $this->assertSame('midnight', $json['theme']);
+        $this->assertSame(['color_moon' => '#ff0000', 'glow' => 10], $json['theme_variables']);
+    }
+
+    public function test_update_theme_variables_invalid(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+
+        $response = $this->consoleApi($newsletter, 'PATCH', '/templates', [
+            'theme' => 'minimal',
+            // minimal has no box_radius
+            'theme_variables' => ['box_radius' => 10],
+        ]);
+
+        $this->assertSame(422, $response->getStatusCode());
+    }
 }

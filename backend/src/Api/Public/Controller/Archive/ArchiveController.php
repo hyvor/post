@@ -12,6 +12,7 @@ use App\Entity\Newsletter;
 use App\Entity\Type\IssueStatus;
 use App\Service\Issue\IssueService;
 use App\Service\Newsletter\NewsletterService;
+use App\Service\Template\TemplateVariableService;
 use App\Service\NewsletterList\NewsletterListService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,6 +28,7 @@ class ArchiveController extends AbstractController
 
     public function __construct(
         private NewsletterService $newsletterService,
+        private TemplateVariableService $templateVariableService,
         private IssueService      $issueService,
     )
     {
@@ -46,7 +48,7 @@ class ArchiveController extends AbstractController
         return new JsonResponse([
             'newsletter' => new NewsletterObject($newsletter),
             'issues' => $this->getIssueListObjects($newsletter),
-            'palette' => new TemplatePaletteObject($newsletter->getMeta())
+            'palette' => new TemplatePaletteObject($this->templateVariableService->paletteFromNewsletter($newsletter))
         ]);
     }
 

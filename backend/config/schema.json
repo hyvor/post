@@ -331,6 +331,2524 @@
             }
         },
         "nodes": {
+            "ai": {
+                "$ref": "#/$defs/types/object_null_or_true",
+                "properties": {
+                    "platform": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "albert": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "base_url": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "amazeeai": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "base_url": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "anthropic": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "version": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": null
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    },
+                                    "cache_retention": {
+                                        "anyOf": [
+                                            {
+                                                "enum": [
+                                                    "none",
+                                                    "short",
+                                                    "long"
+                                                ]
+                                            },
+                                            {
+                                                "$ref": "#/$defs/types/param"
+                                            }
+                                        ],
+                                        "default": "short",
+                                        "description": "Prompt cache retention policy for Anthropic models"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "azure": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "base_url": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "deployment": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_version": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "The used API version"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client",
+                                            "description": "Service ID of the HTTP client to use"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "bedrock": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "api": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "invoke_model",
+                                                        "completions",
+                                                        "responses",
+                                                        "messages"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": "invoke_model",
+                                            "description": "Inference engine and protocol: the SDK-based InvokeModel API, or one of the Bedrock Mantle routes"
+                                        },
+                                        "bedrock_runtime_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": null,
+                                            "description": "Service ID of the Bedrock runtime client to use; only valid with \"api: invoke_model\""
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Bedrock API key; when omitted, requests are signed with AWS SigV4. Mantle only"
+                                        },
+                                        "region": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "AWS region the Mantle base URL is derived from, defaults to \"us-west-2\". Mantle only"
+                                        },
+                                        "credential_provider": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service ID of the AsyncAws credential provider used for SigV4 signing. Mantle only"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service ID of the HTTP client to use, defaults to \"http_client\". Mantle only"
+                                        },
+                                        "path": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Overrides the Mantle request path, for models served on the other path prefix"
+                                        },
+                                        "cache_retention": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "none",
+                                                        "short",
+                                                        "long"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "description": "Anthropic Messages prompt-cache retention, defaults to \"short\"; only valid with \"api: messages\""
+                                        },
+                                        "workspace": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Bedrock Mantle workspace ID sent with Anthropic Messages requests; only valid with \"api: messages\""
+                                        },
+                                        "model_catalog": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "cache": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "platform": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "service": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cache.app",
+                                            "description": "The cache service id as defined under the \"cache\" configuration key"
+                                        },
+                                        "cache_key": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Key used to store platform results, if not set, the current platform name will be used, the \"prompt_cache_key\" can be set during platform call to override this value"
+                                        },
+                                        "ttl": {
+                                            "$ref": "#/$defs/types/integer"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "cartesia": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "version": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "cerebras": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "cohere": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "decart": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "host": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "https://api.decart.ai/v1"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "deepgram": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "endpoint": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "https://api.deepgram.com/v1/",
+                                        "description": "Deepgram REST API endpoint"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "deepseek": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "dockermodelrunner": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "host_url": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http://127.0.0.1:12434"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "edenai": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "elevenlabs": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "endpoint": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "https://api.elevenlabs.io/v1/"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "failover": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "platforms": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        "rate_limiter": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "fireworks": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "gemini": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "generic": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "base_url": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client",
+                                            "description": "Service ID of the HTTP client to use"
+                                        },
+                                        "model_catalog": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service ID of the model catalog to use"
+                                        },
+                                        "supports_completions": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "supports_embeddings": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "completions_path": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "/v1/chat/completions"
+                                        },
+                                        "embeddings_path": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "/v1/embeddings"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "higgsfield": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "api_secret": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "base_url": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "description": "Base URL of the Higgsfield API. Defaults to \"https://platform.higgsfield.ai\" when null."
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    },
+                                    "model_catalog": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "description": "Service ID of the model catalog to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "huggingface": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "provider": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": null,
+                                        "description": "Inference provider for chat completion, Hugging Face picks one when null"
+                                    },
+                                    "api_catalog": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false,
+                                        "description": "Resolve models through the Hugging Face Hub API instead of the static model catalog"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "lmstudio": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "host_url": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http://127.0.0.1:1234"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "minimax": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "endpoint": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "https://api.minimax.io/v1"
+                                    },
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "mistral": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "ollama": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "endpoint": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "description": "Endpoint for Ollama (e.g. \"http://127.0.0.1:11434\" for local, or a cloud endpoint). If null, the http_client is used as-is and must already be configured with a base URI."
+                                    },
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "description": "API key for Ollama Cloud authentication (optional for local usage)"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use. When \"endpoint\" is null, this client must be pre-configured (e.g. with a base_uri)."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "openai": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "region": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The region for OpenAI API (EU, US, or null for default)"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "openresponses": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "base_url": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client",
+                                            "description": "Service ID of the HTTP client to use"
+                                        },
+                                        "model_catalog": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service ID of the model catalog to use"
+                                        },
+                                        "responses_path": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "/v1/responses"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "openrouter": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "ovh": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/scalar"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "perplexity": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "scaleway": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/scalar"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "together": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "endpoint": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "description": "Base endpoint for the Together API. Defaults to \"https://api.together.xyz\" when null."
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "transformersphp": {
+                                "$ref": "#/$defs/types/object_null_or_true"
+                            },
+                            "typesafe": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "venice": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "endpoint": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "https://api.venice.ai/api/v1/"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "vertexai": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "location": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": null,
+                                        "description": "Required for the project-scoped endpoint. Must be set together with \"project_id\"."
+                                    },
+                                    "project_id": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": null,
+                                        "description": "Required for the project-scoped endpoint. Must be set together with \"location\"."
+                                    },
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": null,
+                                        "description": "When set without \"location\" and \"project_id\", uses the global endpoint. Note: API keys only identify the project for billing and do not provide identity-based access control. For production use with IAM, audit logging, or data residency, prefer the project-scoped endpoint with service account authentication."
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "voyage": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "api_key": {
+                                        "$ref": "#/$defs/types/string_null"
+                                    },
+                                    "http_client": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "http_client",
+                                        "description": "Service ID of the HTTP client to use"
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "model": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "additionalProperties": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "class": {
+                                        "$ref": "#/$defs/types/string_null",
+                                        "default": "Symfony\\AI\\Platform\\Model",
+                                        "description": "The fully qualified class name of the model (must extend Symfony\\AI\\Platform\\Model)"
+                                    },
+                                    "capabilities": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/types/array_null_or_true",
+                                                "items": {
+                                                    "anyOf": [
+                                                        {
+                                                            "enum": [
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_AUDIO",
+                                                                "input-audio",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_IMAGE",
+                                                                "input-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_MESSAGES",
+                                                                "input-messages",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_MULTIPLE",
+                                                                "input-multiple",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_PDF",
+                                                                "input-pdf",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_TEXT",
+                                                                "input-text",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_VIDEO",
+                                                                "input-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_MULTIMODAL",
+                                                                "input-multimodal",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_AUDIO",
+                                                                "output-audio",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_IMAGE",
+                                                                "output-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_STREAMING",
+                                                                "output-streaming",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_STRUCTURED",
+                                                                "output-structured",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_TEXT",
+                                                                "output-text",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TOOL_CALLING",
+                                                                "tool-calling",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_SPEECH",
+                                                                "text-to-speech",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_SPEECH_ASYNC",
+                                                                "text-to-speech-async",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::SPEECH_TO_TEXT",
+                                                                "speech-to-text",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::REALTIME_SESSION",
+                                                                "realtime-session",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_IMAGE",
+                                                                "text-to-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::IMAGE_TO_IMAGE",
+                                                                "image-to-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_VIDEO",
+                                                                "text-to-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::IMAGE_TO_VIDEO",
+                                                                "image-to-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::VIDEO_TO_VIDEO",
+                                                                "video-to-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::VIDEO_FRAME_TO_FRAME",
+                                                                "video-frame-to-frame",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::VIDEO_WITH_SUBJECT",
+                                                                "video-with-subject",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::EMBEDDINGS",
+                                                                "embeddings",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::RERANKING",
+                                                                "reranking",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::THINKING",
+                                                                "thinking",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::FILL_IN_THE_MIDDLE",
+                                                                "fill-in-the-middle",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::MUSIC",
+                                                                "music",
+                                                                null
+                                                            ]
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/param"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "$ref": "#/$defs/types/object_null_or_true",
+                                                "additionalProperties": {
+                                                    "anyOf": [
+                                                        {
+                                                            "enum": [
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_AUDIO",
+                                                                "input-audio",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_IMAGE",
+                                                                "input-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_MESSAGES",
+                                                                "input-messages",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_MULTIPLE",
+                                                                "input-multiple",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_PDF",
+                                                                "input-pdf",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_TEXT",
+                                                                "input-text",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_VIDEO",
+                                                                "input-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::INPUT_MULTIMODAL",
+                                                                "input-multimodal",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_AUDIO",
+                                                                "output-audio",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_IMAGE",
+                                                                "output-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_STREAMING",
+                                                                "output-streaming",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_STRUCTURED",
+                                                                "output-structured",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::OUTPUT_TEXT",
+                                                                "output-text",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TOOL_CALLING",
+                                                                "tool-calling",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_SPEECH",
+                                                                "text-to-speech",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_SPEECH_ASYNC",
+                                                                "text-to-speech-async",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::SPEECH_TO_TEXT",
+                                                                "speech-to-text",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::REALTIME_SESSION",
+                                                                "realtime-session",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_IMAGE",
+                                                                "text-to-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::IMAGE_TO_IMAGE",
+                                                                "image-to-image",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::TEXT_TO_VIDEO",
+                                                                "text-to-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::IMAGE_TO_VIDEO",
+                                                                "image-to-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::VIDEO_TO_VIDEO",
+                                                                "video-to-video",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::VIDEO_FRAME_TO_FRAME",
+                                                                "video-frame-to-frame",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::VIDEO_WITH_SUBJECT",
+                                                                "video-with-subject",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::EMBEDDINGS",
+                                                                "embeddings",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::RERANKING",
+                                                                "reranking",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::THINKING",
+                                                                "thinking",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::FILL_IN_THE_MIDDLE",
+                                                                "fill-in-the-middle",
+                                                                "!php/enum Symfony\\AI\\Platform\\Capability::MUSIC",
+                                                                "music",
+                                                                null
+                                                            ]
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/param"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ],
+                                        "description": "Array of capabilities that this model supports"
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    },
+                    "agent": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "platform": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "default": "Symfony\\AI\\Platform\\PlatformInterface",
+                                    "description": "Service name of platform"
+                                },
+                                "model": {
+                                    "$ref": "#/$defs/types/variable"
+                                },
+                                "memory": {
+                                    "$ref": "#/$defs/types/variable",
+                                    "default": null,
+                                    "description": "Memory configuration: string for static memory, or array with \"service\" key for service reference"
+                                },
+                                "prompt": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "text": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "description": "The system prompt text"
+                                                },
+                                                "file": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "description": "Path to file containing the system prompt"
+                                                },
+                                                "include_tools": {
+                                                    "$ref": "#/$defs/types/boolean",
+                                                    "default": false,
+                                                    "description": "Include tool definitions at the end of the system prompt"
+                                                },
+                                                "enable_translation": {
+                                                    "$ref": "#/$defs/types/boolean",
+                                                    "default": false,
+                                                    "description": "Enable translation for the system prompt"
+                                                },
+                                                "translation_domain": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "default": null,
+                                                    "description": "The translation domain for the system prompt"
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        {
+                                            "type": [
+                                                "string"
+                                            ]
+                                        }
+                                    ],
+                                    "description": "The system prompt configuration"
+                                },
+                                "tools": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/object_null",
+                                            "properties": {
+                                                "enabled": {
+                                                    "$ref": "#/$defs/types/boolean",
+                                                    "default": false
+                                                },
+                                                "execution_strategy": {
+                                                    "$ref": "#/$defs/types/scalar",
+                                                    "default": null,
+                                                    "description": "The tool execution strategy. Built-in options are \"sequential\" (default) and \"fiber\". A custom service ID implementing ToolExecutorInterface can also be provided."
+                                                },
+                                                "services": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/$defs/types/array_null_or_true",
+                                                            "items": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "$ref": "#/$defs/types/object_null_or_true",
+                                                                        "properties": {
+                                                                            "service": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "agent": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "mcp_server": {
+                                                                                "$ref": "#/$defs/types/string_null",
+                                                                                "description": "A remote MCP server whose tools are exposed to this agent, as \"<client>.<server>\" referencing a connection configured under \"mcp.clients\".",
+                                                                                "examples": [
+                                                                                    "research.filesystem"
+                                                                                ]
+                                                                            },
+                                                                            "name": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "description": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "method": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "prefix": {
+                                                                                "$ref": "#/$defs/types/string_null",
+                                                                                "description": "Only with \"mcp_server\": prefix put in front of every remote tool name. Defaults to \"<server>_\"."
+                                                                            }
+                                                                        },
+                                                                        "additionalProperties": false
+                                                                    },
+                                                                    {
+                                                                        "type": [
+                                                                            "string"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/object_null_or_true",
+                                                            "additionalProperties": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "$ref": "#/$defs/types/object_null_or_true",
+                                                                        "properties": {
+                                                                            "service": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "agent": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "mcp_server": {
+                                                                                "$ref": "#/$defs/types/string_null",
+                                                                                "description": "A remote MCP server whose tools are exposed to this agent, as \"<client>.<server>\" referencing a connection configured under \"mcp.clients\".",
+                                                                                "examples": [
+                                                                                    "research.filesystem"
+                                                                                ]
+                                                                            },
+                                                                            "name": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "description": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "method": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            },
+                                                                            "prefix": {
+                                                                                "$ref": "#/$defs/types/string_null",
+                                                                                "description": "Only with \"mcp_server\": prefix put in front of every remote tool name. Defaults to \"<server>_\"."
+                                                                            }
+                                                                        },
+                                                                        "additionalProperties": false
+                                                                    },
+                                                                    {
+                                                                        "type": [
+                                                                            "string"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        {
+                                            "type": [
+                                                "boolean"
+                                            ]
+                                        }
+                                    ],
+                                    "default": {
+                                        "enabled": false,
+                                        "execution_strategy": null,
+                                        "services": []
+                                    },
+                                    "description": "Tools are opt-in: set to true to inject all services tagged with \"ai.tool\", or configure an explicit list of tools. When the option is omitted (or set to null or false), no tools are registered."
+                                },
+                                "exclude_tool_messages": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false,
+                                    "description": "Exclude tool messages from the conversation history"
+                                },
+                                "include_sources": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false,
+                                    "description": "Include sources exposed by tools as part of the tool result metadata"
+                                },
+                                "max_tool_calls": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 50,
+                                    "description": "Maximum number of tool calls per agent call, null to disable"
+                                },
+                                "fault_tolerant_toolbox": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": true,
+                                    "description": "Continue the agent run even if a tool call fails"
+                                },
+                                "speech": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/object_null",
+                                            "properties": {
+                                                "enabled": {
+                                                    "$ref": "#/$defs/types/boolean",
+                                                    "default": true
+                                                },
+                                                "text_to_speech_platform": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "default": null,
+                                                    "description": "Service name of the TTS platform (e.g. ai.platform.elevenlabs)."
+                                                },
+                                                "speech_to_text_platform": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "default": null,
+                                                    "description": "Service name of the STT platform (e.g. ai.platform.openai)."
+                                                },
+                                                "tts_model": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "default": null,
+                                                    "description": "Text-to-speech model name"
+                                                },
+                                                "tts_options": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": [],
+                                                    "description": "Provider-specific TTS options"
+                                                },
+                                                "stt_model": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "default": null,
+                                                    "description": "Speech-to-text model name"
+                                                },
+                                                "stt_options": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": [],
+                                                    "description": "Provider-specific STT options"
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        {
+                                            "type": [
+                                                "boolean"
+                                            ]
+                                        }
+                                    ],
+                                    "description": "Speech (TTS/STT) decorator configuration"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "multi_agent": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "orchestrator": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "description": "Service ID of the orchestrator agent"
+                                },
+                                "handoffs": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "additionalProperties": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "minItems": 1
+                                            },
+                                            {
+                                                "$ref": "#/$defs/types/object_null",
+                                                "additionalProperties": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "minProperties": 1,
+                                                "minItems": 1
+                                            }
+                                        ],
+                                        "description": "Keywords or phrases that trigger handoff to this agent"
+                                    },
+                                    "minProperties": 1,
+                                    "minItems": 1,
+                                    "description": "Handoff rules mapping agent service IDs to trigger keywords"
+                                },
+                                "fallback": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "description": "Service ID of the fallback agent for unmatched requests"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "description": "Multi-agent orchestration configuration"
+                    },
+                    "store": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "azuresearch": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_version": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "The name of the store will be used if the \"index_name\" option is not set"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "vector"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "cache": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "service": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cache.app"
+                                        },
+                                        "cache_key": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "The name of the store will be used if the key is not set."
+                                        },
+                                        "strategy": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cosine"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "chromadb": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "Codewithkyrian\\ChromaDB\\Client"
+                                        },
+                                        "collection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "embedding_function": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service id of a Codewithkyrian\\ChromaDB\\Embeddings\\EmbeddingFunction, required to query the store with a TextQuery."
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "clickhouse": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "dsn": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "cloudflare": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "account_id": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "metric": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cosine"
+                                        },
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "elasticsearch": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vectors_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "similarity": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cosine"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "manticoresearch": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "hnsw"
+                                        },
+                                        "similarity": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cosine"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "quantization": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "mariadb": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "connection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_field_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "dimensions": {
+                                                    "$ref": "#/$defs/types/integer"
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        "distance": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "cosine",
+                                                        "euclidean",
+                                                        "distance"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": "euclidean",
+                                            "description": "Distance metric to use for vector similarity search"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "meilisearch": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "embedder": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "default"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "semantic_ratio": {
+                                            "$ref": "#/$defs/types/number",
+                                            "minimum": 0,
+                                            "maximum": 1,
+                                            "default": 1,
+                                            "description": "The ratio between semantic (vector) and full-text search (0.0 to 1.0). Default: 1.0 (100% semantic)"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "memory": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "strategy": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "milvus": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "collection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "metric_type": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "COSINE"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "mongodb": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "MongoDB\\Client"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "collection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "vector"
+                                        },
+                                        "bulk_write": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "description": "Number of dimensions of the vector index created by \"ai:store:setup\""
+                                        },
+                                        "similarity": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "euclidean",
+                                                        "cosine",
+                                                        "dotProduct"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "description": "Similarity function of the vector index created by \"ai:store:setup\""
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "fields": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": []
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "neo4j": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "username": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "password": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "node_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "embeddings"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "distance": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cosine"
+                                        },
+                                        "quantization": {
+                                            "$ref": "#/$defs/types/boolean"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "opensearch": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vectors_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "space_type": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "l2"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "pinecone": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "Probots\\Pinecone\\Client"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "namespace": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "filter": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "default": []
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "default": []
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        "top_k": {
+                                            "$ref": "#/$defs/types/integer"
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "dimension": {
+                                                    "$ref": "#/$defs/types/integer",
+                                                    "minimum": 1
+                                                },
+                                                "metric": {
+                                                    "anyOf": [
+                                                        {
+                                                            "enum": [
+                                                                "cosine",
+                                                                "euclidean",
+                                                                "dotproduct"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/param"
+                                                        }
+                                                    ]
+                                                },
+                                                "cloud": {
+                                                    "$ref": "#/$defs/types/string_null"
+                                                },
+                                                "region": {
+                                                    "$ref": "#/$defs/types/string_null"
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "postgres": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "dsn": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "username": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "password": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "embedding"
+                                        },
+                                        "distance": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "cosine",
+                                                        "inner_product",
+                                                        "l1",
+                                                        "l2"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": "l2",
+                                            "description": "Distance metric to use for vector similarity search"
+                                        },
+                                        "lang": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "english"
+                                        },
+                                        "dbal_connection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "vector_type": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "default": "vector"
+                                                },
+                                                "vector_size": {
+                                                    "$ref": "#/$defs/types/integer",
+                                                    "default": 1536
+                                                },
+                                                "index_method": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "description": "The pgvector index method, \"hnsw\" by default."
+                                                },
+                                                "index_opclass": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "description": "The operator class of the index, the one of the distance by default (e.g. \"vector_l2_ops\")."
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "qdrant": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "collection_name": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "The name of the store will be used if the \"collection_name\" is not set"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "distance": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "Cosine"
+                                        },
+                                        "async": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "redis": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "connection_parameters": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "description": "see https://github.com/phpredis/phpredis?tab=readme-ov-file#example-1"
+                                        },
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "a service id of a Redis client"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "key_prefix": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "vector:"
+                                        },
+                                        "distance": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "COSINE",
+                                                        "L2",
+                                                        "IP"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": "COSINE",
+                                            "description": "Distance metric to use for vector similarity search"
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "vector_size": {
+                                                    "$ref": "#/$defs/types/integer"
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "s3vectors": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service reference to an existing S3VectorsClient"
+                                        },
+                                        "configuration": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ],
+                                            "description": "AsyncAws S3Vectors client configuration (used if client service is not provided)"
+                                        },
+                                        "vector_bucket_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "filter": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/variable"
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/variable"
+                                                    }
+                                                }
+                                            ],
+                                            "description": "Default filter for queries"
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "dimension": {
+                                                    "$ref": "#/$defs/types/integer"
+                                                },
+                                                "distance_metric": {
+                                                    "anyOf": [
+                                                        {
+                                                            "enum": [
+                                                                "cosine",
+                                                                "euclidean"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/param"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        "top_k": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 3,
+                                            "description": "Default number of results to return"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "sqlite": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "dsn": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "connection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "strategy": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vec": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "distance": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "cosine",
+                                                        "L2"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": "cosine"
+                                        },
+                                        "vector_dimension": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "supabase": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "Service ID of the HTTP client to use"
+                                        },
+                                        "url": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "embedding"
+                                        },
+                                        "vector_dimension": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "function_name": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "match_documents"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "surrealdb": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "username": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "password": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "namespace": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "strategy": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cosine"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        },
+                                        "namespaced_user": {
+                                            "$ref": "#/$defs/types/boolean"
+                                        },
+                                        "setup_options": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "force_database_creation": {
+                                                    "$ref": "#/$defs/types/boolean",
+                                                    "description": "Create the namespace and database as well, SurrealDB 3 no longer creates them on first use."
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "typesense": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "collection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "vector_field": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "_vectors"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "weaviate": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "http_client"
+                                        },
+                                        "collection": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "The name of the store will be used if the \"collection\" is not set"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "vektor": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "storage_path": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "%kernel.project_dir%/var/share"
+                                        },
+                                        "dimensions": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1536
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "message_store": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "cache": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "service": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "cache.app"
+                                        },
+                                        "key": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "The name of the message store will be used if the key is not set"
+                                        },
+                                        "ttl": {
+                                            "$ref": "#/$defs/types/integer"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "cloudflare": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "account_id": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "namespace": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "endpoint_url": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "If the version of the Cloudflare API is updated, use this key to support it."
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "doctrine": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "dbal": {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "connection": {
+                                                    "$ref": "#/$defs/types/string_null"
+                                                },
+                                                "table_name": {
+                                                    "$ref": "#/$defs/types/string_null",
+                                                    "description": "The name of the message store will be used if the table_name is not set"
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "meilisearch": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "memory": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "identifier": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "mongodb": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "default": "MongoDB\\Client"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "collection": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "pogocache": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "password": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "key": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "redis": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "connection_parameters": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "description": "see https://github.com/phpredis/phpredis?tab=readme-ov-file#example-1"
+                                        },
+                                        "client": {
+                                            "$ref": "#/$defs/types/string_null",
+                                            "description": "a service id of a Redis client"
+                                        },
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "index_name": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "session": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "identifier": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "surrealdb": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "endpoint": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "username": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "password": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "namespace": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "database": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "table": {
+                                            "$ref": "#/$defs/types/string_null"
+                                        },
+                                        "namespaced_user": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "description": "Using a namespaced user is a good practice to prevent any undesired access to a specific table, see https://surrealdb.com/docs/surrealdb/reference-guide/security-best-practices"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "chat": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "agent": {
+                                    "$ref": "#/$defs/types/string_null"
+                                },
+                                "message_store": {
+                                    "$ref": "#/$defs/types/string_null"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "vectorizer": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "platform": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "default": "Symfony\\AI\\Platform\\PlatformInterface",
+                                    "description": "Service name of platform"
+                                },
+                                "model": {
+                                    "$ref": "#/$defs/types/variable"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "description": "Vectorizers for converting strings to Vector objects and transforming TextDocument arrays to VectorDocument arrays"
+                    },
+                    "indexer": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "loader": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "default": null,
+                                    "description": "Service name of loader"
+                                },
+                                "source": {
+                                    "$ref": "#/$defs/types/variable",
+                                    "default": null,
+                                    "description": "Source identifier (file path, URL, etc.) or array of sources"
+                                },
+                                "transformers": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/array_null_or_true",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "additionalProperties": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    ],
+                                    "description": "Array of transformer service names"
+                                },
+                                "filters": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/array_null_or_true",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "additionalProperties": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    ],
+                                    "description": "Array of filter service names"
+                                },
+                                "vectorizer": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "Symfony\\AI\\Store\\Document\\VectorizerInterface",
+                                    "description": "Service name of vectorizer"
+                                },
+                                "store": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "default": "Symfony\\AI\\Store\\StoreInterface",
+                                    "description": "Service name of store"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "retriever": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "vectorizer": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "Symfony\\AI\\Store\\Document\\VectorizerInterface",
+                                    "description": "Service name of vectorizer"
+                                },
+                                "store": {
+                                    "$ref": "#/$defs/types/string_null",
+                                    "default": "Symfony\\AI\\Store\\StoreInterface",
+                                    "description": "Service name of store"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "description": "Retrievers for fetching documents from a vector store based on a query"
+                    }
+                },
+                "additionalProperties": false
+            },
             "cache": {
                 "$ref": "#/$defs/types/object_null_or_true",
                 "properties": {
@@ -9739,6 +12257,9 @@
     },
     "type": "object",
     "properties": {
+        "ai": {
+            "$ref": "#/$defs/nodes/ai"
+        },
         "cache": {
             "$ref": "#/$defs/nodes/cache"
         },
@@ -9823,6 +12344,9 @@
         "when@dev": {
             "$ref": "#/$defs/types/object_null",
             "properties": {
+                "ai": {
+                    "$ref": "#/$defs/nodes/ai"
+                },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
                 },
@@ -9922,6 +12446,9 @@
         "when@prod": {
             "$ref": "#/$defs/types/object_null",
             "properties": {
+                "ai": {
+                    "$ref": "#/$defs/nodes/ai"
+                },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
                 },
@@ -10015,6 +12542,9 @@
         "when@test": {
             "$ref": "#/$defs/types/object_null",
             "properties": {
+                "ai": {
+                    "$ref": "#/$defs/nodes/ai"
+                },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
                 },
@@ -10116,6 +12646,9 @@
         "^when@[a-zA-Z0-9]+$": {
             "$ref": "#/$defs/types/object_null",
             "properties": {
+                "ai": {
+                    "$ref": "#/$defs/nodes/ai"
+                },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
                 },

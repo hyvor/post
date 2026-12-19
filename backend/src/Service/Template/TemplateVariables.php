@@ -3,7 +3,6 @@
 namespace App\Service\Template;
 
 // https://hyvor.com/post/docs/email-templates
-use App\Entity\Newsletter;
 use App\Service\Newsletter\NewsletterDefaults;
 
 class TemplateVariables
@@ -33,31 +32,46 @@ class TemplateVariables
         public string $address = '',
         public string $unsubscribe_url = '',
         public string $unsubscribe_text = '',
-        public bool   $branding = true,
-
-        // colors in HEX format
-        public string $color_accent = NewsletterDefaults::TEMPLATE_COLOR_ACCENT,
-        public string $color_accent_text = NewsletterDefaults::TEMPLATE_COLOR_ACCENT_TEXT,
-        public string $color_background = NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND,
-        public string $color_background_text = NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND_TEXT,
-        public string $color_box = NewsletterDefaults::TEMPLATE_COLOR_BOX,
-        public string $color_box_text = NewsletterDefaults::TEMPLATE_COLOR_BOX_TEXT,
-
-        // font
-        public string $font_family = NewsletterDefaults::TEMPLATE_FONT_FAMILY,
-        public string $font_size = NewsletterDefaults::TEMPLATE_FONT_SIZE,
-        public string $font_weight = NewsletterDefaults::TEMPLATE_FONT_WEIGHT,
-        public string $font_weight_heading = NewsletterDefaults::TEMPLATE_FONT_WEIGHT_HEADING,
-        public string $font_color_on_background = NewsletterDefaults::TEMPLATE_FONT_COLOR_ON_BACKGROUND,
-        public string $font_color_on_box = NewsletterDefaults::TEMPLATE_FONT_COLOR_ON_BOX,
-        public string $font_line_height = NewsletterDefaults::TEMPLATE_FONT_LINE_HEIGHT,
-
-        // Box radius
-        public string $box_radius = NewsletterDefaults::TEMPLATE_BOX_RADIUS,
-        public string $box_shadow = NewsletterDefaults::TEMPLATE_BOX_SHADOW,
-        public string $box_border = NewsletterDefaults::TEMPLATE_BOX_BORDER,
+        public bool   $branding = true
     )
     {
+    }
+
+    /**
+     * Values of the theme's own variables (colors, fonts, etc.), by name.
+     * Each theme defines its own set, see Theme.
+     *
+     * @var array<string, string>
+     */
+    private array $themeValues = [];
+
+    /**
+     * @return array<string, string>
+     */
+    public function getThemeValues(): array
+    {
+        return $this->themeValues;
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    public function setThemeValues(array $values): void
+    {
+        $this->themeValues = $values;
+    }
+
+    /**
+     * Twig context: theme values and the template variables above. On a name clash, the
+     * template variables win (themes cannot define reserved names, but rendering arbitrary values is allowed).
+     *
+     * @return array<string, mixed>
+     */
+    public function toTwigContext(): array
+    {
+        $variables = get_object_vars($this);
+        unset($variables['themeValues']);
+        return [...$this->themeValues, ...$variables];
     }
 
 }

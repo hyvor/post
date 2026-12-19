@@ -2,13 +2,13 @@
 
 namespace App\Service\Content;
 
+use App\Service\Template\TemplateTwig;
 use App\Service\Template\TemplateVariables;
-use Twig\Environment;
 
 class CustomHtmlTwigProcessorFactory
 {
 
-    public function __construct(private Environment $twig)
+    public function __construct(private TemplateTwig $twig)
     {
     }
 
@@ -16,7 +16,7 @@ class CustomHtmlTwigProcessorFactory
     {
         return new CustomHtmlTwigProcessor(
             $this->twig,
-            $variables ? (array)$variables : []
+            $variables ? $variables->toTwigContext() : []
         );
     }
 

@@ -44,14 +44,14 @@
 
 	{#snippet content()}
 		<ActionList>
-			<ActionListItem selected={status === null} on:select={() => select(null)}>
+			<ActionListItem selected={status === null} onselect={() => select(null)}>
 				<span class="option">
 					Any
 					{#if total !== null}<span class="count">{total}</span>{/if}
 				</span>
 			</ActionListItem>
 			{#each STATUSES as s (s)}
-				<ActionListItem selected={status === s} on:select={() => select(s)}>
+				<ActionListItem selected={status === s} onselect={() => select(s)}>
 					<span class="option">
 						<IssueStatusTag status={s} />
 						{#if stats}<span class="count">{stats[s]}</span>{/if}

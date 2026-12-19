@@ -7,14 +7,13 @@ use App\Service\Content\ContentService;
 use App\Entity\Issue;
 use App\Service\Newsletter\NewsletterService;
 use Hyvor\Internal\Util\Crypt\Encryption;
-use Twig\Environment;
 use Twig\Error\Error as TwigError;
 
 class HtmlTemplateRenderer
 {
 
     public function __construct(
-        private Environment             $twig,
+        private TemplateTwig            $twig,
         private TemplateService         $emailTemplateService,
         private TemplateVariableService $templateVariableService,
     )
@@ -45,7 +44,7 @@ class HtmlTemplateRenderer
     {
         try {
             $twigTemplate = $this->twig->createTemplate($template);
-            return $twigTemplate->render((array)$variables);
+            return $twigTemplate->render($variables->toTwigContext());
         } catch (TwigError $e) {
             throw new TemplateRenderException($e->getRawMessage());
         }

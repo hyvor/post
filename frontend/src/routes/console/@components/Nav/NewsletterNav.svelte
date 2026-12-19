@@ -5,6 +5,7 @@
 	import IconPeople from '@hyvor/icons/IconPeople';
 	import IconSend from '@hyvor/icons/IconSend';
 	import IconGear from '@hyvor/icons/IconGear';
+	import IconBrush from '@hyvor/icons/IconBrush';
 	import IconTools from '@hyvor/icons/IconTools';
 	import IconCode from '@hyvor/icons/IconCode';
 	import IconBoxArrowUpRight from '@hyvor/icons/IconBoxArrowUpRight';
@@ -82,7 +83,9 @@
 
 			<NavLink
 				href={'/console/' + $newsletterStore.subdomain.toString() + '/issues'}
-				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/issues`)}
+				active={page.url.pathname.startsWith(
+					`/console/${$newsletterStore.subdomain}/issues`
+				)}
 			>
 				<NavItem>
 					{#snippet icon()}
@@ -97,8 +100,26 @@
 			<Divider margin={15} />
 
 			<NavLink
+				href={'/console/' + $newsletterStore.subdomain.toString() + '/email-design'}
+				active={page.url.pathname.startsWith(
+					`/console/${$newsletterStore.subdomain}/email-design`
+				)}
+			>
+				<NavItem>
+					{#snippet icon()}
+						<IconBrush />
+					{/snippet}
+					{#snippet text()}
+						<span>Email Design</span>
+					{/snippet}
+				</NavItem>
+			</NavLink>
+
+			<NavLink
 				href={'/console/' + $newsletterStore.subdomain.toString() + '/tools'}
-				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/tools`)}
+				active={page.url.pathname.startsWith(
+					`/console/${$newsletterStore.subdomain}/tools`
+				)}
 			>
 				<NavItem>
 					{#snippet icon()}
@@ -112,7 +133,9 @@
 
 			<NavLink
 				href={'/console/' + $newsletterStore.subdomain.toString() + '/settings'}
-				active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/settings`)}
+				active={page.url.pathname.startsWith(
+					`/console/${$newsletterStore.subdomain}/settings`
+				)}
 			>
 				<NavItem>
 					{#snippet icon()}
@@ -129,7 +152,9 @@
 
 				<NavLink
 					href={'/console/' + $newsletterStore.subdomain.toString() + '/install'}
-					active={page.url.pathname.startsWith(`/console/${$newsletterStore.subdomain}/install`)}
+					active={page.url.pathname.startsWith(
+						`/console/${$newsletterStore.subdomain}/install`
+					)}
 				>
 					<NavItem>
 						{#snippet icon()}
@@ -146,7 +171,11 @@
 
 	{#if $isEmbedded}
 		<div class="full-console">
-			<Button as="a" href={'/console/' + $newsletterStore.subdomain.toString()} target="_blank">
+			<Button
+				as="a"
+				href={'/console/' + $newsletterStore.subdomain.toString()}
+				target="_blank"
+			>
 				Hyvor Post Console
 				{#snippet end()}
 					<IconBoxArrowUpRight size={12} />

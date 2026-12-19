@@ -29,7 +29,7 @@
 		"vite": "^8.4.0"
 	},
 	"dependencies": {
-		"@hyvor/design": "^2.2.7",
+		"@hyvor/design": "^2.2.9",
 		"@hyvor/icons": "^1.1.0",
 		"@hyvor/richtext": "^0.0.14",
 		"chart.js": "^4.4.9",

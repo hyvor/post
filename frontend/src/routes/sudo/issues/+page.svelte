@@ -179,7 +179,7 @@
 						{:else}
 							<ActionList>
 								{#each newsletters as nl (nl.id)}
-									<ActionListItem on:select={() => onNewsletterClick(nl)}>
+									<ActionListItem onselect={() => onNewsletterClick(nl)}>
 										<span class="newsletter-name">{nl.name}</span>
 										<span class="newsletter-sub">{nl.subdomain}</span>
 									</ActionListItem>
@@ -227,7 +227,7 @@
 			{#snippet content()}
 				<ActionList>
 					{#each Object.entries(ISSUE_STATUS_FILTERS) as [key, value]}
-						<ActionListItem on:select={() => onStatusClick(key)}>
+						<ActionListItem onselect={() => onStatusClick(key)}>
 							{value}
 						</ActionListItem>
 					{/each}

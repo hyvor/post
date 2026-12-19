@@ -8,7 +8,6 @@ use App\Entity\Send;
 use App\Entity\SendingProfile;
 use App\Service\Content\ContentService;
 use App\Service\Content\CustomHtmlTwigProcessor;
-use App\Service\Newsletter\NewsletterDefaults;
 use App\Service\Newsletter\NewsletterService;
 use App\Service\SendingProfile\SendingProfileService;
 use Hyvor\Internal\Util\Crypt\Encryption;
@@ -20,7 +19,19 @@ class TemplateVariableService
         private NewsletterService         $newsletterService,
         private SendingProfileService     $sendingProfileService,
         private Encryption                $encryption,
+        private ThemeService              $themeService,
     ) {
+    }
+
+    /**
+     * Colors and fonts of the newsletter's theme, for the public archive (see Theme::palette)
+     *
+     * @return array<string, string>
+     */
+    public function paletteFromNewsletter(Newsletter $newsletter): array
+    {
+        $theme = $this->themeService->getOrDefault($newsletter->getTheme());
+        return $theme->palette($this->themeService->resolve($theme, $newsletter->getThemeVariables()));
     }
 
     public function variablesFromNewsletter(Newsletter $newsletter): TemplateVariables
@@ -43,31 +54,29 @@ class TemplateVariableService
             unsubscribe_url: '',
             unsubscribe_text: $meta->unsubscribe_text ?? 'Unsubscribe',
             branding: $meta->branding,
+        );
 
-            color_accent: $meta->template_color_accent ?? NewsletterDefaults::TEMPLATE_COLOR_ACCENT,
-            color_accent_text: $meta->template_color_accent_text ?? NewsletterDefaults::TEMPLATE_COLOR_ACCENT_TEXT,
-            color_background: $meta->template_color_background ?? NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND,
-            color_background_text: $meta->template_color_background_text ?? NewsletterDefaults::TEMPLATE_COLOR_BACKGROUND_TEXT,
-            color_box: $meta->template_color_box ?? NewsletterDefaults::TEMPLATE_COLOR_BOX,
-            color_box_text: $meta->template_color_box_text ?? NewsletterDefaults::TEMPLATE_COLOR_BOX_TEXT,
-
-            font_family: $meta->template_font_family ?? NewsletterDefaults::TEMPLATE_FONT_FAMILY,
-            font_size: $meta->template_font_size ?? NewsletterDefaults::TEMPLATE_FONT_SIZE,
-            font_weight: $meta->template_font_weight ?? NewsletterDefaults::TEMPLATE_FONT_WEIGHT,
-            font_weight_heading: $meta->template_font_weight_heading ?? NewsletterDefaults::TEMPLATE_FONT_WEIGHT_HEADING,
-            font_color_on_background: $meta->template_font_color_on_background ?? NewsletterDefaults::TEMPLATE_FONT_COLOR_ON_BACKGROUND,
-            font_color_on_box: $meta->template_font_color_on_box ?? NewsletterDefaults::TEMPLATE_FONT_COLOR_ON_BOX,
-            font_line_height: $meta->template_font_line_height ?? NewsletterDefaults::TEMPLATE_FONT_LINE_HEIGHT,
-
-            box_radius: $meta->template_box_radius ?? NewsletterDefaults::TEMPLATE_BOX_RADIUS,
-            box_shadow: $meta->template_box_shadow ?? NewsletterDefaults::TEMPLATE_BOX_SHADOW,
-            box_border: $meta->template_box_border ?? NewsletterDefaults::TEMPLATE_BOX_BORDER,
+        $this->applyTheme(
+            $variables,
+            $this->themeService->getOrDefault($newsletter->getTheme()),
+            $newsletter->getThemeVariables()
         );
 
         return $this->setVariablesFromSendingProfile(
             $variables,
             $this->sendingProfileService->getCurrentDefaultSendingProfileOfNewsletter($newsletter)
         );
+    }
+
+    /**
+     * Sets the values of a theme's variables (stored values over the theme's defaults).
+     * Values of any previously applied theme are replaced.
+     *
+     * @param array<string, mixed> $stored
+     */
+    public function applyTheme(TemplateVariables $variables, Theme $theme, array $stored): void
+    {
+        $variables->setThemeValues($this->themeService->resolve($theme, $stored));
     }
 
     public function variablesFromIssue(Issue $issue): TemplateVariables

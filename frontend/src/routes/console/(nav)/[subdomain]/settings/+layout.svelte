@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { NavLink, NavLinkGroup } from '@hyvor/design/components';
-	import IconBrush from '@hyvor/icons/IconBrush';
 	import { newsletterStore } from '../../../lib/stores/newsletterStore';
 	import IconEnvelopeAt from '@hyvor/icons/IconEnvelopeAt';
 	import IconPeople from '@hyvor/icons/IconPeople';
@@ -62,13 +61,6 @@
 			</NavLink>
 
 			<div class="section-div"></div>
-
-			<NavLink href="{prefix}/design" active={page.url.pathname === prefix + '/design'}>
-				{#snippet start()}
-					<IconBrush />
-				{/snippet}
-				Email Design
-			</NavLink>
 
 			<NavLink href="{prefix}/form" active={page.url.pathname === prefix + '/form'}>
 				{#snippet start()}

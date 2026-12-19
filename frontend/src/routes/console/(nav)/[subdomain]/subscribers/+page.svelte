@@ -144,17 +144,17 @@
 					width={200}
 				>
 					<ActionList selection="single" selectionAlign="end">
-						<ActionListItem on:click={() => selectStatus(null)} selected={status === null}>
+						<ActionListItem onselect={() => selectStatus(null)} selected={status === null}>
 							{I18n.t('console.subscribers.status.all')}
 						</ActionListItem>
 						<ActionListItem
-							on:click={() => selectStatus('subscribed')}
+							onselect={() => selectStatus('subscribed')}
 							selected={status === 'subscribed'}
 						>
 							{I18n.t('console.subscribers.status.subscribed')}
 						</ActionListItem>
 						<ActionListItem
-							on:click={() => selectStatus('pending')}
+							onselect={() => selectStatus('pending')}
 							selected={status === 'pending'}
 						>
 							{I18n.t('console.subscribers.status.pending')}
@@ -171,7 +171,7 @@
 				>
 					<ActionList>
 						{#each $listStore as list}
-							<ActionListItem on:click={() => selectList(list)} selected={list.id === list?.id}>
+							<ActionListItem onselect={() => selectList(list)} selected={list.id === list?.id}>
 								{list.name}
 							</ActionListItem>
 						{/each}

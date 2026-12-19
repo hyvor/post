@@ -89,19 +89,19 @@
 	{:else}
 		<Selector name="Status" bind:show={showStatus} value={typeKey} width={200}>
 			<ActionList selection="single" selectionAlign="end">
-				<ActionListItem on:click={() => selectType('all')} selected={type === 'all'}>
+				<ActionListItem onselect={() => selectType('all')} selected={type === 'all'}>
 					All
 				</ActionListItem>
 				<ActionListItem
-					on:click={() => selectType('unsubscribed')}
+					onselect={() => selectType('unsubscribed')}
 					selected={type === 'unsubscribed'}
 				>
 					Unsubscribed
 				</ActionListItem>
-				<ActionListItem on:click={() => selectType('bounced')} selected={type === 'bounced'}>
+				<ActionListItem onselect={() => selectType('bounced')} selected={type === 'bounced'}>
 					Bounced
 				</ActionListItem>
-				<ActionListItem on:click={() => selectType('complained')} selected={type === 'complained'}>
+				<ActionListItem onselect={() => selectType('complained')} selected={type === 'complained'}>
 					Complained
 				</ActionListItem>
 			</ActionList>
