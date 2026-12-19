@@ -5,7 +5,9 @@ namespace App\Api\Console\Controller;
 use Hyvor\Internal\CloudApi\Scope\PostScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Api\Console\Input\Issue\GetIssuesInput;
+use App\Api\Console\Input\Issue\SendIssueInput;
 use App\Api\Console\Input\Issue\SendTestInput;
+use App\Api\Console\Input\Issue\UpdateScheduleInput;
 use App\Api\Console\Object\IssuesStatsObject;
 use App\Api\Console\Input\Issue\UpdateIssueInput;
 use App\Api\Console\Object\IssueObject;
@@ -226,12 +228,12 @@ class IssuesController extends AbstractController
     #[ScopeRequired(PostScope::ISSUES_WRITE)]
     #[OA\Post(
         description: 'Sends a draft issue to its subscribers. Validates the issue, license, and monthly email ' .
-            'limits before queuing the send.',
+            'limits before queuing the send. Pass schedule_at to schedule the issue',
         summary: 'Send an issue',
     )]
     #[OA\Response(
         response: 200,
-        description: 'Returns the updated issue object, now in sending status.',
+        description: 'Returns the updated issue object, now in sending or scheduled status.',
         content: new Model(type: IssueObject::class),
     )]
     #[OA\Response(
@@ -251,8 +253,13 @@ class IssuesController extends AbstractController
             ],
         ),
     )]
-    public function send(Issue $issue, MessageBusInterface $bus): JsonResponse
-    {
+    public function send(
+        Issue $issue,
+        MessageBusInterface $bus,
+        #[MapRequestPayload] ?SendIssueInput $input = null,
+    ): JsonResponse {
+        $scheduleAt = $this->parseScheduleAt($input?->schedule_at);
+
         if ($issue->getStatus() != IssueStatus::DRAFT) {
             throw new UnprocessableEntityHttpException("Issue is not a draft.");
         }
@@ -300,8 +307,14 @@ class IssuesController extends AbstractController
         }
 
         $updates = new UpdateIssueDto();
-        $updates->status = IssueStatus::SENDING;
-        $updates->sendingAt = new \DateTimeImmutable();
+        if ($scheduleAt !== null) {
+            $updates->status = IssueStatus::SCHEDULED;
+            $updates->scheduledAt = $scheduleAt;
+        } else {
+            $updates->status = IssueStatus::SENDING;
+            $updates->scheduledAt = null;
+            $updates->sendingAt = new \DateTimeImmutable();
+        }
         try {
             $updates->html = $this->htmlTemplateRenderer->renderFromIssue($issue);
         } catch (TemplateRenderException $e) {
@@ -313,7 +326,73 @@ class IssuesController extends AbstractController
 
         $issue = $this->issueService->updateIssue($issue, $updates);
 
-        $bus->dispatch(new SendIssueMessage($issue->getId()));
+        if ($scheduleAt === null) {
+            $bus->dispatch(new SendIssueMessage($issue->getId()));
+        }
+
+        return $this->json(new IssueObject($issue));
+    }
+
+    private function parseScheduleAt(?int $timestamp): ?\DateTimeImmutable
+    {
+        if ($timestamp === null) {
+            return null;
+        }
+
+        $date = new \DateTimeImmutable()->setTimestamp($timestamp);
+        if ($date <= new \DateTimeImmutable()) {
+            throw new UnprocessableEntityHttpException("schedule_at must be in the future.");
+        }
+
+        return $date;
+    }
+
+    #[Route('/issues/{id}/schedule', methods: 'PATCH')]
+    #[ScopeRequired(PostScope::ISSUES_WRITE)]
+    #[OA\Patch(
+        description: 'Updates a scheduled issue. Pass schedule_at (unix timestamp) to reschedule it, ' .
+            'schedule_at: null to unschedule it (moves it back to draft), or send_now: true to send it immediately.',
+        summary: 'Update the schedule of an issue',
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Returns the updated issue object.',
+        content: new Model(type: IssueObject::class),
+    )]
+    public function updateSchedule(
+        Issue $issue,
+        MessageBusInterface $bus,
+        #[MapRequestPayload] UpdateScheduleInput $input,
+    ): JsonResponse {
+        if ($issue->getStatus() != IssueStatus::SCHEDULED) {
+            throw new UnprocessableEntityHttpException("Issue is not scheduled.");
+        }
+
+        $updates = new UpdateIssueDto();
+        $sendNow = $input->has('send_now') && $input->send_now;
+
+        if ($sendNow) {
+            $updates->status = IssueStatus::SENDING;
+            $updates->scheduledAt = null;
+            $updates->sendingAt = new \DateTimeImmutable();
+            $updates->totalSendable = $this->sendService->getSendableSubscribersCount($issue);
+        } elseif ($input->has('schedule_at')) {
+            $scheduleAt = $this->parseScheduleAt($input->schedule_at);
+            if ($scheduleAt === null) {
+                $updates->status = IssueStatus::DRAFT;
+                $updates->scheduledAt = null;
+            } else {
+                $updates->scheduledAt = $scheduleAt;
+            }
+        } else {
+            throw new UnprocessableEntityHttpException("Either schedule_at or send_now is required.");
+        }
+
+        $issue = $this->issueService->updateIssue($issue, $updates);
+
+        if ($sendNow) {
+            $bus->dispatch(new SendIssueMessage($issue->getId()));
+        }
 
         return $this->json(new IssueObject($issue));
     }

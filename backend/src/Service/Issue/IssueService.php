@@ -86,6 +86,10 @@ class IssueService
             $issue->setText($updates->text);
         }
 
+        if ($updates->has('scheduledAt')) {
+            $issue->setScheduledAt($updates->scheduledAt);
+        }
+
         if ($updates->has('sendingAt')) {
             $issue->setSendingAt($updates->sendingAt);
         }

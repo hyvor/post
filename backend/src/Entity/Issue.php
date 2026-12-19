@@ -46,7 +46,7 @@ class Issue
     #[ORM\Column(nullable: true)]
     private ?string $text = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $scheduled_at = null;
 
     #[ORM\Column]
