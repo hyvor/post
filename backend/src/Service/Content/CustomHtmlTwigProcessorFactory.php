@@ -3,12 +3,12 @@
 namespace App\Service\Content;
 
 use App\Service\Template\TemplateVariables;
-use Twig\Environment;
+use App\Service\Template\MinimalTwigRenderer;
 
 class CustomHtmlTwigProcessorFactory
 {
 
-    public function __construct(private Environment $twig)
+    public function __construct(private MinimalTwigRenderer $twig)
     {
     }
 

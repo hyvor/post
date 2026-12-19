@@ -27,16 +27,13 @@ class CustomHtmlTwigProcessorTest extends KernelTestCase
         $this->assertNotSame($this->processorFactory, $newProcessor);
     }
 
-    public function test_render_without_variables_shows_error(): void
+    public function test_render_without_variables_renders_empty(): void
     {
         $content = '<div>{{ name }}</div>';
         $processor = $this->processorFactory->create(null);
         $result = $processor->render($content);
 
-        $this->assertStringContainsString(
-            'Unable to render twig: Variable "name" does not exist',
-            $result
-        );
+        $this->assertSame('<div></div>', $result);
     }
 
     public function test_render_with_variables_processes_twig(): void

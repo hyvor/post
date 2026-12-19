@@ -67,19 +67,29 @@ Here is a very basic example of how to use these variables in a template:
 
 Note that all variables are escaped by default. Hence, you need to use `{{ content | raw }}` to render the content as HTML. See <a href="https://twig.symfony.com/doc/3.x/templates.html" target="_blank">Twig for Template Designers</a> for more information.
 
-<h3 id="list-based-customizations">List-based customizations</h3>
+<h3 id="twig">Allowed Twig features</h3>
 
-Sometimes, you may want to customize the email template based on the lists of the current issue. The `has_list()` function can be used for this purpose. In the following example, a quote is added if the issue is sent to the "Physics" list.
+For security, templates are rendered in a sandbox that only allows the following Twig features:
 
-```twig
-...
-<body>
-    {{ content | raw }}
+- **Tags:** `apply`, `do`, `for`, `if`, `set`, `with`
+- **Filters:** `abs`, `batch`, `capitalize`, `column`, `date`, `date_modify`, `default`, `escape` (or `e`), `filter`, `find`, `first`, `format`, `inline_css`, `join`, `json_encode`, `keys`, `last`, `length`, `lower`, `map`, `merge`, `nl2br`, `number_format`, `raw`, `reduce`, `replace`, `reverse`, `round`, `slice`, `sort`, `split`, `striptags`, `title`, `trim`, `upper`, `url_encode`
+- **Functions:** `cycle`, `date`, `max`, `min`, `random`, `range`
+- **Tests:** `defined`, `empty`, `null`, `even`, `odd`, `iterable`, `divisible by`, `same as`
 
-    {% if has_list('Physics') %}
-        <blockquote>
-            "Imagination is more important than knowledge."
-        </blockquote>
-    {% endif %}
-</body>
+Filters that take a function (`map`, `filter`, `reduce`, `find`, `sort`) only accept arrow functions, like `items | map(item => item | upper)`. Everything else, including `include`, `extends`, `block`, and `constant`, is not available. If your template uses something that is not allowed, previewing and sending emails with it fails with an error.
+
+<h2 id="custom-html">Twig in custom HTML blocks</h2>
+
+Custom HTML blocks in an issue's content can print the [template variables](#variables). For example, to add an unsubscribe link inside the content:
+
+```html
+<a href="{{ unsubscribe_url }}">Unsubscribe from {{ name }}</a>
 ```
+
+For security, custom HTML blocks are rendered in a sandbox that only allows a small subset of Twig:
+
+- **Tags:** `if` and `for`
+- **Filters:** `escape` (or `e`), `raw`, `date`, `default`, `url_encode`, `json_encode`
+- **Tests:** `defined`, `empty`, `null`, `even`, `odd`, `iterable`, `divisible by`, `same as`
+
+Everything else is not available. If a custom HTML block uses something that is not allowed, the block shows a rendering error. If you need more, use a [custom template](#custom) instead.

@@ -3,13 +3,13 @@
 namespace App\Service\Content;
 
 use App\Service\Template\TemplateVariables;
-use Twig\Environment;
+use App\Service\Template\MinimalTwigRenderer;
 
 class CustomHtmlTwigProcessor
 {
 
     public function __construct(
-        private Environment $twig,
+        private MinimalTwigRenderer $twig,
         /**
          * @var array<mixed>
          */
@@ -20,8 +20,7 @@ class CustomHtmlTwigProcessor
     public function render(string $content): string
     {
         try {
-            $template = $this->twig->createTemplate($content);
-            return $template->render($this->variables);
+            return $this->twig->render($content, $this->variables);
         } catch (\Twig\Error\Error $e) {
             return 'Unable to render twig: ' . $e->getMessage();
         } catch (\Throwable) {
