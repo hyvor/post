@@ -34,24 +34,24 @@ class RateLimitListener
 
     private function isPublicApiRequest(Request $request): bool
     {
-        return str_starts_with($request->getPathInfo(), '/api/public');
+        return str_starts_with(rawurldecode($request->getPathInfo()), '/api/public');
     }
 
     private function isConsoleApiRequest(Request $request): bool
     {
-        return str_starts_with($request->getPathInfo(), '/api/console');
+        return str_starts_with(rawurldecode($request->getPathInfo()), '/api/console');
     }
 
     private function isSubscribePostRequest(Request $request): bool
     {
         return $request->getMethod() === 'POST'
-            && $request->getPathInfo() === '/api/public/form/subscribe';
+            && rawurldecode($request->getPathInfo()) === '/api/public/form/subscribe';
     }
 
     private function isTestIssueEndpoint(Request $request): bool
     {
         return $request->getMethod() === 'POST'
-            && preg_match('#^/api/console/issues/\d+/test$#', $request->getPathInfo()) === 1;
+            && preg_match('#^/api/console/issues/\d+/test$#', rawurldecode($request->getPathInfo())) === 1;
     }
 
     private function getRateLimiter(ConsoleAuthResults $consoleAuth): LimiterInterface
