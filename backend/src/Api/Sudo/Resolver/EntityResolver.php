@@ -51,7 +51,7 @@ class EntityResolver implements ValueResolverInterface
             throw new BadRequestException('Invalid ID');
         }
 
-        $route = $request->getPathInfo();
+        $route = rawurldecode($request->getPathInfo());
         $route = str_replace('/api/sudo', '', $route);
 
         $parts = explode('/', $route);
