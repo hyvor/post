@@ -1,15 +1,18 @@
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
-    secret: '%env(APP_SECRET)%'
+  secret: "%env(APP_SECRET)%"
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+  # Supports keywords: private_ranges, cloudflare, bunny (see hyvor/internal)
+  trusted_proxies: "%env(trusted_proxies:TRUSTED_PROXIES)%"
 
-    #esi: true
-    #fragments: true
+  # Note that the session will be started ONLY if you read or write from it.
+  session: true
+
+  #esi: true
+  #fragments: true
 
 when@test:
-    framework:
-        test: true
-        session:
-            storage_factory_id: session.storage.factory.mock_file
+  framework:
+    test: true
+    session:
+      storage_factory_id: session.storage.factory.mock_file
