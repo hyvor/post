@@ -206,24 +206,4 @@ class CreateSendingProfileTest extends WebTestCase
             $this->em->getRepository(SendingProfile::class)->findBy(['from_email' => 'thibault@hyvor.com'])
         );
     }
-
-    public function test_cannot_use_a_domain_without_an_organization(): void
-    {
-        $newsletter = NewsletterFactory::createOne(['organization_id' => 1]);
-        DomainFactory::createOne([
-            'domain' => 'hyvor.com',
-            'relay_status' => RelayDomainStatus::ACTIVE,
-            'organization_id' => null,
-        ]);
-
-        $this->consoleApi($newsletter, 'POST', '/sending-profiles', [
-            'from_email' => 'thibault@hyvor.com',
-            'from_name' => null,
-            'reply_to_email' => null,
-            'brand_name' => null,
-            'brand_logo' => null,
-            'brand_url' => null,
-        ]);
-        $this->assertApiFailed(400, 'Domain not found');
-    }
 }

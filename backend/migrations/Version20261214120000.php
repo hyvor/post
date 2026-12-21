@@ -11,7 +11,7 @@ final class Version20261214120000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Snapshot the sending profile on sent issues, and keep sent issues when their sending profile is deleted';
+        return 'Snapshot the sending profile on sent issues, keep sent issues when their sending profile is deleted, and make organization_id NOT NULL';
     }
 
     public function up(Schema $schema): void
@@ -47,10 +47,17 @@ final class Version20261214120000 extends AbstractMigration
                     FOREIGN KEY (sending_profile_id) REFERENCES sending_profiles(id) ON DELETE SET NULL;
             SQL
         );
+
+        // org not null
+        $this->addSql('ALTER TABLE newsletters ALTER COLUMN organization_id SET NOT NULL');
+        $this->addSql('ALTER TABLE domains ALTER COLUMN organization_id SET NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
+        $this->addSql('ALTER TABLE newsletters ALTER COLUMN organization_id DROP NOT NULL');
+        $this->addSql('ALTER TABLE domains ALTER COLUMN organization_id DROP NOT NULL');
+
         $this->addSql(
             <<<SQL
             ALTER TABLE issues
