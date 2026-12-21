@@ -31,7 +31,7 @@ final class NewsletterFactory extends PersistentObjectFactory
     protected function defaults(): array
     {
         return [
-            'subdomain' => self::faker()->userName(),
+            'subdomain' => self::faker()->unique()->userName(),
             'created_at' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
             'name' => self::faker()->name(),
             'updated_at' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
