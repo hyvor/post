@@ -2,20 +2,22 @@
 
 namespace App\Tests\Api\Public\Form;
 
-use App\Api\Console\Object\SubscriberObject;
 use App\Api\Public\Controller\Form\FormController;
 use App\Entity\Subscriber;
 use App\Entity\SubscriberListRemoval;
+use App\Entity\Type\ListRemovalReason;
 use App\Entity\Type\SubscriberSource;
 use App\Entity\Type\SubscriberStatus;
 use App\Service\Ip\IpService;
 use App\Service\NewsletterList\NewsletterListService;
+use App\Service\Subscriber\ConfirmationMail\SendConfirmationMailMessage;
 use App\Service\Subscriber\SubscriberService;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\NewsletterListFactory;
 use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\SendingProfileFactory;
 use App\Tests\Factory\SubscriberFactory;
+use App\Tests\Factory\SubscriberListRemovalFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
@@ -23,7 +25,6 @@ use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use function Zenstruck\Foundry\Persistence\refresh;
 
 #[CoversClass(FormController::class)]
-#[CoversClass(SubscriberObject::class)]
 #[CoversClass(SubscriberService::class)]
 #[CoversClass(NewsletterListService::class)]
 #[CoversClass(IpService::class)]
@@ -89,7 +90,7 @@ class FormSubscribeTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200, $response);
         $this->assertEqualsCanonicalizing(
             [$list1->getId(), $list2->getId()],
-            $this->getJson()['list_ids'],
+            $this->getSubscriberListIds('names@hyvor.com'),
         );
     }
 
@@ -108,7 +109,7 @@ class FormSubscribeTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200, $response);
         $this->assertEqualsCanonicalizing(
             [$list1->getId(), $list2->getId()],
-            $this->getJson()['list_ids'],
+            $this->getSubscriberListIds('all@hyvor.com'),
         );
     }
 
@@ -144,7 +145,7 @@ class FormSubscribeTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(200, $response);
-        $this->assertSame('supun@hyvor.com', $this->getJson()['email']);
+        $this->assertSame([$list->getId()], $this->getSubscriberListIds('supun@hyvor.com'));
     }
 
     public function test_subscribes_email(): void
@@ -179,20 +180,13 @@ class FormSubscribeTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(200, $response);
+        $this->assertSame([], $this->getJson());
 
-        $json = $this->getJson();
-
-        $this->assertIsInt($json['id']);
-        $this->assertSame('supun@hyvor.com', $json['email']);
+        $subscriber = $this->getSubscriber('supun@hyvor.com');
         $this->assertSame([
             $list1->getId(),
             $list2->getId(),
-        ], $json['list_ids']);
-        $this->assertSame(SubscriberStatus::PENDING->value, $json['status']);
-        $this->assertNull($json['subscribed_at']);
-
-        $subscriber = $this->em->getRepository(Subscriber::class)->find($json['id']);
-        $this->assertNotNull($subscriber);
+        ], $this->getSubscriberListIds('supun@hyvor.com'));
         $this->assertSame(SubscriberStatus::PENDING, $subscriber->getStatus());
         $this->assertNull($subscriber->getSubscribedAt()?->getTimestamp());
         $this->assertSame(SubscriberSource::FORM, $subscriber->getSource());
@@ -217,8 +211,7 @@ class FormSubscribeTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(200, $response);
 
-        $subscriber = $this->em->getRepository(Subscriber::class)->find($this->getJson()['id']);
-        $this->assertNotNull($subscriber);
+        $subscriber = $this->getSubscriber('supun@hyvor.com');
         $this->assertSame('9.9.9.9', $subscriber->getSubscribeIp());
     }
 
@@ -241,91 +234,196 @@ class FormSubscribeTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(200, $response);
 
-        $subscriber = $this->em->getRepository(Subscriber::class)->find($this->getJson()['id']);
-        $this->assertNotNull($subscriber);
+        $subscriber = $this->getSubscriber('supun@hyvor.com');
         $this->assertSame('8.8.8.8', $subscriber->getSubscribeIp());
     }
 
-    public function test_updates_status_and_list_ids_on_duplicate(): void
+    public function test_existing_subscriber_lists_are_not_changed_without_confirmation(): void
     {
-        $this->mockRelayClient();
-
         $newsletter = NewsletterFactory::createOne();
         $list1 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
         $list2 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
 
-        $email = 'supun@hyvor.com';
         $subscriber = SubscriberFactory::createOne([
             'newsletter' => $newsletter,
-            'email' => $email,
+            'email' => 'supun@hyvor.com',
             'lists' => [$list1],
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_subdomain' => $newsletter->getSubdomain(),
+            'email' => 'supun@hyvor.com',
+            'list_ids' => [$list1->getId(), $list2->getId()],
+        ]);
+
+        $this->assertResponseStatusCodeSame(200, $response);
+
+        refresh($subscriber);
+        $this->assertSame(SubscriberStatus::SUBSCRIBED, $subscriber->getStatus());
+        $this->assertSame([$list1->getId()], $this->getSubscriberListIds('supun@hyvor.com'));
+
+        // only the new list goes into the confirmation email
+        $message = $this->getConfirmationMessage();
+        $this->assertSame($subscriber->getId(), $message->getSubscriberId());
+        $this->assertSame([$list2->getId()], $message->getListIds());
+    }
+
+    public function test_does_not_restore_removed_lists_without_confirmation(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $list1 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        $list2 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+
+        // unsubscribed from all lists
+        $subscriber = SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'email' => 'supun@hyvor.com',
+            'lists' => [],
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+        foreach ([$list1, $list2] as $list) {
+            SubscriberListRemovalFactory::createOne([
+                'list' => $list,
+                'subscriber' => $subscriber,
+                'reason' => ListRemovalReason::UNSUBSCRIBE,
+            ]);
+        }
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_subdomain' => $newsletter->getSubdomain(),
+            'email' => 'supun@hyvor.com',
+        ]);
+
+        $this->assertResponseStatusCodeSame(200, $response);
+
+        refresh($subscriber);
+        $this->assertCount(0, $subscriber->getLists());
+        $this->assertCount(
+            2,
+            $this->em->getRepository(SubscriberListRemoval::class)->findBy(['subscriber' => $subscriber->getId()]),
+        );
+
+        $message = $this->getConfirmationMessage();
+        $this->assertSame($subscriber->getId(), $message->getSubscriberId());
+        $this->assertEqualsCanonicalizing([$list1->getId(), $list2->getId()], $message->getListIds());
+    }
+
+    public function test_does_not_send_confirmation_when_already_on_all_requested_lists(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+
+        $subscriber = SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'email' => 'supun@hyvor.com',
+            'lists' => [$list],
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+        $updatedAt = $subscriber->getUpdatedAt();
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_subdomain' => $newsletter->getSubdomain(),
+            'email' => 'supun@hyvor.com',
+            'list_ids' => [$list->getId()],
+        ]);
+
+        $this->assertResponseStatusCodeSame(200, $response);
+        $this->assertSame([], $this->getJson());
+        $this->transport('async')->queue()->assertNotContains(SendConfirmationMailMessage::class);
+
+        refresh($subscriber);
+        $this->assertEquals($updatedAt, $subscriber->getUpdatedAt());
+    }
+
+    public function test_resends_confirmation_to_pending_subscriber(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+
+        $subscriber = SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'email' => 'supun@hyvor.com',
+            'lists' => [$list],
             'status' => SubscriberStatus::PENDING,
         ]);
 
         $response = $this->publicApi('POST', '/form/subscribe', [
             'newsletter_subdomain' => $newsletter->getSubdomain(),
-            'email' => $email,
-            'list_ids' => [
-                $list1->getId(),
-                $list2->getId(),
-            ],
+            'email' => 'supun@hyvor.com',
+            'list_ids' => [$list->getId()],
         ]);
 
         $this->assertResponseStatusCodeSame(200, $response);
-        $json = $this->getJson();
-
-        $this->assertIsInt($json['id']);
-        $this->assertSame($subscriber->getId(), $json['id']);
-        $this->assertSame($email, $json['email']);
-        $this->assertSame([
-            $list1->getId(),
-            $list2->getId(),
-        ], $json['list_ids']);
-        $this->assertSame('pending', $json['status']);
 
         refresh($subscriber);
         $this->assertSame(SubscriberStatus::PENDING, $subscriber->getStatus());
-        $this->assertSame([
-            $list1->getId(),
-            $list2->getId(),
-        ], array_values($subscriber->getLists()->map(fn($list) => $list->getId())->toArray()));
+
+        $message = $this->getConfirmationMessage();
+        $this->assertSame($subscriber->getId(), $message->getSubscriberId());
+        $this->assertSame([], $message->getListIds());
     }
 
-    public function test_merges_lists(): void
+    public function test_same_response_for_new_and_existing_emails(): void
     {
-        $this->mockRelayClient();
-
         $newsletter = NewsletterFactory::createOne();
+        SendingProfileFactory::createOne([
+            'newsletter' => $newsletter,
+            'is_system' => true,
+        ]);
         $list1 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
         $list2 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
 
-        $email = 'supun@hyvor.com';
-        $subscriber = SubscriberFactory::createOne([
+        SubscriberFactory::createOne([
             'newsletter' => $newsletter,
-            'email' => $email,
+            'email' => 'subscribed@hyvor.com',
+            'lists' => [$list1],
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+        SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'email' => 'pending@hyvor.com',
             'lists' => [$list1],
             'status' => SubscriberStatus::PENDING,
         ]);
 
-        $this->publicApi('POST', '/form/subscribe', [
-            'newsletter_subdomain' => $newsletter->getSubdomain(),
-            'email' => $email,
-            'list_ids' => [
-                $list2->getId(),
-            ],
-        ]);
+        $responses = [];
+        foreach (['new@hyvor.com', 'subscribed@hyvor.com', 'pending@hyvor.com'] as $email) {
+            $response = $this->publicApi('POST', '/form/subscribe', [
+                'newsletter_subdomain' => $newsletter->getSubdomain(),
+                'email' => $email,
+                'list_ids' => [$list1->getId(), $list2->getId()],
+            ]);
+            $this->assertSame(200, $response->getStatusCode());
+            $responses[] = $response->getContent();
+        }
 
-        $this->assertResponseIsSuccessful();
+        $this->assertSame('{}', $responses[0]);
+        $this->assertSame($responses[0], $responses[1]);
+        $this->assertSame($responses[0], $responses[2]);
+    }
 
-        refresh($subscriber);
-        $this->assertSame([
-            $list1->getId(),
-            $list2->getId(),
-        ], array_values($subscriber->getLists()->map(fn($list) => $list->getId())->toArray()));
+    private function getConfirmationMessage(): SendConfirmationMailMessage
+    {
+        $queue = $this->transport('async')->queue();
+        $queue->assertContains(SendConfirmationMailMessage::class, 1);
+        return $queue->messages(SendConfirmationMailMessage::class)[0];
+    }
 
-        $this->assertCount(
-            0,
-            $this->getEm()->getRepository(SubscriberListRemoval::class)->findAll()
-        );
+    private function getSubscriber(string $email): Subscriber
+    {
+        $subscriber = $this->em->getRepository(Subscriber::class)->findOneBy(['email' => $email]);
+        $this->assertInstanceOf(Subscriber::class, $subscriber);
+        return $subscriber;
+    }
+
+    /**
+     * @return int[]
+     */
+    private function getSubscriberListIds(string $email): array
+    {
+        $subscriber = $this->getSubscriber($email);
+        $this->em->refresh($subscriber);
+        return array_values($subscriber->getLists()->map(fn($list) => $list->getId())->toArray());
     }
 }
