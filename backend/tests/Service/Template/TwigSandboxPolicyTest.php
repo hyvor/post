@@ -18,7 +18,7 @@ class TwigSandboxPolicyTest extends KernelTestCase
     // always-allowed tests (defined, empty, ...) are usable without being in a policy
     private const array ALWAYS_ALLOWED_TESTS = [
         'defined', 'divisible by', 'empty', 'even', 'iterable', 'mapping', 'none', 'null', 'odd', 'same as',
-        'sequence', 'true',
+        'sequence', 'true', 'false',
     ];
 
     /**

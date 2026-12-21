@@ -170,6 +170,25 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         marshaller?: scalar|Param|null, // The marshaller service to use for this pool. // Resolved at compile time
  *     }>,
  * }
+ * @psalm-type AssetConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Resolved at compile time // Default: false
+ *     version_strategy?: scalar|Param|null, // Resolved at compile time // Default: null
+ *     version?: scalar|Param|null, // Default: null
+ *     version_format?: scalar|Param|null, // Default: "%%s?%%s"
+ *     json_manifest_path?: scalar|Param|null, // Default: null
+ *     base_path?: scalar|Param|null, // Default: ""
+ *     base_urls?: Param|string|list<scalar|Param|null>,
+ *     packages?: array<array{ // Default: []
+ *         strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Resolved at compile time // Default: false
+ *         version_strategy?: scalar|Param|null, // Resolved at compile time // Default: null
+ *         version?: scalar|Param|null,
+ *         version_format?: scalar|Param|null, // Default: null
+ *         json_manifest_path?: scalar|Param|null, // Default: null
+ *         base_path?: scalar|Param|null, // Default: ""
+ *         base_urls?: Param|string|list<scalar|Param|null>,
+ *     }>,
+ * }
  * @psalm-type SerializerConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     enable_attributes?: bool|Param, // Resolved at compile time // Default: true
@@ -227,11 +246,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         domains?: array<scalar|Param|null>,
  *         locales?: list<scalar|Param|null>,
  *     }>,
- *     globals?: array<Param|string|array{ // Default: []
+ *     globals?: array<Param|int|string|array{ // Default: []
  *         value?: mixed,
  *         message?: string|Param,
  *         parameters?: array<scalar|Param|null>,
  *         domain?: string|Param,
+ *         ...<string, mixed>
  *     }>,
  * }
  * @psalm-type LockConfig = Param|bool|string|array{
@@ -622,7 +642,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     workflows?: mixed,
  *     router?: RouterConfig,
- *     assets?: mixed,
+ *     assets?: AssetConfig,
  *     asset_mapper?: mixed,
  *     translator?: TranslationConfig,
  *     validation?: ValidationConfig,
@@ -1387,6 +1407,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *     },
+ *     clock?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
  *     html?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *     },
@@ -1434,6 +1457,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     storage?: array{
  *         auto_stamp?: bool|Param, // Whether to add a MonitorStamp when dispatching messages to a transport. // Default: true
  *         store_input?: bool|Param, // Whether to store message input in history by default. // Default: false
+ *         email?: array{
+ *             store_details?: bool|Param, // Whether to store email recipients in descriptions and email headers in handler results. // Default: true
+ *             store_smtp_debug?: bool|Param, // Whether to store the SMTP debug transcript in email handler results. // Default: false
+ *         },
  *         exclude?: list<scalar|Param|null>,
  *         orm?: array{
  *             entity_class?: scalar|Param|null, // Your Doctrine entity class that extends "Zenstruck\Messenger\Monitor\History\Model\ProcessedMessage"
@@ -1450,30 +1477,24 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     register_error_listener?: bool|Param, // Default: true
  *     register_error_handler?: bool|Param, // Default: true
  *     register_monolog_handler?: bool|Param, // EXPERIMENT: automatically push a Sentry handler onto every Monolog channel (requires MonologBundle). // Default: false
- *     logger?: scalar|Param|null, // The service ID of the PSR-3 logger used to log messages coming from the SDK client. Be aware that setting the same logger of the application may create a circular loop when an event fails to be sent. // Default: null
  *     options?: array{
  *         integrations?: mixed, // Default: []
  *         default_integrations?: bool|Param,
  *         prefixes?: list<scalar|Param|null>,
  *         sample_rate?: float|Param, // The sampling factor to apply to events. A value of 0 will deny sending any event, and a value of 1 will send all events.
- *         enable_tracing?: bool|Param,
  *         traces_sample_rate?: float|Param, // The sampling factor to apply to transactions. A value of 0 will deny sending any transaction, and a value of 1 will send all transactions. A value of null disables tracing unless "traces_sampler" is set.
  *         traces_sampler?: scalar|Param|null,
  *         profiles_sample_rate?: float|Param, // The sampling factor to apply to profiles. A value of 0 will deny sending any profiles, and a value of 1 will send all profiles. Profiles are sampled in relation to traces_sample_rate
  *         profiles_sampler?: scalar|Param|null,
  *         profile_session_sample_rate?: float|Param, // The sampling factor to apply to continuous profiling sessions. A value of 0 disables continuous profiling, and a value of 1 profiles every session.
  *         profile_lifecycle?: "manual"|"trace"|Param, // Whether the continuous profiler is started and stopped manually ("manual") or runs while a sampled transaction is active ("trace").
- *         enable_logs?: bool|Param,
+ *         profiler_factory?: scalar|Param|null,
  *         log_flush_threshold?: mixed, // Default: null
  *         metric_flush_threshold?: mixed, // Default: null
- *         enable_metrics?: bool|Param, // Default: true
  *         attach_stacktrace?: bool|Param,
- *         attach_metric_code_locations?: bool|Param,
- *         context_lines?: int|Param,
  *         environment?: scalar|Param|null, // Default: "%kernel.environment%"
- *         logger?: scalar|Param|null,
- *         spotlight?: bool|Param,
- *         spotlight_url?: scalar|Param|null,
+ *         logger?: scalar|Param|null, // The service ID of the PSR-3 logger used to log messages coming from the SDK client. Be aware that setting the same logger of the application may create a circular loop when an event fails to be sent.
+ *         spotlight?: scalar|Param|null, // Whether to send the events to Spotlight, or the URL of the Spotlight sidecar to send them to.
  *         release?: scalar|Param|null, // Default: "%env(default::SENTRY_RELEASE)%"
  *         org_id?: int|Param,
  *         server_name?: scalar|Param|null,
@@ -1483,7 +1504,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         before_send?: scalar|Param|null,
  *         before_send_transaction?: scalar|Param|null,
  *         before_send_check_in?: scalar|Param|null,
- *         before_send_metrics?: scalar|Param|null,
  *         before_send_log?: scalar|Param|null,
  *         before_send_metric?: scalar|Param|null,
  *         trace_propagation_targets?: mixed,
@@ -1492,12 +1512,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         error_types?: scalar|Param|null,
  *         max_breadcrumbs?: int|Param,
  *         max_breadth?: mixed,
+ *         max_value_length?: mixed, // The maximum length of serialized string values in characters. Set a positive integer or null for no limit.
  *         send_client_reports?: bool|Param,
  *         before_breadcrumb?: mixed,
  *         in_app_exclude?: list<scalar|Param|null>,
  *         in_app_include?: list<scalar|Param|null>,
- *         send_default_pii?: bool|Param,
- *         data_collection?: array{ // Opts into the data collection options, which replace legacy options such as "send_default_pii". An empty array applies the default of every option, null keeps the legacy options even if an earlier config file opted in.
+ *         data_collection?: array{ // Configures the data that is collected automatically. An empty array or null applies the default of every option, null does so even if an earlier config file set some of them.
  *             user_info?: bool|Param,
  *             cookies?: array{
  *                 mode?: "off"|"denyList"|"allowList"|Param,
@@ -1532,7 +1552,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             frame_context_lines?: int|Param,
  *             ...<string, mixed>
  *         },
- *         max_value_length?: int|Param,
  *         transport?: scalar|Param|null,
  *         http_client?: scalar|Param|null,
  *         http_proxy?: scalar|Param|null,
@@ -1542,15 +1561,19 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         http_ssl_verify_peer?: bool|Param,
  *         http_ssl_native_ca?: bool|Param,
  *         http_compression?: bool|Param,
+ *         http_enable_curl_share_handle?: bool|Param,
  *         capture_silenced_errors?: bool|Param,
- *         max_request_body_size?: "none"|"never"|"small"|"medium"|"always"|Param,
+ *         max_request_body_size?: "never"|"small"|"medium"|"always"|Param,
  *         class_serializers?: array<scalar|Param|null>,
  *     },
  *     messenger?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *         capture_soft_fails?: bool|Param, // Default: true
- *         isolate_breadcrumbs_by_message?: bool|Param, // Default: false
- *         isolate_context_by_message?: bool|Param, // Default: false
+ *         isolate_context_by_message?: bool|Param, // Default: true
+ *     },
+ *     scheduler?: bool|array{ // Sends cron check-ins for every recurring message of the Symfony Scheduler.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         excluded_messages?: list<scalar|Param|null>,
  *     },
  *     tracing?: bool|array{
  *         enabled?: bool|Param, // Default: true
@@ -1629,6 +1652,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     services?: ServicesConfig,
  *     router?: RouterConfig,
  *     cache?: CacheConfig,
+ *     asset?: AssetConfig,
  *     serializer?: SerializerConfig,
  *     validation?: ValidationConfig,
  *     translation?: TranslationConfig,
@@ -1660,6 +1684,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         asset?: AssetConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
@@ -1695,6 +1720,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         asset?: AssetConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
@@ -1728,6 +1754,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         asset?: AssetConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
