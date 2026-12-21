@@ -4,6 +4,7 @@ namespace App\Tests\Api\Machine\Integration\Relay;
 
 use App\Entity\Type\RelayDomainStatus;
 use App\Entity\Type\SendStatus;
+use App\Service\AppConfig;
 use App\Service\Subscriber\Message\UnsubscribeByEmailMessage;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\DomainFactory;
@@ -420,6 +421,39 @@ class RelayWebhookTest extends WebTestCase
 
         $response = $this->callWebhook($data, ['X-Signature' => 'invalid-signature']);
         $this->assertSame(401, $response->getStatusCode());
+    }
+
+    public function test_webhook_rejected_when_secret_not_configured(): void
+    {
+        $this->container->set(AppConfig::class, new AppConfig(
+            urlApp: 'https://post.hyvor.com',
+            urlArchive: 'https://hyvorpost.email',
+            relayUrl: 'https://relay.hyvor.com',
+            relayApiKey: 'test-relay-key',
+            relayWebhookSecret: '',
+            maxEmailsPerSecond: 8,
+            systemMailDomain: 'hyvorpost.email',
+            notificationMailFromAddress: '',
+            notificationMailFromName: '',
+            notificationMailReplyTo: '',
+            notificationRelayApiKey: '',
+        ));
+
+        $data = [
+            "event" => "send.recipient.accepted",
+            "payload" => [
+                "send" => [
+                    "headers" => []
+                ],
+                "attempt" => [
+                    "created_at" => 1758221942
+                ]
+            ]
+        ];
+
+        $body = json_encode($data, JSON_THROW_ON_ERROR);
+        $this->callWebhook($data, ['X-Signature' => hash_hmac('sha256', $body, '')]);
+        $this->assertApiFailed(401, 'Webhook secret is not configured');
     }
 
     public function test_machine_api_has_no_rate_limits(): void

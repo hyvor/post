@@ -140,6 +140,10 @@ CMD ["sh", "/app/run"]
 
 ###################################################
 FROM backend-base AS final
+
+ENV APP_ENV=prod
+ENV APP_DEBUG=0
+
 # supervisor
 # nodejs for archive
 RUN apt update \
@@ -156,7 +160,7 @@ COPY --from=frontend-prod /app/frontend/build /app/static
 COPY --from=embed-prod /app/embed/dist /app/static/form
 COPY --from=archive-prod /app/archive/ /app/archive
 # publish bundle assets (e.g. messenger monitor UI) to /app/static/bundles
-RUN APP_ENV=prod APP_DEBUG=0 php bin/console assets:install /app/static --no-debug
+RUN php bin/console assets:install /app/static --no-debug
 
 COPY meta/image/prod/Caddyfile.prod /etc/caddy/Caddyfile
 COPY meta/image/prod/supervisord.conf /etc/supervisor/conf.d/supervisord.conf

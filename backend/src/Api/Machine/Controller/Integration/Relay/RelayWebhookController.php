@@ -52,12 +52,17 @@ class RelayWebhookController extends AbstractController
     {
         $content = $request->getContent();
 
+        $secret = $this->appConfig->getRelayWebhookSecret();
+        if ($secret === '') {
+            throw new UnauthorizedHttpException('', 'Webhook secret is not configured');
+        }
+
         $signature = $request->headers->get('X-Signature');
         if ($signature === null) {
             throw new UnauthorizedHttpException('', 'Missing webhook signature');
         }
 
-        $expected = hash_hmac('sha256', $content, $this->appConfig->getRelayWebhookSecret());
+        $expected = hash_hmac('sha256', $content, $secret);
         if (!hash_equals($expected, $signature)) {
             throw new UnauthorizedHttpException('', 'Invalid webhook signature');
         }
