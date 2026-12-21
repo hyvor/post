@@ -20,6 +20,7 @@ class UpdateIssueDto
     public array $lists;
     public string $html;
     public string $text;
+    public ?\DateTimeImmutable $scheduledAt;
     public \DateTimeImmutable $sendingAt;
     public \DateTimeImmutable $sentAt;
     public int $totalSendable;

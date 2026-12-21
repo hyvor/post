@@ -2,6 +2,7 @@
 
 namespace App\Schedule;
 
+use App\Service\Issue\Message\DispatchScheduledIssuesMessage;
 use App\Service\Import\Message\DeleteImportedCsvMessage;
 use App\Service\Subscriber\Message\ClearPendingSubscribersMessage;
 use Symfony\Component\Lock\LockFactory;
@@ -23,6 +24,7 @@ class Schedule implements ScheduleProviderInterface
         return new SymfonySchedule()
             ->add(RecurringMessage::every('1 day', new ClearPendingSubscribersMessage))
             ->add(RecurringMessage::every('1 day', new DeleteImportedCsvMessage))
+            ->add(RecurringMessage::every('1 minute', new DispatchScheduledIssuesMessage))
             ->lock($this->lockFactory->createLock('schedule'));
     }
 }

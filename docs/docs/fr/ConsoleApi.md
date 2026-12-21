@@ -100,7 +100,8 @@ Endpoints :
 - [`GET /issues/{id}`](#get-issue) - Récupérer un numéro
 - [`PATCH /issues/{id}`](#update-issue) - Mettre à jour un numéro
 - [`DELETE /issues/{id}`](#delete-issue) - Supprimer un numéro
-- [`POST /issues/{id}/send`](#send-issue) - Envoyer un numéro
+- [`POST /issues/{id}/send`](#send-issue) - Envoyer ou programmer un numéro
+- [`PATCH /issues/{id}/schedule`](#update-issue-schedule) - Modifier la programmation d'un numéro
 - [`GET /issues/{id}/preview`](#preview-issue) - Prévisualiser un numéro
 - [`GET /issues/{id}/progress`](#get-issue-progress) - Récupérer la progression de l'envoi d'un numéro
 - [`GET /issues/{id}/sends`](#get-issue-sends) - Récupérer les envois d'un numéro
@@ -166,10 +167,30 @@ type Response = {}
 
 <h4 id="send-issue">Envoyer un numéro</h4>
 
+Envoie un brouillon immédiatement, ou le programme si `schedule_at` est fourni. Une fois programmé, le numéro
+passe au statut `scheduled` et est envoyé automatiquement (en environ une minute) à l'heure `schedule_at`.
+
 `POST /issues/{id}/send`
 
 ```ts
-type Request = {}
+type Request = {
+    schedule_at?: number | null; // timestamp unix dans le futur. null ou omis pour envoyer immédiatement
+}
+type Response = Issue // status vaut 'sending', ou 'scheduled' si schedule_at est fourni
+```
+
+<h4 id="update-issue-schedule">Modifier la programmation d'un numéro</h4>
+
+Modifie un numéro programmé : le reprogrammer, annuler sa programmation (retour au statut `draft`) ou l'envoyer immédiatement.
+Retourne une erreur 422 si le numéro n'est pas programmé.
+
+`PATCH /issues/{id}/schedule`
+
+```ts
+type Request = {
+    schedule_at?: number | null; // nouveau timestamp unix dans le futur, ou null pour annuler la programmation
+    send_now?: boolean; // true pour envoyer immédiatement
+}
 type Response = Issue
 ```
 
