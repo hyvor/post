@@ -34,6 +34,7 @@ class UpdateSendingProfileTest extends WebTestCase
                 'domain' => 'hyvor.com',
                 'relay_status' => RelayDomainStatus::ACTIVE,
                 'user_id' => 1,
+                'organization_id' => $newsletter->getOrganizationId(),
             ],
         );
 
@@ -42,6 +43,7 @@ class UpdateSendingProfileTest extends WebTestCase
                 'domain' => 'gmail.com',
                 'relay_status' => RelayDomainStatus::ACTIVE,
                 'user_id' => 1,
+                'organization_id' => $newsletter->getOrganizationId(),
             ],
         );
 
@@ -93,6 +95,7 @@ class UpdateSendingProfileTest extends WebTestCase
                 'domain' => 'hyvor.com',
                 'relay_status' => RelayDomainStatus::ACTIVE,
                 'user_id' => 1,
+                'organization_id' => $newsletter->getOrganizationId(),
             ],
         );
 
@@ -101,6 +104,7 @@ class UpdateSendingProfileTest extends WebTestCase
                 'domain' => 'gmail.com',
                 'relay_status' => RelayDomainStatus::ACTIVE,
                 'user_id' => 1,
+                'organization_id' => $newsletter->getOrganizationId(),
             ],
         );
 
@@ -147,5 +151,37 @@ class UpdateSendingProfileTest extends WebTestCase
         $this->assertInstanceOf(SendingProfile::class, $sendingEmail2);
         $this->assertSame(true, $sendingEmail2->getIsDefault());
         $this->assertSame('2025-02-21 00:00:00', $sendingEmail2->getUpdatedAt()->format('Y-m-d H:i:s'));
+    }
+
+    public function test_cannot_change_to_a_domain_of_another_organization(): void
+    {
+        $newsletter = NewsletterFactory::createOne(['organization_id' => 1]);
+        $ownDomain = DomainFactory::createOne([
+            'domain' => 'hyvor.com',
+            'relay_status' => RelayDomainStatus::ACTIVE,
+            'organization_id' => 1,
+        ]);
+        DomainFactory::createOne([
+            'domain' => 'other.com',
+            'relay_status' => RelayDomainStatus::ACTIVE,
+            'organization_id' => 2,
+        ]);
+
+        $sendingProfile = SendingProfileFactory::createOne([
+            'from_email' => 'thibault@hyvor.com',
+            'newsletter' => $newsletter,
+            'domain' => $ownDomain,
+        ]);
+
+        $this->consoleApi($newsletter, 'PATCH', '/sending-profiles/' . $sendingProfile->getId(), [
+            'from_email' => 'thibault@other.com',
+        ]);
+        $this->assertApiFailed(400, 'Domain not found');
+
+        $this->em->clear();
+        $sendingProfileDb = $this->em->getRepository(SendingProfile::class)->find($sendingProfile->getId());
+        $this->assertInstanceOf(SendingProfile::class, $sendingProfileDb);
+        $this->assertSame('thibault@hyvor.com', $sendingProfileDb->getFromEmail());
+        $this->assertSame($ownDomain->getId(), $sendingProfileDb->getDomain()?->getId());
     }
 }

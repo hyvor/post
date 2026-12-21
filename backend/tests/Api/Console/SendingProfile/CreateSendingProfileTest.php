@@ -26,6 +26,7 @@ class CreateSendingProfileTest extends WebTestCase
                 'domain' => 'hyvor.com',
                 'relay_status' => RelayDomainStatus::ACTIVE,
                 'user_id' => 1,
+                'organization_id' => $newsletter->getOrganizationId(),
             ],
         );
 
@@ -64,6 +65,7 @@ class CreateSendingProfileTest extends WebTestCase
                 'domain' => 'hyvor.com',
                 'relay_status' => RelayDomainStatus::ACTIVE,
                 'user_id' => 1,
+                'organization_id' => $newsletter->getOrganizationId(),
             ],
         );
 
@@ -125,6 +127,7 @@ class CreateSendingProfileTest extends WebTestCase
             'domain' => 'hyvor.com',
             'relay_status' => RelayDomainStatus::PENDING,
             'user_id' => 1,
+            'organization_id' => $newsletter->getOrganizationId(),
         ]);
         $response = $this->consoleApi(
             $newsletter,
@@ -147,7 +150,7 @@ class CreateSendingProfileTest extends WebTestCase
     public function test_limit_is_enforced(): void
     {
         $newsletter = NewsletterFactory::createOne();
-        DomainFactory::createOne(['domain' => 'hyvor.com', 'relay_status' => RelayDomainStatus::ACTIVE, 'user_id' => 1]);
+        DomainFactory::createOne(['domain' => 'hyvor.com', 'relay_status' => RelayDomainStatus::ACTIVE, 'user_id' => 1, 'organization_id' => $newsletter->getOrganizationId()]);
 
         // + the system profile that consoleApi() creates = 100
         SendingProfileFactory::createMany(SendingProfileService::MAX_SENDING_PROFILES - 1, ['newsletter' => $newsletter]);
@@ -166,7 +169,7 @@ class CreateSendingProfileTest extends WebTestCase
     public function test_saves_the_domain(): void
     {
         $newsletter = NewsletterFactory::createOne();
-        $domain = DomainFactory::createOne(['domain' => 'hyvor.com', 'relay_status' => RelayDomainStatus::ACTIVE, 'user_id' => 1]);
+        $domain = DomainFactory::createOne(['domain' => 'hyvor.com', 'relay_status' => RelayDomainStatus::ACTIVE, 'user_id' => 1, 'organization_id' => $newsletter->getOrganizationId()]);
 
         $this->consoleApi($newsletter, 'POST', '/sending-profiles', [
             'from_email' => 'a@hyvor.com',
@@ -177,5 +180,50 @@ class CreateSendingProfileTest extends WebTestCase
             'brand_url' => null,
         ]);
         $this->assertSame($domain->getId(), $this->getJson()['domain_id']);
+    }
+
+    public function test_cannot_use_a_domain_of_another_organization(): void
+    {
+        $newsletter = NewsletterFactory::createOne(['organization_id' => 1]);
+        DomainFactory::createOne([
+            'domain' => 'hyvor.com',
+            'relay_status' => RelayDomainStatus::ACTIVE,
+            'organization_id' => 2,
+        ]);
+
+        $this->consoleApi($newsletter, 'POST', '/sending-profiles', [
+            'from_email' => 'thibault@hyvor.com',
+            'from_name' => null,
+            'reply_to_email' => null,
+            'brand_name' => null,
+            'brand_logo' => null,
+            'brand_url' => null,
+        ]);
+        $this->assertApiFailed(400, 'Domain not found');
+
+        $this->assertCount(
+            0,
+            $this->em->getRepository(SendingProfile::class)->findBy(['from_email' => 'thibault@hyvor.com'])
+        );
+    }
+
+    public function test_cannot_use_a_domain_without_an_organization(): void
+    {
+        $newsletter = NewsletterFactory::createOne(['organization_id' => 1]);
+        DomainFactory::createOne([
+            'domain' => 'hyvor.com',
+            'relay_status' => RelayDomainStatus::ACTIVE,
+            'organization_id' => null,
+        ]);
+
+        $this->consoleApi($newsletter, 'POST', '/sending-profiles', [
+            'from_email' => 'thibault@hyvor.com',
+            'from_name' => null,
+            'reply_to_email' => null,
+            'brand_name' => null,
+            'brand_logo' => null,
+            'brand_url' => null,
+        ]);
+        $this->assertApiFailed(400, 'Domain not found');
     }
 }
