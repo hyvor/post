@@ -89,31 +89,50 @@ class RateLimitTest extends WebTestCase
         $this->assertResponseHeaderSame('X-RateLimit-Remaining', '29');
     }
 
-    public function test_rate_limit_per_cloudflare_ip(): void
+    public function test_rate_limit_per_forwarded_client_ip(): void
     {
         $newsletter = NewsletterFactory::createOne();
         $subdomain = $newsletter->getSubdomain();
 
-        // all requests come from the same Cloudflare IP
+        // all requests come through the same trusted proxy
         for ($i = 0; $i < 30; $i++) {
             $this->publicApi('POST', '/form/init', [
                 'newsletter_subdomain' => $subdomain,
-            ], ['CF-Connecting-IP' => '203.0.113.1'], clientIp: '172.64.0.1');
+            ], ['X-Forwarded-For' => '9.9.9.1'], clientIp: '10.0.0.1');
         }
 
         $this->publicApi('POST', '/form/init', [
             'newsletter_subdomain' => $subdomain,
-        ], ['CF-Connecting-IP' => '203.0.113.1'], clientIp: '172.64.0.1');
+        ], ['X-Forwarded-For' => '9.9.9.1'], clientIp: '10.0.0.1');
 
         $this->assertResponseStatusCodeSame(429);
 
-        // another client behind the same Cloudflare IP is not limited
+        // another client behind the same proxy is not limited
         $this->publicApi('POST', '/form/init', [
             'newsletter_subdomain' => $subdomain,
-        ], ['CF-Connecting-IP' => '203.0.113.2'], clientIp: '172.64.0.1');
+        ], ['X-Forwarded-For' => '9.9.9.2'], clientIp: '10.0.0.1');
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertResponseHeaderSame('X-RateLimit-Remaining', '29');
+    }
+
+    public function test_cannot_bypass_rate_limit_with_spoofed_ip_headers(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $subdomain = $newsletter->getSubdomain();
+
+        // client connects directly (not through a trusted proxy) and rotates IP headers
+        for ($i = 0; $i < 30; $i++) {
+            $this->publicApi('POST', '/form/init', [
+                'newsletter_subdomain' => $subdomain,
+            ], ['CF-Connecting-IP' => '9.9.9.' . $i, 'X-Forwarded-For' => '9.9.9.' . $i], clientIp: '8.8.8.8');
+        }
+
+        $this->publicApi('POST', '/form/init', [
+            'newsletter_subdomain' => $subdomain,
+        ], ['CF-Connecting-IP' => '9.9.9.100', 'X-Forwarded-For' => '9.9.9.100'], clientIp: '8.8.8.8');
+
+        $this->assertResponseStatusCodeSame(429);
     }
 
     public function test_subscribe_endpoint_applies_per_minute_email_rate_limit(): void

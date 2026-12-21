@@ -17,7 +17,7 @@
         "doctrine/orm": "^3.8.0",
         "dunglas/doctrine-json-odm": "^1.5.1",
         "fakerphp/faker": "^1.24.1",
-        "hyvor/internal": "^4.1.26",
+        "hyvor/internal": "^4.1.27",
         "hyvor/phrosemirror": "^1.0.6",
         "league/flysystem-aws-s3-v3": "^3.35.3",
         "nelmio/cors-bundle": "^2.6.1",
@@ -46,7 +46,8 @@
         "symfony/dom-crawler": "8.2.*",
         "zenstruck/messenger-monitor-bundle": "^0.9",
         "sentry/sentry-symfony": "^6.0",
-        "nelmio/api-doc-bundle": "^5.14"
+        "nelmio/api-doc-bundle": "^5.14",
+        "symfony/expression-language": "8.2.*"
     },
     "bump-after-update": true,
     "sort-packages": true,

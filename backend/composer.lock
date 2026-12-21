@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b3795609c1387ecc6806275be87462ab",
+    "content-hash": "37bb20bf1370cb407e1fa1c18120d4b7",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -2035,50 +2035,48 @@
         },
         {
             "name": "hyvor/internal",
-            "version": "4.1.26",
+            "version": "4.1.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hyvor/internal.git",
-                "reference": "e4441e80c4fdad75a5412e4dbda36253448ce63c"
+                "reference": "5ce30193f48d522625f91ab9e67696b603c20fce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hyvor/internal/zipball/e4441e80c4fdad75a5412e4dbda36253448ce63c",
-                "reference": "e4441e80c4fdad75a5412e4dbda36253448ce63c",
+                "url": "https://api.github.com/repos/hyvor/internal/zipball/5ce30193f48d522625f91ab9e67696b603c20fce",
+                "reference": "5ce30193f48d522625f91ab9e67696b603c20fce",
                 "shasum": ""
             },
             "require": {
                 "ext-apcu": "*",
                 "ext-intl": "*",
                 "ext-openssl": "*",
-                "firebase/php-jwt": "^7.1.0",
+                "firebase/php-jwt": "^7.3",
                 "illuminate/encryption": "^11.0 || ^12.0 || ^13.0",
-                "nelmio/api-doc-bundle": "^5.11",
+                "nelmio/api-doc-bundle": "^5.14",
                 "nyholm/psr7": "^1.8",
                 "php": ">=8.4",
-                "promphp/prometheus_client_php": "^2.14",
-                "symfony/expression-language": "^8.0 || ^8.1",
-                "symfony/http-client": "^8.0 || ^8.1",
-                "symfony/messenger": "^8.0 || ^8.1",
-                "symfony/orm-pack": "^2.4",
-                "symfony/scheduler": "^8.0 || ^8.1",
-                "symfony/serializer": "^8.0 || ^8.1",
-                "symfony/twig-bundle": "^8.0 || ^8.1",
-                "symfony/ux-twig-component": "^3.3.0",
-                "symfony/validator": "^8.0 || ^8.1",
-                "zenstruck/foundry": "^2.6",
-                "zenstruck/messenger-test": "^1.13"
+                "promphp/prometheus_client_php": "^2.15",
+                "symfony/http-client": "^8.2",
+                "symfony/messenger": "^8.2",
+                "symfony/orm-pack": "^2.7",
+                "symfony/scheduler": "^8.2",
+                "symfony/serializer": "^8.2",
+                "symfony/twig-bundle": "^8.2",
+                "symfony/ux-twig-component": "^3.9",
+                "symfony/validator": "^8.2",
+                "zenstruck/foundry": "^2.17",
+                "zenstruck/messenger-test": "^1.16"
             },
             "require-dev": {
-                "hyvor/sdk-core": "^0.1.4",
-                "hyvor/sdk-post": "^0.1.4",
-                "orchestra/testbench": "^11.0",
-                "phpstan/phpstan": "^2.1.7",
-                "phpunit/phpunit": "^13.0",
-                "symfony/browser-kit": "^8.0 || ^8.1",
-                "symfony/config": "^8.0 || ^8.1",
-                "symfony/dependency-injection": "^8.0 || ^8.1",
-                "symfony/framework-bundle": "^8.0 || ^8.1"
+                "hyvor/sdk-core": "^0.2.2",
+                "orchestra/testbench": "^11.5",
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^13.4",
+                "symfony/browser-kit": "^8.2",
+                "symfony/config": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/framework-bundle": "^8.2"
             },
             "type": "library",
             "extra": {
@@ -2108,9 +2106,9 @@
             "description": "Internal Package for HYVOR Applications",
             "support": {
                 "issues": "https://github.com/hyvor/internal/issues",
-                "source": "https://github.com/hyvor/internal/tree/4.1.26"
+                "source": "https://github.com/hyvor/internal/tree/4.1.27"
             },
-            "time": "2026-12-18T13:55:22+00:00"
+            "time": "2026-12-21T05:46:55+00:00"
         },
         {
             "name": "hyvor/phrosemirror",

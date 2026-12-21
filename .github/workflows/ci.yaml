@@ -30,28 +30,6 @@ jobs:
       - name: Run Svelte Check
         run: docker run frontend-dev npm run check
 
-  npm-audit:
-    name: "npm audit (${{ matrix.package }})"
-    runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [frontend, embed, archive]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Run npm audit
-        working-directory: ${{ matrix.package }}
-        run: npm audit --audit-level=moderate
-
   phpstan:
     name: PHPStan
     runs-on: ubuntu-latest

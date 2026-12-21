@@ -198,7 +198,7 @@ class FormSubscribeTest extends WebTestCase
         $this->assertSame(SubscriberSource::FORM, $subscriber->getSource());
     }
 
-    public function test_saves_cloudflare_client_ip(): void
+    public function test_saves_forwarded_client_ip(): void
     {
         $newsletter = NewsletterFactory::createOne();
         SendingProfileFactory::createOne([
@@ -213,13 +213,37 @@ class FormSubscribeTest extends WebTestCase
             'newsletter_id' => $newsletter->getId(),
             'email' => 'supun@hyvor.com',
             'list_ids' => [$list->getId()],
-        ], ['CF-Connecting-IP' => '203.0.113.1'], clientIp: '172.64.0.1');
+        ], ['X-Forwarded-For' => '9.9.9.9'], clientIp: '10.0.0.1');
 
         $this->assertResponseStatusCodeSame(200, $response);
 
         $subscriber = $this->em->getRepository(Subscriber::class)->find($this->getJson()['id']);
         $this->assertNotNull($subscriber);
-        $this->assertSame('203.0.113.1', $subscriber->getSubscribeIp());
+        $this->assertSame('9.9.9.9', $subscriber->getSubscribeIp());
+    }
+
+    public function test_ignores_spoofed_client_ip_from_untrusted_source(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        SendingProfileFactory::createOne([
+            'newsletter' => $newsletter,
+            'is_system' => true,
+        ]);
+        $list = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+
+        $this->mockRelayClient(fn() => new JsonMockResponse());
+
+        $response = $this->publicApi('POST', '/form/subscribe', [
+            'newsletter_id' => $newsletter->getId(),
+            'email' => 'supun@hyvor.com',
+            'list_ids' => [$list->getId()],
+        ], ['CF-Connecting-IP' => '9.9.9.9', 'X-Forwarded-For' => '9.9.9.9'], clientIp: '8.8.8.8');
+
+        $this->assertResponseStatusCodeSame(200, $response);
+
+        $subscriber = $this->em->getRepository(Subscriber::class)->find($this->getJson()['id']);
+        $this->assertNotNull($subscriber);
+        $this->assertSame('8.8.8.8', $subscriber->getSubscribeIp());
     }
 
     public function test_updates_status_and_list_ids_on_duplicate(): void
