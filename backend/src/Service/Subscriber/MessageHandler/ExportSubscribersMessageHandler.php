@@ -20,14 +20,14 @@ class ExportSubscribersMessageHandler
         private SubscriberService      $subscriberService,
         private SubscriberCsvExporter  $csvExporter,
         private MediaService           $mediaService,
-    )
-    {
-    }
+    ) {}
 
     public function __invoke(ExportSubscribersMessage $message): void
     {
         $subscriberExport = $this->em->getRepository(SubscriberExport::class)->find($message->getSubscriberExportId());
-        assert($subscriberExport !== null);
+        if ($subscriberExport === null) {
+            return;
+        }
 
         $newsletter = $subscriberExport->getNewsletter();
         $csvPath = $this->csvExporter->createFile($newsletter);

@@ -59,6 +59,7 @@ class ExportSubscribersMessageHandlerTest extends KernelTestCase
         $this->assertCount(1, $media);
         $this->assertSame('subscribers.csv', $media[0]->getOriginalName());
         $this->assertSame('csv', $media[0]->getExtension());
+        $this->assertTrue($media[0]->isPrivate());
 
         $filesystem = $this->container->get(Filesystem::class);
         assert($filesystem instanceof Filesystem);
