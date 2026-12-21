@@ -1,5 +1,17 @@
 #!/bin/sh
 
+# ============= PRECHECKS ==============
+
+# Refuse to start with a missing or the default APP_SECRET (backend/.env)
+DEFAULT_APP_SECRET="FCbEFX4vzIz61bbm89fKFkUCkoLbXYuz8EPmkiRy2JA="
+if [ -z "$APP_SECRET" ] || [ "$APP_SECRET" = "$DEFAULT_APP_SECRET" ]; then
+  echo "ERROR: APP_SECRET is not set or uses the insecure default value." >&2
+  echo "Generate one with \`openssl rand -base64 32\` and set the APP_SECRET environment variable." >&2
+  exit 1
+fi
+
+# =============== CONFIGURATION ===============
+
 # Extract archive host from URL_ARCHIVE
 ARCHIVE_HOST=$(echo "$URL_ARCHIVE" | sed -E 's#https?://##' | sed 's#/##g')
 export ARCHIVE_HOST
@@ -15,5 +27,7 @@ fi
 if [ -f /app/certs/cert.pem ] && [ -f /app/certs/key.pem ]; then
   export CADDY_TLS_CONFIG="tls /app/certs/cert.pem /app/certs/key.pem"
 fi
+
+# ========== START SUPERVISOR ==========
 
 /usr/bin/supervisord
