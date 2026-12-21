@@ -58,7 +58,7 @@ class ExportsController extends AbstractController
         $exportObjects = array_map(function ($export) {
             $media = $export->getMedia();
             if ($media) {
-                return new SubscriberExportObject($export, $this->mediaService->getPublicUrl($media));
+                return new SubscriberExportObject($export, $this->mediaService->getSignedUrl($media));
             }
             return new SubscriberExportObject($export, null);
         }, $exports);

@@ -66,8 +66,8 @@ Objects:
 `GET /newsletter`
 
 ```ts
-type Request = {}
-type Response = Newsletter
+type Request = {};
+type Response = Newsletter;
 ```
 
 <h4 id="update-newsletter">Update a newsletter</h4>
@@ -75,8 +75,8 @@ type Response = Newsletter
 `PATCH /newsletter`
 
 ```ts
-type Request = Partial<Newsletter>  // except id, created_at
-type Response = Newsletter
+type Request = Partial<Newsletter>; // except id, created_at
+type Response = Newsletter;
 ```
 
 <h4 id="delete-newsletter">Delete a newsletter</h4>
@@ -84,8 +84,8 @@ type Response = Newsletter
 `DELETE /newsletter`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <Callout type="warning">
@@ -121,10 +121,10 @@ Objects:
 type Request = {
     limit?: number; // default: 50
     offset?: number; // default: 0
-    status?: 'draft' | 'scheduled' | 'sending' | 'sent'; // filter by status
+    status?: "draft" | "scheduled" | "sending" | "sent"; // filter by status
     search?: string; // case-insensitive search in the subject
-}
-type Response = Issue[]
+};
+type Response = Issue[];
 ```
 
 Issues are ordered by most recently created. An invalid `status` returns a `422` error. Each issue includes its delivery rates (see [Issue Object](#issue-object)).
@@ -134,7 +134,7 @@ Issues are ordered by most recently created. An invalid `status` returns a `422`
 `GET /issues/stats`
 
 ```ts
-type Request = {}
+type Request = {};
 type Response = {
     by_status: {
         draft: number;
@@ -142,7 +142,7 @@ type Response = {
         sending: number;
         sent: number;
     };
-}
+};
 ```
 
 <h4 id="create-issue">Create an issue</h4>
@@ -150,8 +150,8 @@ type Response = {
 `POST /issues`
 
 ```ts
-type Request = {}
-type Response = Issue
+type Request = {};
+type Response = Issue;
 ```
 
 <h4 id="get-issue">Get an issue</h4>
@@ -159,8 +159,8 @@ type Response = Issue
 `GET /issues/{id}`
 
 ```ts
-type Request = {}
-type Response = Issue
+type Request = {};
+type Response = Issue;
 ```
 
 <h4 id="update-issue">Update an issue</h4>
@@ -173,8 +173,8 @@ type Request = {
     lists?: number[];
     content?: string;
     sending_profile_id?: number;
-}
-type Response = Issue
+};
+type Response = Issue;
 ```
 
 <h4 id="delete-issue">Delete an issue</h4>
@@ -182,8 +182,8 @@ type Response = Issue
 `DELETE /issues/{id}`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <h4 id="send-issue">Send an issue</h4>
@@ -191,8 +191,8 @@ type Response = {}
 `POST /issues/{id}/send`
 
 ```ts
-type Request = {}
-type Response = Issue
+type Request = {};
+type Response = Issue;
 ```
 
 <h4 id="preview-issue">Preview an issue</h4>
@@ -202,11 +202,11 @@ Renders the HTML preview of an issue, and returns the number of subscribers it w
 `GET /issues/{id}/preview`
 
 ```ts
-type Request = {}
+type Request = {};
 type Response = {
     html: string;
     sendable_subscribers_count: number;
-}
+};
 ```
 
 <h4 id="get-issue-progress">Get issue sending progress</h4>
@@ -216,12 +216,12 @@ Get the sending progress of an issue that is currently being sent.
 `GET /issues/{id}/progress`
 
 ```ts
-type Request = {}
+type Request = {};
 type Response = {
     total: number;
     sent: number;
     progress: number; // percentage, 0-100
-} | null // null if the issue has no sends yet
+} | null; // null if the issue has no sends yet
 ```
 
 <h4 id="get-issue-sends">Get issue sends</h4>
@@ -234,8 +234,8 @@ type Request = {
     offset?: number; // default: 0
     search?: string;
     type?: string;
-}
-type Response = Send[]
+};
+type Response = Send[];
 ```
 
 <h4 id="get-issue-report">Get issue report</h4>
@@ -245,7 +245,7 @@ Get the delivery, open, click, bounce, and complaint counts of an issue.
 `GET /issues/{id}/report`
 
 ```ts
-type Request = {}
+type Request = {};
 type Response = {
     counts: {
         total: number;
@@ -255,8 +255,8 @@ type Response = {
         unsubscribed: number;
         bounced: number;
         complained: number;
-    }
-}
+    };
+};
 ```
 
 <h3 id="lists">Lists</h3>
@@ -277,10 +277,10 @@ Objects:
 
 ```ts
 type Request = {
-    name: string;   // max length: 255
+    name: string; // max length: 255
     description?: string;
-}
-type Response = List
+};
+type Response = List;
 ```
 
 <h4 id="update-list">Update a list</h4>
@@ -289,10 +289,10 @@ type Response = List
 
 ```ts
 type Request = {
-    name?: string;   // max length: 255
+    name?: string; // max length: 255
     description?: string;
-}
-type Response = List
+};
+type Response = List;
 ```
 
 <h4 id="delete-list">Delete a list</h4>
@@ -300,8 +300,8 @@ type Response = List
 `DELETE /lists/{id}`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <h3 id="subscriber">Subscriber</h3>
@@ -329,15 +329,15 @@ type Request = {
     offset?: number; // default: 0
 
     // filter by status
-    status?: 'subscribed' | 'unsubscribed' | 'pending';
+    status?: "subscribed" | "unsubscribed" | "pending";
 
     // filter by list
     list_id?: number;
 
     // search by email
     search?: string;
-}
-type Response = Subscriber[]
+};
+type Response = Subscriber[];
 ```
 
 <h4 id="get-subscriber-by-email">Get a subscriber by email</h4>
@@ -345,8 +345,8 @@ type Response = Subscriber[]
 `GET /subscribers/email/{email}`
 
 ```ts
-type Request = {}
-type Response = Subscriber // 404 if not found
+type Request = {};
+type Response = Subscriber; // 404 if not found
 ```
 
 <h4 id="create-update-subscriber">Create or update a subscriber</h4>
@@ -366,11 +366,11 @@ type Request = {
 
     // The subscriber's subscription status
     // default: subscribed
-    status?: 'subscribed' | 'pending';
+    status?: "subscribed" | "pending";
 
     // the source of the subscriber
     // default: console
-    source?: 'console' | 'form' | 'import';
+    source?: "console" | "form" | "import";
 
     // subscriber's IP address
     subscribe_ip?: string | null;
@@ -390,30 +390,35 @@ type Request = {
     // merge: merges the lists (default)
     // overwrite: overwrites the lists
     // remove: removes from the current lists
-    lists_strategy?: 'merge' | 'overwrite' | 'remove';
+    lists_strategy?: "merge" | "overwrite" | "remove";
 
     // if the subscriber was previously removed from a list,
     // define the reason(s) for skipping the re-subscription to that list.
     // see below for more info
     // default: ['unsubscribe', 'bounce', 'complaint']
-    list_skip_resubscribe_on?: ('unsubscribe' | 'bounce' | 'complaint' | 'other')[];
+    list_skip_resubscribe_on?: (
+        | "unsubscribe"
+        | "bounce"
+        | "complaint"
+        | "other"
+    )[];
 
     // define the reason for removing the subscriber from a list
     // (only when updating, see below for more info)
     // default: 'unsubscribe'
-    list_removal_reason?: 'unsubscribe' | 'bounce' | 'complaint' | 'other';
+    list_removal_reason?: "unsubscribe" | "bounce" | "complaint" | "other";
 
     // whether to overwrite or merge the subscriber's metadata
     // when updating an existing subscriber.
     // default: 'merge'
-    metadata_strategy?: 'merge' | 'overwrite';
+    metadata_strategy?: "merge" | "overwrite";
 
     // whether to send a confirmation email when adding a subscriber with 'pending' status
     // or when changing an existing subscriber's status to 'pending'.
     // default: false
     send_pending_confirmation_email?: boolean;
-}
-type Response = Subscriber
+};
+type Response = Subscriber;
 ```
 
 <h5 id="managing-list-subscriptions">Managing list unsubscriptions and re-subscriptions</h5>
@@ -439,8 +444,6 @@ For all subscribers, Hyvor Post records the lists they have previously unsubscri
 			only "Default" (overwriting existing lists).
 		</div>
 
-		
-
 ```json
 {
     "email": "example@example.com",
@@ -448,16 +451,16 @@ For all subscribers, Hyvor Post records the lists they have previously unsubscri
 }
 ```
 
-	</Accordion>
+    </Accordion>
 
-	<Accordion title="Adding a subscriber to a list without affecting their other lists">
-		<div>
-			Assuming you have a list with List ID 123, this example adds the subscriber to that list
-			without affecting their other list subscriptions. If the subscriber is already subscribed to
-			the list, no changes will be made.
-		</div>
+    <Accordion title="Adding a subscriber to a list without affecting their other lists">
+    	<div>
+    		Assuming you have a list with List ID 123, this example adds the subscriber to that list
+    		without affecting their other list subscriptions. If the subscriber is already subscribed to
+    		the list, no changes will be made.
+    	</div>
 
-		
+
 
 ```json
 {
@@ -467,12 +470,12 @@ For all subscribers, Hyvor Post records the lists they have previously unsubscri
 }
 ```
 
-	</Accordion>
+    </Accordion>
 
-	<Accordion title="Removing a subscriber from a list">
-		<div>This example simply removes the subscriber from the list named "Paid Users".</div>
+    <Accordion title="Removing a subscriber from a list">
+    	<div>This example simply removes the subscriber from the list named "Paid Users".</div>
 
-		
+
 
 ```json
 {
@@ -485,14 +488,14 @@ For all subscribers, Hyvor Post records the lists they have previously unsubscri
 }
 ```
 
-	</Accordion>
+    </Accordion>
 
-	<Accordion title="Adding a pending subscriber and sending a confirmation email">
-		<div>
-			This example creates a subscriber or updates an existing subscriber with "pending" status, and
-			will send a confirmation email to the subscriber asking them to confirm their subscription.
-		</div>
-		
+    <Accordion title="Adding a pending subscriber and sending a confirmation email">
+    	<div>
+    		This example creates a subscriber or updates an existing subscriber with "pending" status, and
+    		will send a confirmation email to the subscriber asking them to confirm their subscription.
+    	</div>
+
 
 ```json
 {
@@ -503,15 +506,15 @@ For all subscribers, Hyvor Post records the lists they have previously unsubscri
 }
 ```
 
-	</Accordion>
+    </Accordion>
 
-	<Accordion title="Resubscribing a subscriber who previously unsubscribed from a list">
-		<div>
-			By default, this endpoint ignores re-subscription attempts to lists that the subscriber has
-			previously unsubscribed from (or was removed from due to a bounce). This example shows how to
-			override that behavior.
-		</div>
-		
+    <Accordion title="Resubscribing a subscriber who previously unsubscribed from a list">
+    	<div>
+    		By default, this endpoint ignores re-subscription attempts to lists that the subscriber has
+    		previously unsubscribed from (or was removed from due to a bounce). This example shows how to
+    		override that behavior.
+    	</div>
+
 
 ```json
 {
@@ -524,12 +527,13 @@ For all subscribers, Hyvor Post records the lists they have previously unsubscri
 }
 ```
 
-		<p>
-			To force re-adding both previous unsubscribes and bounces, use an empty array for <code
-				>list_skip_resubscribe_on</code
-			>.
-		</p>
-	</Accordion>
+    	<p>
+    		To force re-adding both previous unsubscribes and bounces, use an empty array for <code
+    			>list_skip_resubscribe_on</code
+    		>.
+    	</p>
+    </Accordion>
+
 </div>
 
 <h4 id="resend-opt-in">Resend opt-in confirmation email</h4>
@@ -539,8 +543,8 @@ Resends the opt-in confirmation email to a pending subscriber.
 `POST /subscribers/{id}/resend-opt-in`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <h4 id="delete-subscriber">Delete a subscriber</h4>
@@ -548,8 +552,8 @@ type Response = {}
 `DELETE /subscribers/{id}`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <h4 id="bulk-update-subscriber">Bulk update subscribers</h4>
@@ -559,15 +563,15 @@ type Response = {}
 ```ts
 type Request = {
     subscribers_ids: number[];
-    action: 'delete' | 'status_change' | 'metadata_update';
-    status?: 'subscribed' | 'unsubscribed' | 'pending'; // required if action is status_change
+    action: "delete" | "status_change" | "metadata_update";
+    status?: "subscribed" | "unsubscribed" | "pending"; // required if action is status_change
     metadata?: Record<string, string>; // required if action is metadata_update
-}
+};
 type Response = {
     status: string;
     message: string;
     subscribers: Subscriber[];
-}
+};
 ```
 
 <h3 id="subscriber-metadata">Subscriber Metadata</h3>
@@ -590,10 +594,10 @@ Objects:
 
 ```ts
 type Request = {
-    key: string;   // max length: 255
-    name: string;  // max length: 255
-}
-type Response = SubscriberMetadataDefinition
+    key: string; // max length: 255
+    name: string; // max length: 255
+};
+type Response = SubscriberMetadataDefinition;
 ```
 
 <Callout type="info">
@@ -609,9 +613,9 @@ type Response = SubscriberMetadataDefinition
 
 ```ts
 type Request = {
-    name: string;  // max length: 255
-}
-type Response = SubscriberMetadataDefinition
+    name: string; // max length: 255
+};
+type Response = SubscriberMetadataDefinition;
 ```
 
 <h4 id="delete-subscriber-metadata-definition">Delete a subscriber metadata definition</h4>
@@ -619,8 +623,8 @@ type Response = SubscriberMetadataDefinition
 `DELETE /subscriber-metadata-definitions/{id}`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <h3 id="sending-profile">Sending Profile</h3>
@@ -641,8 +645,8 @@ Objects:
 `GET /sending-profiles`
 
 ```ts
-type Request = {}
-type Response = SendingProfile[]
+type Request = {};
+type Response = SendingProfile[];
 ```
 
 <h4 id="create-sending-profile">Create a sending profile</h4>
@@ -657,8 +661,8 @@ type Request = {
     brand_name?: string | null;
     brand_logo?: string | null; // a publicly accessible URL of the logo
     brand_url?: string | null;
-}
-type Response = SendingProfile
+};
+type Response = SendingProfile;
 ```
 
 <h4 id="update-sending-profile">Update a sending profile</h4>
@@ -674,8 +678,8 @@ type Request = {
     brand_logo?: string | null; // a publicly accessible URL of the logo
     brand_url?: string | null;
     is_default?: boolean;
-}
-type Response = SendingProfile
+};
+type Response = SendingProfile;
 ```
 
 <h4 id="delete-sending-profile">Delete a sending profile</h4>
@@ -685,8 +689,8 @@ The system sending profile cannot be deleted.
 `DELETE /sending-profiles/{id}`
 
 ```ts
-type Request = {}
-type Response = SendingProfile[] // the newsletter's remaining sending profiles
+type Request = {};
+type Response = SendingProfile[]; // the newsletter's remaining sending profiles
 ```
 
 <h3 id="template">Template</h3>
@@ -709,8 +713,8 @@ Objects:
 `GET /templates`
 
 ```ts
-type Request = {}
-type Response = Template
+type Request = {};
+type Response = Template;
 ```
 
 <h4 id="update-template">Update newsletter template</h4>
@@ -720,8 +724,8 @@ type Response = Template
 ```ts
 type Request = {
     template?: string;
-}
-type Response = Template
+};
+type Response = Template;
 ```
 
 <h4 id="render-template">Render newsletter template with content</h4>
@@ -731,10 +735,10 @@ type Response = Template
 ```ts
 type Request = {
     template?: string | null;
-}
+};
 type Response = {
     html: string;
-}
+};
 ```
 
 <h3 id="user">User</h3>
@@ -756,8 +760,8 @@ Objects:
 `GET /users`
 
 ```ts
-type Request = {}
-type Response = User[]
+type Request = {};
+type Response = User[];
 ```
 
 <h4 id="create-user">Create user</h4>
@@ -773,9 +777,9 @@ type Request = {
     // what to do if the user is already added to the newsletter
     // throw: return a 400 error (default)
     // ignore: return the existing user without an error
-    on_duplicate?: 'throw' | 'ignore';
-}
-type Response = User
+    on_duplicate?: "throw" | "ignore";
+};
+type Response = User;
 ```
 
 <Callout type="info">
@@ -795,8 +799,8 @@ type Request = {
     // one of user_id or id is required
     user_id?: number; // the user's id in HYVOR (AuthInterface)
     id?: number; // the user's id in this newsletter's user list
-}
-type Response = {}
+};
+type Response = {};
 ```
 
 <h3 id="api-keys">API Keys</h3>
@@ -828,8 +832,8 @@ The raw key is not returned; only its metadata is.
 `GET /api-keys`
 
 ```ts
-type Request = {}
-type Response = ApiKey[]
+type Request = {};
+type Response = ApiKey[];
 ```
 
 <h4 id="create-api-key">Create an API key</h4>
@@ -838,10 +842,10 @@ type Response = ApiKey[]
 
 ```ts
 type Request = {
-    name: string;   // max length: 255
+    name: string; // max length: 255
     scopes: string[]; // see the list of scopes above
-}
-type Response = ApiKey
+};
+type Response = ApiKey;
 ```
 
 <Callout type="warning">
@@ -855,11 +859,11 @@ type Response = ApiKey
 
 ```ts
 type Request = {
-    name?: string;   // max length: 255
+    name?: string; // max length: 255
     is_enabled?: boolean;
     scopes?: string[];
-}
-type Response = ApiKey
+};
+type Response = ApiKey;
 ```
 
 <h4 id="regenerate-api-key">Regenerate an API key</h4>
@@ -869,8 +873,8 @@ Regenerates the raw key of an API key. The previous key is invalidated immediate
 `POST /api-keys/{id}`
 
 ```ts
-type Request = {}
-type Response = ApiKey
+type Request = {};
+type Response = ApiKey;
 ```
 
 <h4 id="delete-api-key">Delete an API key</h4>
@@ -880,8 +884,8 @@ Requests made with the deleted key will be rejected immediately.
 `DELETE /api-keys/{id}`
 
 ```ts
-type Request = {}
-type Response = {}
+type Request = {};
+type Response = {};
 ```
 
 <h3 id="media">Media</h3>
@@ -903,9 +907,9 @@ type Request = {
     // max size: 10MB
     // supported formats: jpg, jpeg, png, gif, webp
     file: File;
-    folder: 'issue_images' | 'newsletter_images';
-}
-type Response = Media
+    folder: "issue_images" | "newsletter_images";
+};
+type Response = Media;
 ```
 
 <h3 id="export">Export</h3>
@@ -924,8 +928,8 @@ Objects:
 `GET /export`
 
 ```ts
-type Request = {}
-type Response = SubscriberExport[]
+type Request = {};
+type Response = SubscriberExport[];
 ```
 
 <h4 id="create-export">Create a subscriber export</h4>
@@ -933,8 +937,8 @@ type Response = SubscriberExport[]
 `POST /export`
 
 ```ts
-type Request = {}
-type Response = SubscriberExport
+type Request = {};
+type Response = SubscriberExport;
 ```
 
 <!-- ############################### OBJECTS ################################## -->
@@ -980,7 +984,7 @@ interface Newsletter {
     form_button_text: string | null;
     form_success_message: string | null;
 
-    form_width: number | null;  // null = 100%
+    form_width: number | null; // null = 100%
     form_custom_css: string | null;
 
     form_color_light_text: string | null; // null = inherit
@@ -1003,7 +1007,7 @@ interface Newsletter {
     form_dark_input_border: string | null;
     form_dark_border_radius: number | null;
 
-    form_default_color_palette: 'light' | 'dark' | 'os';
+    form_default_color_palette: "light" | "dark" | "os";
     form_input_border_radius: number;
 }
 ```
@@ -1018,7 +1022,7 @@ interface Issue {
     subject: string | null;
     content: string | null;
     sending_profile_id: number;
-    status: 'draft' | 'scheduled' | 'sending' | 'sent';
+    status: "draft" | "scheduled" | "sending" | "sent";
     lists: number[];
 
     scheduled_at: number | null; // unix timestamp
@@ -1051,7 +1055,7 @@ interface Send {
     created_at: number; // unix timestamp
     subscriber: Subscriber | null;
     email: string;
-    status: 'pending' | 'sent' | 'failed';
+    status: "pending" | "sent" | "failed";
 
     sent_at: number | null; // unix timestamp
     failed_at: number | null; // unix timestamp
@@ -1081,8 +1085,8 @@ interface List {
 interface Subscriber {
     id: number;
     email: string;
-    source: 'console' | 'form' | 'import';
-    status: 'subscribed' | 'pending';
+    source: "console" | "form" | "import";
+    status: "subscribed" | "pending";
     list_ids: number[];
     lists: string[]; // list names
     subscribe_ip: string | null;
@@ -1099,7 +1103,7 @@ interface SubscriberMetadataDefinition {
     created_at: number; // unix timestamp
     key: string;
     name: string;
-    type: 'text'; // only 'text' is currently supported
+    type: "text"; // only 'text' is currently supported
 }
 ```
 
@@ -1144,7 +1148,7 @@ interface UserMiniObject {
 ```ts
 interface User {
     id: number;
-    role: 'owner' | 'admin';
+    role: "owner" | "admin";
     created_at: number; // unix timestamp
     user: UserMiniObject;
 }
@@ -1156,7 +1160,7 @@ interface User {
 interface Media {
     id: number;
     created_at: number; // unix timestamp
-    folder: 'issue_images' | 'newsletter_images' | 'import' | 'export';
+    folder: "issue_images" | "newsletter_images" | "import" | "export";
     url: string;
     size: number; // in bytes
     extension: string;
@@ -1169,8 +1173,8 @@ interface Media {
 interface SubscriberExport {
     id: number;
     created_at: number; // unix timestamp
-    status: 'pending' | 'completed' | 'failed';
+    status: "pending" | "completed" | "failed";
     error_message: string | null;
-    url: string | null;
+    url: string | null; // signed download URL (expires in 1 hour)
 }
 ```

@@ -4,9 +4,11 @@ namespace App\Tests\Api\Console\Subscriber;
 
 use App\Api\Console\Controller\ExportsController;
 use App\Entity\SubscriberExport;
+use App\Entity\Type\MediaFolder;
 use App\Entity\Type\SubscriberExportStatus;
 use App\Service\Subscriber\SubscriberService;
 use App\Tests\Case\WebTestCase;
+use App\Tests\Factory\MediaFactory;
 use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\SubscriberExportFactory;
 use App\Tests\Factory\SubscriberFactory;
@@ -75,5 +77,32 @@ class ExportSubscribersTest extends WebTestCase
         $this->assertSame($subscriberExport->getId(), $json[0]['id']);
         $this->assertSame(SubscriberExportStatus::PENDING->value, $json[0]['status']);
         $this->assertNull($json[0]['url']);
+    }
+
+    public function test_list_exports_returns_signed_url(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $media = MediaFactory::createOne([
+            'newsletter' => $newsletter,
+            'folder' => MediaFolder::EXPORT,
+            'is_private' => true,
+            'extension' => 'csv',
+        ]);
+        SubscriberExportFactory::createOne([
+            'newsletter' => $newsletter,
+            'status' => SubscriberExportStatus::COMPLETED,
+            'media' => $media,
+        ]);
+
+        $this->consoleApi($newsletter, 'GET', '/export');
+        $this->assertResponseStatusCodeSame(200);
+
+        /** @var array<int, array<string, mixed>> $json */
+        $json = $this->getJson();
+        $url = $json[0]['url'];
+        $this->assertIsString($url);
+        $this->assertStringContainsString('/api/public/media/' . $media->getUuid() . '.csv?', $url);
+        $this->assertMatchesRegularExpression('/[?&]expires=\d+/', $url);
+        $this->assertMatchesRegularExpression('/[?&]signature=[a-f0-9]{64}/', $url);
     }
 }

@@ -10,6 +10,7 @@ use Hyvor\Internal\Component\InstanceUrlResolver;
 use Hyvor\Internal\InternalConfig;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemException;
+use Symfony\Component\Clock\ClockAwareTrait;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Uid\Uuid;
@@ -17,13 +18,16 @@ use Symfony\Component\Uid\Uuid;
 class MediaService
 {
 
+    use ClockAwareTrait;
+
+    public const int SIGNED_URL_TTL = 3600;
+
     public function __construct(
         private Filesystem $filesystem,
         private EntityManagerInterface $em,
         private InternalConfig $internalConfig,
-        private InstanceUrlResolver $instanceUrlResolver
-    ) {
-    }
+        private InstanceUrlResolver $instanceUrlResolver,
+    ) {}
 
     /**
      * @throws MediaUploadException
@@ -118,6 +122,43 @@ class MediaService
         );
     }
 
+    /**
+     * A short-lived URL to the media, used to give access to private media.
+     */
+    public function getSignedUrl(Media $media, int $ttl = self::SIGNED_URL_TTL): string
+    {
+        $expires = $this->now()->getTimestamp() + $ttl;
+
+        return $this->getPublicUrl($media) . '?' . http_build_query([
+            'expires' => $expires,
+            'signature' => $this->computeSignature($media, $expires),
+        ]);
+    }
+
+    public function isSignatureValid(Media $media, mixed $expires, mixed $signature): bool
+    {
+        if (!is_string($expires) || !ctype_digit($expires) || !is_string($signature)) {
+            return false;
+        }
+
+        $expires = (int)$expires;
+
+        if ($expires < $this->now()->getTimestamp()) {
+            return false;
+        }
+
+        return hash_equals($this->computeSignature($media, $expires), $signature);
+    }
+
+    private function computeSignature(Media $media, int $expires): string
+    {
+        return hash_hmac(
+            'sha256',
+            sprintf('media:%s.%s:%d', $media->getUuid(), $media->getExtension(), $expires),
+            $this->internalConfig->getAppSecret()
+        );
+    }
+
     public function getMediaByUuid(string $uuid): ?Media
     {
         return $this->em
@@ -152,5 +193,4 @@ class MediaService
 
         return $mimeTypes[0];
     }
-
 }
