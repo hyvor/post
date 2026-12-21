@@ -10,6 +10,7 @@ use Hyvor\Internal\CloudApi\Scope\PostScope;
 use App\Entity\ApiKey;
 use App\Entity\Newsletter;
 use App\Tests\Case\WebTestCase;
+use App\Tests\Factory\ApiKeyFactory;
 use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\UserFactory;
 use Hyvor\Internal\Auth\AuthFake;
@@ -90,6 +91,33 @@ class AuthorizationTest extends WebTestCase
         );
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame("API key is invalid or does not exist.", $this->getJson()["message"]);
+    }
+
+    public function test_disabled_api_key_is_denied(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $apiKey = bin2hex(random_bytes(16));
+        $apiKeyModel = ApiKeyFactory::createOne([
+            'newsletter' => $newsletter,
+            'key_hashed' => hash('sha256', $apiKey),
+            'scopes' => [PostScope::ISSUES_READ->value],
+            'is_enabled' => false,
+        ]);
+
+        $this->client->request(
+            "GET",
+            "/api/console/issues",
+            server: [
+                "HTTP_AUTHORIZATION" => "Bearer " . $apiKey,
+            ],
+        );
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame("API key is invalid or does not exist.", $this->getJson()["message"]);
+
+        $this->em->clear();
+        $apiKeyModel = $this->em->getRepository(ApiKey::class)->find($apiKeyModel->getId());
+        $this->assertInstanceOf(ApiKey::class, $apiKeyModel);
+        $this->assertNull($apiKeyModel->getLastAccessedAt());
     }
 
     public function test_invalid_session(): void
