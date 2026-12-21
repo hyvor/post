@@ -255,7 +255,7 @@ class IssuesController extends AbstractController
     )]
     public function send(
         Issue $issue,
-        MessageBusInterface $bus,
+        MessageBusInterface $bus, // fixme: add the bus in the constructor instead
         #[MapRequestPayload] ?SendIssueInput $input = null,
     ): JsonResponse {
         $scheduleAt = $this->parseScheduleAt($input?->schedule_at);
