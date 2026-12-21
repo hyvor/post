@@ -1,14 +1,8 @@
 <script lang="ts">
-	import {
-		Loader,
-		Validation
-	} from '@hyvor/design/components';
+	import { Loader, Validation } from '@hyvor/design/components';
 	import { fade } from 'svelte/transition';
 	import { previewIssue } from '../../../../../lib/actions/issueActions';
-	import {
-		draftIssueEditingStore,
-		draftPreviewKey,
-	} from './draftStore';
+	import { draftIssueEditingStore, draftPreviewKey } from './draftStore';
 	import { onMount } from 'svelte';
 
 	let html = $state('');

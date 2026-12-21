@@ -84,6 +84,7 @@ class NewsletterListService
                     'newsletter' => $newsletter,
                     'deleted_at' => null,
                 ],
+                ['id' => 'ASC'],
             );
     }
 
