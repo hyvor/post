@@ -36,7 +36,7 @@ final class DomainFactory extends PersistentObjectFactory
             'relay_status' => RelayDomainStatus::PENDING,
             'dkim_host' => self::faker()->domainName(),
             'dkim_txt_value' => self::faker()->text(),
-            'domain' => self::faker()->domainName(),
+            'domain' => self::faker()->unique()->domainName(),
             'user_id' => self::faker()->randomNumber(),
             'organization_id' => self::faker()->randomNumber(),
             'relay_id' => self::faker()->randomNumber(),
