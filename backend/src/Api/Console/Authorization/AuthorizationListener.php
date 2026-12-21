@@ -61,7 +61,7 @@ class AuthorizationListener extends ConsoleApiAuthorizationListenerAbstract
     {
         $apiKeyModel = $this->apiKeyService->getByRawKey($apiKey);
 
-        if ($apiKeyModel === null) {
+        if ($apiKeyModel === null || !$apiKeyModel->getIsEnabled()) {
             return null;
         }
 

@@ -40,7 +40,7 @@ services:
     labels:
       - 'traefik.enable=true'
       # backend
-      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.rule=Host(`${COMPONENT_HOST:-post.hyvor.localhost}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.rule=Host(`${COMPONENT_HOST:-post.hyvor.localhost}`) && (PathPrefix(`/api`) || PathPrefix(`/bundles`))"
       - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.entrypoints=https"
       - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.tls=true"
       - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-post}-backend.service=hyvor-${COMPONENT_INSTANCE:-post}-backend"

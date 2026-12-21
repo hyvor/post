@@ -5,10 +5,17 @@
 :80 {
 
     root /app/backend/public
-    
-    php_server {
-        file_server off
-        try_files index.php
+
+    # bundle assets e.g. messenger monitor UI
+    handle /bundles/* {
+        file_server
+    }
+
+    handle {
+        php_server {
+            file_server off
+            try_files index.php
+        }
     }
 
 	log {
