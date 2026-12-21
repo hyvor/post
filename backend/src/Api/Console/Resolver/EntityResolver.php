@@ -3,7 +3,6 @@
 namespace App\Api\Console\Resolver;
 
 use App\Entity\ApiKey;
-use App\Entity\Approval;
 use App\Entity\Domain;
 use App\Entity\Issue;
 use App\Entity\NewsletterList;
@@ -30,7 +29,6 @@ class EntityResolver implements ValueResolverInterface
         'issues' => Issue::class,
         'sending-profiles' => SendingProfile::class,
         'imports' => SubscriberImport::class,
-//        'approvals' => Approval::class,
         'api-keys' => ApiKey::class,
     ];
 
