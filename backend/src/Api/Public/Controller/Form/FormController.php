@@ -140,22 +140,24 @@ class FormController extends AbstractController
     #[Route('/form/render', methods: 'GET')]
     public function renderForm(Request $request): Response
     {
-        $id = $request->query->get('id');
-        $instance = $request->query->get('instance', $this->appConfig->getUrlApp());
+        $id = $request->query->getInt('id');
 
-        $newsletter = $this->newsletterService->getNewsletterById(intval($id));
+        $newsletter = $this->newsletterService->getNewsletterById($id);
 
         if (!$newsletter) {
             throw new UnprocessableEntityHttpException('Newsletter not found');
         }
 
+        $escape = fn(string $value) => htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $subdomain = $escape($newsletter->getSubdomain());
+        $instance = $escape($this->appConfig->getUrlApp());
+
         $response = <<<HTML
-            <hyvor-post-form newsletter={$newsletter->getSubdomain()}
-            instance={$instance}></hyvor-post-form>
+            <hyvor-post-form newsletter="{$subdomain}" instance="{$instance}"></hyvor-post-form>
             <script type="module" src="{$instance}/form/form.js"></script>
             HTML;
 
-        return new Response($response);
+        return new Response($response, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
     private function resolveNewsletter(?int $id, ?string $subdomain): ?Newsletter

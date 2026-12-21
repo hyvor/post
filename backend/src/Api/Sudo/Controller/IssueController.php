@@ -26,9 +26,7 @@ class IssueController extends AbstractController
         private SendService $sendService,
         private HtmlTemplateRenderer $htmlTemplateRenderer,
         private SudoObjectFactory $sudoObjectFactory,
-    )
-    {
-    }
+    ) {}
 
     #[Route('/issues', methods: ['GET'])]
     public function getIssues(Request $request): JsonResponse
@@ -64,12 +62,22 @@ class IssueController extends AbstractController
         );
     }
 
+    /**
+     * This renders customer HTML, which can be reflected XSS
+     * CSP sandbox gives the document an opaque origin and blocks scripts, even if this URL is opened directly.
+     */
+    private const array PREVIEW_HEADERS = [
+        'Content-Type' => 'text/html; charset=UTF-8',
+        'Content-Security-Policy' => 'sandbox allow-popups allow-popups-to-escape-sandbox',
+        'X-Content-Type-Options' => 'nosniff',
+    ];
+
     #[Route('/issues/{id}/preview', methods: ['GET'])]
     public function previewIssue(Issue $issue): Response
     {
         $stored = $issue->getHtml();
         if ($stored !== null && $stored !== '') {
-            return new Response($stored, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+            return new Response($stored, 200, self::PREVIEW_HEADERS);
         }
 
         try {
@@ -80,7 +88,7 @@ class IssueController extends AbstractController
                 . "<h3>Could not render preview</h3><pre>{$message}</pre></body></html>";
         }
 
-        return new Response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        return new Response($html, 200, self::PREVIEW_HEADERS);
     }
 
     #[Route('/issues/{id}/sends', methods: ['GET'])]

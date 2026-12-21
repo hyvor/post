@@ -1,34 +1,14 @@
 <script lang="ts">
-	import {
-		Caption,
-		IconButton,
-		Tooltip,
-		Label,
-		Link,
-		SplitControl,
-		Loader,
-		Validation
-	} from '@hyvor/design/components';
+	import { Loader, Validation } from '@hyvor/design/components';
 	import { fade } from 'svelte/transition';
 	import { previewIssue } from '../../../../../lib/actions/issueActions';
-	import IconArrowClockwise from '@hyvor/icons/IconArrowClockwise';
-	import { consoleUrlWithNewsletter } from '../../../../../lib/consoleUrl';
-	import {
-		draftIssueEditingStore,
-		draftPreviewKey,
-		draftSendableSubscribersCountStore
-	} from './draftStore';
+	import { draftIssueEditingStore, draftPreviewKey } from './draftStore';
 	import { onMount } from 'svelte';
 
 	let html = $state('');
 	let iframe: HTMLIFrameElement = $state({} as HTMLIFrameElement);
 	let reloading = $state(false);
 	let error: string | null = $state(null);
-
-	function resizeIframe() {
-		if (!iframe) return;
-		iframe.style.height = iframe.contentWindow!.document.body.scrollHeight + 'px';
-	}
 
 	function refresh() {
 		reloading = true;
@@ -45,7 +25,6 @@
 			.then((res) => {
 				html = res.html;
 				error = null;
-				resizeIframe();
 			})
 			.catch((e) => {
 				error = e.message;
@@ -102,11 +81,9 @@
 		srcdoc={html}
 		title="Issue preview"
 		frameborder="0"
-		scrolling="no"
-		height={600}
+		sandbox="allow-popups allow-popups-to-escape-sandbox"
 		width="100%"
 		bind:this={iframe}
-		onload={resizeIframe}
 		class:hidden={!!error}
 	></iframe>
 
@@ -132,7 +109,8 @@
 	}
 
 	iframe {
-		min-height: 100%;
+		display: block;
+		height: 100%;
 	}
 
 	iframe.hidden {
