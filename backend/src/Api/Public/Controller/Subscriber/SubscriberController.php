@@ -4,6 +4,8 @@ namespace App\Api\Public\Controller\Subscriber;
 
 use App\Api\Public\Input\Subscriber\PreferencesInput;
 use App\Api\Public\Object\Form\FormListObject;
+use App\Entity\NewsletterList;
+use App\Entity\Send;
 use App\Entity\Type\ListRemovalReason;
 use App\Entity\Type\SubscriberStatus;
 use App\Service\Issue\Dto\UpdateSendDto;
@@ -70,27 +72,23 @@ class SubscriberController extends AbstractController
         return new JsonResponse();
     }
 
+    /**
+     * RFC 8058 one-click unsubscribe endpoint
+     */
+    #[Route('/subscriber/unsubscribe', methods: ['POST'])]
+    public function oneClickUnsubscribe(Request $request): JsonResponse
+    {
+        $send = $this->getSendFromToken($request->query->getString('token'));
+        $this->updateSubscriberLists($send, []);
+
+        return new JsonResponse();
+    }
+
     #[Route('/subscriber/preferences', methods: ['POST'])]
     public function unsubscribe(
         #[MapRequestPayload] PreferencesInput $input,
     ): JsonResponse {
-        try {
-            $sendId = $this->encryption->decrypt($input->token);
-        } catch (DecryptException) {
-            throw new BadRequestHttpException('Invalid unsubscribe token.');
-        }
-
-        if (!$sendId || !is_int($sendId)) {
-            throw new BadRequestHttpException('Invalid unsubscribe token.');
-        }
-
-        $send = $this->sendService->getSendById($sendId);
-
-        if (!$send) {
-            throw new BadRequestHttpException('Newsletter send not found.');
-        }
-
-        $subscriber = $send->getSubscriber();
+        $send = $this->getSendFromToken($input->token);
         $lists = [];
 
         if (count($input->list_ids)) {
@@ -106,10 +104,48 @@ class SubscriberController extends AbstractController
             $lists = $this->newsletterListService->getListsByIds($send->getNewsletter(), $input->list_ids);
         }
 
+        $this->updateSubscriberLists($send, $lists);
+
+        $lists = $this->newsletterListService->getListsOfNewsletter($send->getNewsletter());
+
+        return new JsonResponse([
+            'email' => $send->getSubscriber()->getEmail(),
+            'lists' => array_map(fn($list) => new FormListObject($list), $lists),
+        ]);
+    }
+
+    private function getSendFromToken(string $token): Send
+    {
+        try {
+            $sendId = $this->encryption->decrypt($token);
+        } catch (DecryptException) {
+            throw new BadRequestHttpException('Invalid unsubscribe token.');
+        }
+
+        if (!$sendId || !is_int($sendId)) {
+            throw new BadRequestHttpException('Invalid unsubscribe token.');
+        }
+
+        $send = $this->sendService->getSendById($sendId);
+
+        if (!$send) {
+            throw new BadRequestHttpException('Newsletter send not found.');
+        }
+
+        return $send;
+    }
+
+    /**
+     * Sets the subscriber's lists and records the unsubscribe on the send.
+     * An empty $lists unsubscribes the subscriber from all lists.
+     * @param NewsletterList[] $lists
+     */
+    private function updateSubscriberLists(Send $send, array $lists): void
+    {
         $updates = new UpdateSubscriberDto();
         $updates->lists = $lists;
         $this->subscriberService->updateSubscriber(
-            $subscriber,
+            $send->getSubscriber(),
             $updates,
             listRemovalReason: ListRemovalReason::UNSUBSCRIBE
         );
@@ -122,12 +158,5 @@ class SubscriberController extends AbstractController
             $sendUpdates->unsubscribeAt = $isUnsubscribed ? $this->now() : null;
             $this->sendService->updateSend($send, $sendUpdates);
         }
-
-        $lists = $this->newsletterListService->getListsOfNewsletter($send->getNewsletter());
-
-        return new JsonResponse([
-            'email' => $subscriber->getEmail(),
-            'lists' => array_map(fn($list) => new FormListObject($list), $lists),
-        ]);
     }
 }
