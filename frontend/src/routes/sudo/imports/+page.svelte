@@ -20,10 +20,10 @@
 	import { ITEMS_PER_PAGE } from '../lib/generalActions';
 	import {
 		approveSubscriptionImport,
-		getSubscriberImports
+		getSubscriberImports,
+		IMPORT_STATUS_FILTERS
 	} from '../lib/actions/subscriberImportActions';
 	import SubscriberImportModal from './SubscriberImportModal.svelte';
-	import { IMPORT_STATUS_FILTERS } from '../lib/actions/approvalActions';
 
 	let loading = $state(true);
 	let hasMore = $state(true);

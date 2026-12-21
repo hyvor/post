@@ -1,6 +1,5 @@
 <script>
 	import { Divider, NavLink } from '@hyvor/design/components';
-	import IconClipboardCheck from '@hyvor/icons/IconClipboardCheck';
 	import IconBoxArrowInDown from '@hyvor/icons/IconBoxArrowInDown';
 	import NavItem from '../console/@components/Nav/NavItem.svelte';
 	import { page } from '$app/state';
@@ -14,24 +13,6 @@
 
 <div class="nav">
 	<div class="nav-links hds-box">
-		<NavLink href="/sudo/approvals" active={page.url.pathname === '/sudo/approvals'}>
-			<NavItem>
-				{#snippet icon()}
-					<IconClipboardCheck />
-				{/snippet}
-				{#snippet text()}
-					<span>
-						Approvals
-						{#if $statsStore.reviewing_approvals > 0}
-							<Tag size="x-small" color="orange">
-								{$statsStore.reviewing_approvals}
-							</Tag>
-						{/if}
-					</span>
-				{/snippet}
-			</NavItem>
-		</NavLink>
-
 		<NavLink href="/sudo/imports" active={page.url.pathname === '/sudo/imports'}>
 			<NavItem>
 				{#snippet icon()}

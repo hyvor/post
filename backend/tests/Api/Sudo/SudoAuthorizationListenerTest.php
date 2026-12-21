@@ -50,7 +50,7 @@ class SudoAuthorizationListenerTest extends WebTestCase
         SudoUserFactory::createOne(['user_id' => 1]);
 
         $this->client->getCookieJar()->set(new Cookie('authsess', 'validSession'));
-        $this->client->request("GET", "/api/sudo/approvals");
+        $this->client->request("GET", "/api/sudo/init");
         $this->assertResponseStatusCodeSame(200);
     }
 
@@ -58,7 +58,7 @@ class SudoAuthorizationListenerTest extends WebTestCase
     {
         AuthFake::enableForSymfony($this->container, null);
         $this->client->getCookieJar()->set(new Cookie('authsess', 'validSession'));
-        $this->client->request("GET", "/api/sudo/approvals");
+        $this->client->request("GET", "/api/sudo/init");
         $this->assertResponseStatusCodeSame(403);
         $json = $this->getJson();
         $this->assertSame('auth_required', $json['message']);
@@ -70,7 +70,7 @@ class SudoAuthorizationListenerTest extends WebTestCase
     {
         AuthFake::enableForSymfony($this->container, ['id' => 9999]);
         $this->client->getCookieJar()->set(new Cookie('authsess', 'validSession'));
-        $this->client->request("GET", "/api/sudo/approvals");
+        $this->client->request("GET", "/api/sudo/init");
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame("You do not have sudo access.", $this->getJson()["message"]);
     }

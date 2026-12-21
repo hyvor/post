@@ -2,7 +2,6 @@
 
 namespace App\Api\Sudo\Controller;
 
-use App\Service\Approval\ApprovalService;
 use App\Service\Import\ImportService;
 use App\Service\Sudo\SudoPermission;
 use Hyvor\Internal\Bundle\Api\SudoPermissionRequired;
@@ -17,7 +16,6 @@ class SudoController extends AbstractController
 
     public function __construct(
         private InternalConfig  $internalConfig,
-        private ApprovalService $approvalService,
         private ImportService   $importService,
     )
     {
@@ -33,7 +31,6 @@ class SudoController extends AbstractController
                 ]
             ],
             'stats' => [
-                'reviewing_approvals' => $this->approvalService->getReviewingApprovalsCount(),
                 'pending_imports' => $this->importService->getPendingSubscriberImportsCount(),
             ]
         ]);
