@@ -11,6 +11,7 @@ use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\NewsletterListFactory;
 use App\Tests\Factory\SendingProfileFactory;
 use App\Tests\Factory\SubscriberFactory;
+use Hyvor\Internal\Util\Crypt\Encryption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
@@ -74,5 +75,60 @@ class SendConfirmationMailMessageHandlerTest extends KernelTestCase
         $subscriberDB = $subscriberRepository->find($subscriber->getId());
         $this->assertInstanceOf(Subscriber::class, $subscriberDB);
         $this->assertSame(SubscriberStatus::PENDING, $subscriberDB->getStatus());
+    }
+
+    public function test_sends_confirmation_with_list_ids_to_subscribed_subscriber(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $list1 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        $list2 = NewsletterListFactory::createOne(['newsletter' => $newsletter]);
+        $subscriber = SubscriberFactory::createOne([
+            'newsletter' => $newsletter,
+            'lists' => [$list1],
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+        SendingProfileFactory::createOne([
+            'newsletter' => $newsletter,
+            'is_default' => true,
+            'is_system' => true,
+        ]);
+
+        $token = null;
+        $this->mockRelayClient(function ($method, $url, $options) use (&$token): JsonMockResponse {
+            $body = json_decode($options['body'], true);
+            $this->assertIsArray($body);
+            $this->assertIsString($body['body_html']);
+            if (preg_match('/confirm\?token=([^"&\s]+)/', $body['body_html'], $matches)) {
+                $token = html_entity_decode($matches[1]);
+            }
+            return new JsonMockResponse();
+        });
+
+        $this->getMessageBus()->dispatch(new SendConfirmationMailMessage($subscriber->getId(), [$list2->getId()]));
+        $this->transport('async')->throwExceptions()->process();
+
+        $this->assertIsString($token);
+        $encryption = $this->getContainer()->get(Encryption::class);
+        $this->assertInstanceOf(Encryption::class, $encryption);
+        $data = $encryption->decrypt($token);
+        $this->assertIsArray($data);
+        $this->assertSame($subscriber->getId(), $data['subscriber_id']);
+        $this->assertSame([$list2->getId()], $data['list_ids']);
+    }
+
+    public function test_does_not_send_to_subscribed_subscriber_without_list_ids(): void
+    {
+        $subscriber = SubscriberFactory::createOne([
+            'status' => SubscriberStatus::SUBSCRIBED,
+        ]);
+
+        $this->mockRelayClient(function (): JsonMockResponse {
+            $this->fail('No email should be sent');
+        });
+
+        $this->getMessageBus()->dispatch(new SendConfirmationMailMessage($subscriber->getId()));
+        $this->transport('async')->throwExceptions()->process();
+
+        $this->addToAssertionCount(1);
     }
 }

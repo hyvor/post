@@ -7,10 +7,8 @@ namespace App\Api\Public\Controller\Form;
 use App\Api\Public\Input\Form\FormInitInput;
 use App\Api\Public\Input\Form\FormSubscribeInput;
 use App\Api\Public\Object\Form\FormListObject;
-use App\Api\Public\Object\Form\FormSubscriberObject;
 use App\Api\Public\Object\Form\Newsletter\FormNewsletterObject;
 use App\Entity\Newsletter;
-use App\Entity\Type\ListRemovalReason;
 use App\Entity\Type\SubscriberSource;
 use App\Entity\Type\SubscriberStatus;
 use App\Service\AppConfig;
@@ -18,7 +16,7 @@ use App\Service\Ip\IpService;
 use App\Service\NewsletterList\Exception\ListsNotFoundException;
 use App\Service\NewsletterList\NewsletterListService;
 use App\Service\Newsletter\NewsletterService;
-use App\Service\Subscriber\Dto\UpdateSubscriberDto;
+use App\Service\Subscriber\ConfirmationMail\SendConfirmationMailMessage;
 use App\Service\Subscriber\SubscriberService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockAwareTrait;
@@ -27,6 +25,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 class FormController extends AbstractController
@@ -40,6 +39,7 @@ class FormController extends AbstractController
         private SubscriberService $subscriberService,
         private AppConfig $appConfig,
         private IpService $ipService,
+        private MessageBusInterface $bus,
     ) {}
 
     #[Route('/form/init', methods: 'POST')]
@@ -104,26 +104,21 @@ class FormController extends AbstractController
         $subscriber = $this->subscriberService->getSubscriberByEmail($newsletter, $email);
 
         if ($subscriber) {
-            $update = new UpdateSubscriberDto();
+            // add lists with confirmation
+            // don't remove any
+            $currentListIds = $subscriber->getLists()->map(fn($list) => $list->getId())->toArray();
+            $listIdsToAdd = array_values(array_diff(
+                array_map(fn($list) => $list->getId(), $lists),
+                $currentListIds,
+            ));
 
-            // merge lists
-            $subscriberLists = $subscriber->getLists()->toArray();
-            foreach ($lists as $listToAdd) {
-                if (!array_find($subscriberLists, fn($l) => $l->getId() === $listToAdd->getId())) {
-                    $subscriberLists[] = $listToAdd;
-                }
+            $isPending = $subscriber->getStatus() === SubscriberStatus::PENDING;
+
+            if ($isPending || count($listIdsToAdd) > 0) {
+                $this->bus->dispatch(new SendConfirmationMailMessage($subscriber->getId(), $listIdsToAdd));
             }
-            $update->lists = $subscriberLists;
-
-            $this->subscriberService->updateSubscriber(
-                $subscriber,
-                $update,
-                // generally, this should not be used since we do not remove lists
-                // but sending just in case to prevent removals being marked as unsubscribes
-                ListRemovalReason::OTHER,
-            );
         } else {
-            $subscriber = $this->subscriberService->createSubscriber(
+            $this->subscriberService->createSubscriber(
                 $newsletter,
                 $email,
                 $lists,
@@ -134,7 +129,7 @@ class FormController extends AbstractController
             );
         }
 
-        return new JsonResponse(new FormSubscriberObject($subscriber));
+        return new JsonResponse();
     }
 
     #[Route('/form/render', methods: 'GET')]

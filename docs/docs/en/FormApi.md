@@ -29,22 +29,18 @@ interface Request {
 
 `newsletter_subdomain` is your newsletter's subdomain. You can find it at **Console &rarr; Settings &rarr; Newsletter &rarr; Newsletter Subdomain**.
 
-`lists` is an array of list names. You can find them at **Console &rarr; Home**. If a list does not exist, the request fails with a `422` error. Existing subscribers are never removed from their lists. The given lists are added to the ones they already have.
+`lists` is an array of list names. You can find them at **Console &rarr; Home**. If a list does not exist, the request fails with a `422` error.
 
 **Response**
 
-```ts
-interface Response {
-    id: number;
-    email: string;
-    list_ids: number[];
-    status: "pending" | "subscribed";
-    subscribed_at: number | null; // UNIX timestamp, null until confirmed
-}
+A successful request always returns an empty JSON object, whether the email is new or already subscribed:
+
+```json
+{}
 ```
 
 - **New email**: a `pending` subscriber is created and a confirmation email is sent.
-- **Existing email**: the given lists are added to the subscriber. Nothing else changes.
+- **Existing email**: nothing changes right away. A confirmation email is sent, and the given lists are added to the subscriber only after they click the link. Existing subscribers are not removed from their lists. If they are already subscribed to all the given lists, no email is sent.
 
 <Callout type="info">
 	Always show a message like "Check your inbox to confirm your subscription" after a successful

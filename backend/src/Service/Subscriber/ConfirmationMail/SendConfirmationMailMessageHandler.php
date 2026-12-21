@@ -49,8 +49,9 @@ class SendConfirmationMailMessageHandler
 
         $newsletter = $subscriber->getNewsletter();
 
-        if ($subscriber->getStatus() !== SubscriberStatus::PENDING) {
-            // If the subscriber is not pending, we do not send a confirmation email.
+        $listIds = $message->getListIds();
+
+        if ($subscriber->getStatus() !== SubscriberStatus::PENDING && count($listIds) === 0) {
             return;
         }
 
@@ -58,6 +59,10 @@ class SendConfirmationMailMessageHandler
             'subscriber_id' => $subscriber->getId(),
             'expires_at' => $this->now()->add(new \DateInterval('P1D'))->format('Y-m-d H:i:s'),
         ];
+
+        if (count($listIds) > 0) {
+            $data['list_ids'] = $listIds;
+        }
 
         $token = $this->encryption->encrypt($data);
         $strings = $this->stringsFactory->create();

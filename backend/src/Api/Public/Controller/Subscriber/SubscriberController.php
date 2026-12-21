@@ -60,10 +60,36 @@ class SubscriberController extends AbstractController
             );
         }
 
+        // lists requested through the public form by an existing subscriber
+        $listIds = $data['list_ids'] ?? [];
+        if (!is_array($listIds) || !array_is_list($listIds) || array_any($listIds, fn($id) => !is_int($id))) {
+            throw new BadRequestHttpException('Invalid confirmation token.');
+        }
+        /** @var int[] $listIds */
+
         $updates = new UpdateSubscriberDto();
-        $updates->status = SubscriberStatus::SUBSCRIBED;
-        $updates->subscribedAt = $this->now();
         $updates->optInAt = $this->now();
+
+        if ($subscriber->getStatus() !== SubscriberStatus::SUBSCRIBED) {
+            $updates->status = SubscriberStatus::SUBSCRIBED;
+            $updates->subscribedAt = $this->now();
+        }
+
+        if (count($listIds) > 0) {
+            $subscriberLists = $subscriber->getLists()->toArray();
+            $newsletterLists = $this->newsletterListService->getListsOfNewsletter($subscriber->getNewsletter());
+
+            foreach ($newsletterLists as $list) {
+                if (!in_array($list->getId(), $listIds, true)) {
+                    continue;
+                }
+                if (!array_find($subscriberLists, fn($l) => $l->getId() === $list->getId())) {
+                    $subscriberLists[] = $list;
+                }
+            }
+
+            $updates->lists = $subscriberLists;
+        }
 
         $this->subscriberService->updateSubscriber($subscriber, $updates);
 
