@@ -154,6 +154,7 @@
 				<iframe
 					class="html-preview"
 					src={`/api/sudo/issues/${issue.id}/preview`}
+					sandbox="allow-popups allow-popups-to-escape-sandbox"
 					title="Email HTML preview"
 				></iframe>
 			{:else if tab === 'sends'}

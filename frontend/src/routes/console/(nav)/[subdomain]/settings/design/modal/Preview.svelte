@@ -22,7 +22,7 @@
 
 <iframe
 	bind:this={iframeEl}
-	sandbox="allow-same-origin allow-scripts"
+	sandbox="allow-popups allow-popups-to-escape-sandbox"
 	title="Preview"
 	class:loaded={!loading}
 ></iframe>

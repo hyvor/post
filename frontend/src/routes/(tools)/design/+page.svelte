@@ -113,7 +113,12 @@
 			</IconButton>
 		</div>
 		<div class="column-content user-interface-wrap hds-box">
-			{@html previewHtml}
+			<iframe
+				srcdoc={previewHtml}
+				title="Template preview"
+				sandbox="allow-popups allow-popups-to-escape-sandbox"
+				class="preview-frame"
+			></iframe>
 		</div>
 	</div>
 </div>
@@ -156,6 +161,14 @@
 
 	.demo-view .user-interface-wrap {
 		overflow: auto;
+	}
+
+	.demo-view .preview-frame {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: none;
+		background: white;
 	}
 
 	.demo-view :global(.CodeMirror) {

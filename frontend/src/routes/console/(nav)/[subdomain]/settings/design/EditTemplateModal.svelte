@@ -170,7 +170,12 @@
 						<Button on:click={restoreDefaultTemplate}>Restore default</Button>
 					</div>
 					<div class="column-content user-interface-wrap hds-box">
-						{@html previewHtml}
+						<iframe
+							srcdoc={previewHtml}
+							title="Template preview"
+							sandbox="allow-popups allow-popups-to-escape-sandbox"
+							class="preview-frame"
+						></iframe>
 					</div>
 				</div>
 			</div>
@@ -230,5 +235,13 @@
 		flex: 1;
 		overflow: auto;
 		background-color: var(--hds-color-background);
+	}
+
+	.preview-frame {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: none;
+		background: white;
 	}
 </style>
