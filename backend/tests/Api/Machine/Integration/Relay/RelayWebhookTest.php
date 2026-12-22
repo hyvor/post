@@ -9,10 +9,13 @@ use App\Service\Subscriber\Message\UnsubscribeByEmailMessage;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\DomainFactory;
 use App\Tests\Factory\SendFactory;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Response;
 
 class RelayWebhookTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
+
     private const WEBHOOK_SECRET = 'test-relay-webhook-secret';
 
     /**
@@ -112,6 +115,9 @@ class RelayWebhookTest extends WebTestCase
 
     public function test_send_recipient_suppressed(): void
     {
+        $now = new \DateTimeImmutable('2025-09-20 10:00:00');
+        static::mockTime($now);
+
         $send = SendFactory::createOne([
             'status' => SendStatus::PENDING,
             'failed_at' => null
@@ -125,8 +131,12 @@ class RelayWebhookTest extends WebTestCase
                         "X-Newsletter-Send-ID" => $send->getId()
                     ]
                 ],
-                "attempt" => [
-                    "created_at" => 1758221942
+                "suppression" => [
+                    "id" => 4,
+                    "created_at" => 1758220942,
+                    "email" => "suppressed@example.com",
+                    "reason" => "bounce",
+                    "description" => null
                 ]
             ]
         ];
@@ -135,7 +145,7 @@ class RelayWebhookTest extends WebTestCase
         $this->assertSame(200, $response->getStatusCode());
 
         $this->assertSame(SendStatus::FAILED, $send->getStatus());
-        $this->assertNotNull($send->getFailedAt());
+        $this->assertSame($now->getTimestamp(), $send->getFailedAt()?->getTimestamp());
     }
 
     public function test_send_recipient_bounced(): void
@@ -166,8 +176,43 @@ class RelayWebhookTest extends WebTestCase
         $this->assertNotNull($send->getBouncedAt());
     }
 
+    public function test_send_recipient_bounced_asynchronously(): void
+    {
+        $now = new \DateTimeImmutable('2025-09-20 10:00:00');
+        static::mockTime($now);
+
+        $send = SendFactory::createOne([
+            'status' => SendStatus::PENDING,
+            'bounced_at' => null
+        ]);
+
+        $data = [
+            "event" => "send.recipient.bounced",
+            "payload" => [
+                "send" => [
+                    "headers" => [
+                        "X-Newsletter-Send-ID" => $send->getId()
+                    ]
+                ],
+                "bounce" => [
+                    "text" => "Mailbox does not exist",
+                    "status" => "5.1.1"
+                ]
+            ]
+        ];
+
+        $response = $this->callWebhook($data);
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->assertSame(SendStatus::FAILED, $send->getStatus());
+        $this->assertSame($now->getTimestamp(), $send->getBouncedAt()?->getTimestamp());
+    }
+
     public function test_send_recipient_complained(): void
     {
+        $now = new \DateTimeImmutable('2025-09-20 10:00:00');
+        static::mockTime($now);
+
         $send = SendFactory::createOne([
             'status' => SendStatus::SENT,
             'complained_at' => null
@@ -181,8 +226,9 @@ class RelayWebhookTest extends WebTestCase
                         "X-Newsletter-Send-ID" => $send->getId()
                     ]
                 ],
-                "attempt" => [
-                    "created_at" => 1758221942
+                "complaint" => [
+                    "text" => "Complaint received",
+                    "feedback_type" => "abuse"
                 ]
             ]
         ];
@@ -190,7 +236,7 @@ class RelayWebhookTest extends WebTestCase
         $response = $this->callWebhook($data);
         $this->assertSame(200, $response->getStatusCode());
 
-        $this->assertNotNull($send->getComplainedAt());
+        $this->assertSame($now->getTimestamp(), $send->getComplainedAt()?->getTimestamp());
     }
 
     public function test_domain_status_changed_active(): void
