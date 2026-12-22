@@ -11,6 +11,7 @@ use App\Service\Issue\Dto\UpdateSendDto;
 use App\Service\Issue\SendService;
 use App\Service\Subscriber\Message\UnsubscribeByEmailMessage;
 use App\Service\Subscriber\SubscriberService;
+use Symfony\Component\Clock\ClockAwareTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,7 +23,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * @phpstan-type SendRecipientWebhookPayload array{
  *     'send': array{'headers': array<string, string>},
- *     'attempt': array{'created_at': string}
+ *     'attempt'?: array{'created_at': int}
  * }
  *
  * @phpstan-type DomainStatusChangedPayload array{
@@ -40,6 +41,8 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class RelayWebhookController extends AbstractController
 {
+    use ClockAwareTrait;
+
     public function __construct(
         private AppConfig         $appConfig,
         private DomainService     $domainService,
@@ -100,7 +103,6 @@ class RelayWebhookController extends AbstractController
     private function handleSendRecipientWebhooks(array $payload, string $event): void
     {
         $send = $payload['send'];
-        $attempt = $payload['attempt'];
 
         if (empty($send['headers']['X-Newsletter-Send-ID'])) {
             return;
@@ -114,25 +116,28 @@ class RelayWebhookController extends AbstractController
         }
 
         $updates = new UpdateSendDto();
-        $attemptedTime = \DateTimeImmutable::createFromTimestamp((int)$attempt['created_at']);
+
+        $eventTime = isset($payload['attempt'])
+            ? \DateTimeImmutable::createFromTimestamp($payload['attempt']['created_at'])
+            : $this->now();
 
         if ($event === 'send.recipient.accepted') {
-            $updates->deliveredAt = $attemptedTime;
+            $updates->deliveredAt = $eventTime;
             $updates->status = SendStatus::SENT;
         }
         if (
             $event === 'send.recipient.failed'
             || $event === 'send.recipient.suppressed'
         ) {
-            $updates->failedAt = $attemptedTime;
+            $updates->failedAt = $eventTime;
             $updates->status = SendStatus::FAILED;
         }
         if ($event === 'send.recipient.bounced') {
-            $updates->bouncedAt = $attemptedTime;
+            $updates->bouncedAt = $eventTime;
             $updates->status = SendStatus::FAILED;
         }
         if ($event === 'send.recipient.complained') {
-            $updates->complainedAt = $attemptedTime;
+            $updates->complainedAt = $eventTime;
         }
 
         $this->sendService->updateSend($send, $updates);
