@@ -23,7 +23,10 @@ class TemplateVariableService
     ) {
     }
 
-    public function variablesFromNewsletter(Newsletter $newsletter): TemplateVariables
+    /**
+     * @param SendingProfile|null $sendingProfile use this (can be unsaved) instead of the default sending profile
+     */
+    public function variablesFromNewsletter(Newsletter $newsletter, ?SendingProfile $sendingProfile = null): TemplateVariables
     {
         $meta = $newsletter->getMeta();
 
@@ -66,15 +69,18 @@ class TemplateVariableService
 
         return $this->setVariablesFromSendingProfile(
             $variables,
-            $this->sendingProfileService->getCurrentDefaultSendingProfileOfNewsletter($newsletter)
+            $sendingProfile ?? $this->sendingProfileService->getCurrentDefaultSendingProfileOfNewsletter($newsletter)
         );
     }
 
-    public function variablesFromIssue(Issue $issue): TemplateVariables
+    /**
+     * @param SendingProfile|null $sendingProfile use this (can be unsaved) instead of the issue's sending profile
+     */
+    public function variablesFromIssue(Issue $issue, ?SendingProfile $sendingProfile = null): TemplateVariables
     {
         $variables = $this->variablesFromNewsletter($issue->getNewsletter());
 
-        $issueSendingProfile = $issue->getSendingProfile();
+        $issueSendingProfile = $sendingProfile ?? $this->sendingProfileService->getSendingProfileOfIssue($issue);
         $variables = $this->setVariablesFromSendingProfile($variables, $issueSendingProfile);
 
         $variables->subject = (string)$issue->getSubject();

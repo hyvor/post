@@ -2,7 +2,9 @@
 
 namespace App\Service\Template;
 
+use App\Entity\Newsletter;
 use App\Entity\Send;
+use App\Entity\SendingProfile;
 use App\Service\Content\ContentService;
 use App\Entity\Issue;
 use App\Service\Newsletter\NewsletterService;

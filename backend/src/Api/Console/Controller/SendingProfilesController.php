@@ -28,11 +28,12 @@ class SendingProfilesController extends AbstractController
         private DomainService $domainService,
     ) {}
 
-    private function getDomainFromEmail(string $email): Domain
+    private function getDomainFromEmail(string $email, Newsletter $newsletter): Domain
     {
-        $domainName = explode("@", $email)[1];
+        $domainName = strtolower(explode("@", $email)[1] ?? '');
         $domain = $this->domainService->getDomainByDomainName($domainName);
-        if (!$domain) {
+
+        if (!$domain || $domain->getOrganizationId() !== $newsletter->getOrganizationId()) {
             throw new BadRequestHttpException("Domain not found");
         }
         if (!$domain->isVerifiedInRelay()) {
@@ -79,7 +80,14 @@ class SendingProfilesController extends AbstractController
         #[MapRequestPayload] CreateSendingProfileInput $input,
         Newsletter $newsletter,
     ): JsonResponse {
-        $domain = $this->getDomainFromEmail($input->from_email);
+
+        if ($this->sendingProfileService->getSendingProfilesCount($newsletter) >= SendingProfileService::MAX_SENDING_PROFILES) {
+            throw new BadRequestHttpException(
+                'You can have at most ' . SendingProfileService::MAX_SENDING_PROFILES . ' sending profiles.'
+            );
+        }
+
+        $domain = $this->getDomainFromEmail($input->from_email, $newsletter);
         $sendingProfile = $this->sendingProfileService->createSendingProfile(
             $newsletter,
             $domain,
@@ -111,8 +119,7 @@ class SendingProfilesController extends AbstractController
     ): JsonResponse {
         $updates = new UpdateSendingProfileDto();
         if ($input->has('from_email')) {
-            $domain = $this->getDomainFromEmail($input->from_email);
-            $updates->customDomain = $domain;
+            $updates->customDomain = $this->getDomainFromEmail($input->from_email, $sendingProfile->getNewsletter());
             $updates->fromEmail = $input->from_email;
         }
 

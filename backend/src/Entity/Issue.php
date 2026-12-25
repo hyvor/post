@@ -6,6 +6,16 @@ use App\Entity\Type\IssueStatus;
 use App\Repository\IssueRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * @phpstan-type SendingProfileSnapshot array{
+ *     from_email: string,
+ *     from_name: ?string,
+ *     reply_to_email: ?string,
+ *     brand_name: ?string,
+ *     brand_logo: ?string,
+ *     brand_url: ?string,
+ * }
+ */
 #[ORM\Entity(repositoryClass: IssueRepository::class)]
 #[ORM\Table(name: 'issues')]
 class Issue
@@ -31,8 +41,21 @@ class Issue
     #[ORM\Column(length: 255)]
     private ?string $subject = null;
 
+    /**
+     * Null only when the profile was deleted after the issue was sent.
+     * Drafts are moved to the default profile when their profile is deleted.
+     */
     #[ORM\ManyToOne(targetEntity: SendingProfile::class, cascade: ['persist'])]
-    private SendingProfile $sending_profile;
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?SendingProfile $sending_profile = null;
+
+    /**
+     * Snapshot of the sending profile, saved when the issue is sent.
+     * Use SendingProfileService::getSendingProfileOfIssue() to read it.
+     * @var SendingProfileSnapshot|null
+     */
+    #[ORM\Column(type: 'json')]
+    private ?array $sending_profile_snapshot = null;
 
     #[ORM\Column(length: 255)]
     private ?string $content = null;
@@ -142,12 +165,12 @@ class Issue
         return $this;
     }
 
-    public function getSendingProfile(): SendingProfile
+    public function getSendingProfile(): ?SendingProfile
     {
         return $this->sending_profile;
     }
 
-    public function setSendingProfile(SendingProfile $sending_profile): static
+    public function setSendingProfile(?SendingProfile $sending_profile): static
     {
         $this->sending_profile = $sending_profile;
 
@@ -288,6 +311,24 @@ class Issue
     public function setTestEmailsSent(int $test_emails_sent): static
     {
         $this->test_emails_sent = $test_emails_sent;
+
+        return $this;
+    }
+
+    /**
+     * @return SendingProfileSnapshot|null
+     */
+    public function getSendingProfileSnapshot(): ?array
+    {
+        return $this->sending_profile_snapshot;
+    }
+
+    /**
+     * @param SendingProfileSnapshot|null $sending_profile_snapshot
+     */
+    public function setSendingProfileSnapshot(?array $sending_profile_snapshot): static
+    {
+        $this->sending_profile_snapshot = $sending_profile_snapshot;
 
         return $this;
     }

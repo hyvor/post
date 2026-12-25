@@ -9,6 +9,9 @@ use App\Service\SendingProfile\SendingProfileService;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\NewsletterFactory;
 use App\Tests\Factory\SendingProfileFactory;
+use App\Entity\Issue;
+use App\Entity\Type\IssueStatus;
+use App\Tests\Factory\IssueFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(SendingProfilesController::class)]
@@ -112,5 +115,46 @@ class DeleteSendingProfileTest extends WebTestCase
 
         $json = $this->getJson();
         $this->assertSame('Entity not found', $json['message']);
+    }
+
+    public function test_moves_unsent_issues_to_the_default_profile_and_keeps_sent_issues(): void
+    {
+        $newsletter = NewsletterFactory::createOne();
+        $default = SendingProfileFactory::createOne(['newsletter' => $newsletter, 'is_default' => true]);
+        $profile = SendingProfileFactory::createOne(['newsletter' => $newsletter]);
+
+        $draft = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'sending_profile' => $profile,
+            'status' => IssueStatus::DRAFT,
+        ]);
+        $sent = IssueFactory::createOne([
+            'newsletter' => $newsletter,
+            'sending_profile' => $profile,
+            'status' => IssueStatus::SENT,
+            'sending_profile_snapshot' => [
+                'from_email' => 'old@example.com',
+                'from_name' => 'Old Name',
+                'reply_to_email' => null,
+                'brand_name' => null,
+                'brand_logo' => null,
+                'brand_url' => null,
+            ],
+        ]);
+
+        $response = $this->consoleApi($newsletter, 'DELETE', '/sending-profiles/' . $profile->getId());
+        $this->assertSame(200, $response->getStatusCode());
+
+        $this->em->clear();
+
+        $draftDb = $this->em->getRepository(Issue::class)->find($draft->getId());
+        $this->assertNotNull($draftDb);
+        $this->assertSame($default->getId(), $draftDb->getSendingProfile()?->getId());
+
+        $sentDb = $this->em->getRepository(Issue::class)->find($sent->getId());
+        $this->assertNotNull($sentDb);
+        $this->assertNull($sentDb->getSendingProfile());
+        $this->assertSame('old@example.com', $sentDb->getSendingProfileSnapshot()['from_email'] ?? null);
+        $this->assertSame('Old Name', $sentDb->getSendingProfileSnapshot()['from_name'] ?? null);
     }
 }

@@ -30,6 +30,11 @@ class IssueService
         private EmailSenderService     $emailSenderService,
     ) {}
 
+    public function getIssueByNewsletterAndId(Newsletter $newsletter, int $id): ?Issue
+    {
+        return $this->em->getRepository(Issue::class)->findOneBy(['id' => $id, 'newsletter' => $newsletter]);
+    }
+
     public function getIssueByUuid(string $uuid): ?Issue
     {
         return $this->em->getRepository(Issue::class)->findOneBy(['uuid' => $uuid]);
@@ -72,6 +77,10 @@ class IssueService
 
         if ($updates->has('status')) {
             $issue->setStatus($updates->status);
+        }
+
+        if ($updates->has('sendingProfileSnapshot')) {
+            $issue->setSendingProfileSnapshot($updates->sendingProfileSnapshot);
         }
 
         if ($updates->has('lists')) {

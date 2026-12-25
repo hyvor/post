@@ -197,6 +197,9 @@ class SendIssueTest extends WebTestCase
             'from_email' => 'newsletter@hyvor.com',
             'from_name' => 'Hyvor Newsletter',
             'reply_to_email' => 'no-reply@hyvor.com',
+            'brand_name' => 'Hyvor Brand',
+            'brand_logo' => 'https://hyvor.com/logo.png',
+            'brand_url' => 'https://hyvor.com',
         ]);
 
         $issue = IssueFactory::createOne([
@@ -231,7 +234,19 @@ class SendIssueTest extends WebTestCase
         $this->assertInstanceOf(Issue::class, $issue);
         $this->assertSame(IssueStatus::SENDING, $issue->getStatus());
         $this->assertNotNull($issue->getSendingAt());
-        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()->getId());
+        $this->assertSame($sendingProfile->getId(), $issue->getSendingProfile()?->getId());
+
+        // the sending profile is snapshotted on the issue
+        $expectedSnapshot = [
+            'from_email' => 'newsletter@hyvor.com',
+            'from_name' => 'Hyvor Newsletter',
+            'reply_to_email' => 'no-reply@hyvor.com',
+            'brand_name' => 'Hyvor Brand',
+            'brand_logo' => 'https://hyvor.com/logo.png',
+            'brand_url' => 'https://hyvor.com',
+        ];
+        $this->assertSame($expectedSnapshot, $issue->getSendingProfileSnapshot());
+        $this->assertSame($expectedSnapshot, $json['sending_profile_snapshot']);
 
         $transport = $this->transport('async');
         $transport->queue()->assertCount(1);

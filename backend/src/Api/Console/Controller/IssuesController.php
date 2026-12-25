@@ -309,7 +309,10 @@ class IssuesController extends AbstractController
         }
         $updates->text = $this->textTemplateRenderer->renderFromIssue($issue);
         $updates->totalSendable = $subscribersCount;
-        $updates->sendingProfile = $issue->getSendingProfile();
+        // everything after sending uses this snapshot, so later edits/deletion of the profile do not affect the issue
+        $updates->sendingProfileSnapshot = $this->sendingProfileService->createSnapshot(
+            $this->sendingProfileService->getSendingProfileOfIssue($issue)
+        );
 
         $issue = $this->issueService->updateIssue($issue, $updates);
 

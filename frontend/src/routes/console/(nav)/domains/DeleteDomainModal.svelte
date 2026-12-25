@@ -36,6 +36,9 @@
 >
 	<div>
 		Are you sure you want to delete <strong>{domain.domain}</strong>?
+		{#if domain.relay_status !== 'pending'}
+			Sending profiles using this domain will be deleted.
+		{/if}
 	</div>
 	{#if needsTyping}
 		<p>

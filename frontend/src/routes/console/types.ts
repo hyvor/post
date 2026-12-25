@@ -195,7 +195,7 @@ export type Issue = {
 	updated_at: number;
 	subject: string;
 	content: string;
-	sending_profile_id: number;
+	sending_profile_id: number | null; // null when the profile was deleted after sending
 	status: IssueStatus;
 	lists: number[];
 	scheduled_at: number | null;
@@ -207,6 +207,16 @@ export type Issue = {
 	clicked_sends: number;
 
 	sendable_subscribers_count: number;
+
+	// snapshot of the sending profile, set when the issue is sent
+	sending_profile_snapshot: {
+		from_email: string;
+		from_name: string | null;
+		reply_to_email: string | null;
+		brand_name: string | null;
+		brand_logo: string | null;
+		brand_url: string | null;
+	} | null;
 
 	delivered_rate: number | null;
 	bounce_rate: number | null;
@@ -260,6 +270,7 @@ export type Export = {
 export type SendingProfile = {
 	id: number;
 	created_at: number;
+	domain_id: number | null;
 	from_email: string;
 	from_name: string | null;
 	reply_to_email: string | null;
